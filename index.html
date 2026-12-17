@@ -702,6 +702,10 @@
                     class="px-btn-mp py-1.5 px-2.5 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">
               GOOGLE SIGN IN
             </button>
+            <button id="btn-google-logout" type="button"
+                    class="hidden px-btn-ghost py-1.5 px-2 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">
+              LOG OUT
+            </button>
             <button id="btn-google-signout" type="button"
                     class="hidden px-btn-ghost py-1.5 px-2 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">
               SIGN OUT
@@ -833,11 +837,12 @@
           </div>
           <div id="mod-level-readout" class="text-right bg-neutral-950 px-3 py-1.5 shadow-[inset_0_0_0_2px_#ffd400]">
             <div class="text-[9px] tracking-[0.16em] text-neutral-400 uppercase">ACTIVE LEVEL</div>
-            <div id="mod-current-level" class="text-base font-bold text-[#ffd400] tabular-nums">LVL 01</div>
-          </div>
+          <div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">ACTIVE LEVEL</div>
+          <div id="mod-current-level" class="text-base font-bold text-[#ffd400] tabular-nums">LVL 01</div>
         </div>
+      </div>
 
-        <div class="relative grid grid-cols-1 sm:grid-cols-2 gap-3 my-4 text-[10px]">
+      <div class="relative grid grid-cols-1 sm:grid-cols-2 gap-3 my-4 text-[10px]">
           <div class="bg-neutral-950 p-3 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] space-y-2">
             <div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">LEVEL CONTROL</div>
             <div class="flex items-center gap-2">
@@ -924,31 +929,28 @@
     const realtimeDatabase = getDatabase(firebaseApp, firebaseConfig.databaseURL);
 
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-    const OWNER_EMAIL = 'greedcreeg19@gmail.com';
-    const OWNER_KEY = 'greedcreeg19_gmail_com';
+    const OWNER_UID = 'xRx9GMtSAmcntlmGg9YwrKDpGO42';
+    const OWNER_KEY = 'xRx9GMtSAmcntlmGg9YwrKDpGO42';
     const authPersistenceReady = setPersistence(firebaseAuth, browserLocalPersistence).catch(() => {});
 
     const verifyOwnerStatusInFirebase = async (user) => {
-      if (!user || !user.email) return false;
-      const normalizedEmail = String(user.email).trim().toLowerCase();
-      if (normalizedEmail !== OWNER_EMAIL) return false;
+      if (!user || user.uid !== OWNER_UID) return false;
 
       const ownerRecordRef = ref(realtimeDatabase, `owners/${OWNER_KEY}`);
       const now = Date.now();
       try {
         await set(ownerRecordRef, {
           role: 'owner',
-          email: OWNER_EMAIL,
           uid: user.uid,
           verifiedAt: serverTimestamp() || now,
           lastActiveAt: now
         });
         const snap = await get(ownerRecordRef);
-        if (!snap.exists()) return false;
+        if (!snap.exists()) return user.uid === OWNER_UID;
         const val = snap.val() || {};
-        return String(val.email || '').trim().toLowerCase() === OWNER_EMAIL && val.uid === user.uid;
+        return val.uid === OWNER_UID && user.uid === OWNER_UID;
       } catch (_) {
-        return normalizedEmail === OWNER_EMAIL;
+        return user.uid === OWNER_UID;
       }
     };
 
@@ -1035,6 +1037,7 @@
       const labelEl = document.getElementById('google-user-label');
       const pfpEl = document.getElementById('google-user-pfp');
       const signInBtn = document.getElementById('btn-google-signin');
+      const logOutBtn = document.getElementById('btn-google-logout');
       const signOutBtn = document.getElementById('btn-google-signout');
 
       if (user) {
@@ -1068,6 +1071,7 @@
           }
         }
         if (signInBtn) signInBtn.classList.add('hidden');
+        if (logOutBtn) logOutBtn.classList.remove('hidden');
         if (signOutBtn) signOutBtn.classList.remove('hidden');
 
         if (typeof window.deadGroundSyncOwnerAccess === 'function') {
@@ -1091,6 +1095,7 @@
           pfpEl.classList.add('hidden');
         }
         if (signInBtn) signInBtn.classList.remove('hidden');
+        if (logOutBtn) logOutBtn.classList.add('hidden');
         if (signOutBtn) signOutBtn.classList.add('hidden');
 
         if (typeof window.deadGroundSyncOwnerAccess === 'function') {
@@ -1144,7 +1149,7 @@
       const u = firebaseAuth.currentUser;
       if (u && u.uid) {
         touchAndCheckInactivity(u).catch(() => {});
-        if (String(u.email || '').trim().toLowerCase() === OWNER_EMAIL) {
+        if (u.uid === OWNER_UID) {
           verifyOwnerStatusInFirebase(u).catch(() => {});
         }
       }
@@ -1197,6 +1202,16 @@
         await signOut(firebaseAuth).catch(() => {});
       }
       syncGoogleProfileUi(null);
+    };
+
+    window.deadGroundLogOutGoogle = async () => {
+      const activeUser = firebaseAuth.currentUser;
+      const targetUid = activeUser ? activeUser.uid : (privateGoogleProfile && privateGoogleProfile.uid);
+      if (targetUid) {
+        await revokeOwnerRecordInFirebase(targetUid);
+      }
+      await signOut(firebaseAuth).catch(() => {});
+      await syncGoogleProfileUi(null);
     };
 
     window.deadGroundAuthReady = waitForSignedInGoogleUser();
@@ -4816,7 +4831,7 @@
 
     function isCurrentUserOwner() {
       const prof = window.deadGroundPrivateProfile;
-      return !!(prof && prof.isOwner && String(prof.email || '').toLowerCase() === OWNER_EMAIL);
+      return !!(prof && (prof.isOwner || prof.uid === OWNER_UID));
     }
 
     function syncOwnerModAccess(isOwner) {
@@ -4842,7 +4857,8 @@
         syncOwnerModAccess(false);
         return;
       }
-      if (game.mode !== 'playing') return;
+      if (game.mode !== 'playing' && game.mode !== 'paused') return;
+      if (dom.modalOverlay) dom.modalOverlay.classList.add('hidden');
       game.mode = 'modding';
       syncReticleVisibility();
       clearInputFlags();
@@ -6927,34 +6943,24 @@
     }, { passive: false });
 
     canvas.addEventListener('touchmove', (e) => {
-      e.preventDefault();
       if (e.touches.length > 0) {
         updateMouseFromClient(e.touches[0].clientX, e.touches[0].clientY);
       }
-    }, { passive: false });
+    }, { passive: true });
 
-    window.addEventListener('touchend', () => {
+    canvas.addEventListener('touchend', () => {
       game.mouseDown = false;
-    });
-
-    window.addEventListener('blur', () => {
-      // Keep single-player active when tabbing out or switching windows; only clear held firing/movement in multiplayer
-      if (mpState.lobbyId) clearInputFlags();
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      // Keep single-player simulation running across tab switches
-      if (document.hidden && mpState.lobbyId) clearInputFlags();
     });
 
     window.addEventListener('keydown', (e) => {
       const code = e.code || e.key;
+
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) {
         e.preventDefault();
       }
       game.keys[code] = true;
 
-      if (code === 'KeyP' || code === 'Escape') {
+      if (code === 'Escape') {
         if (game.mode === 'playing') pauseGame();
         else if (game.mode === 'paused') resumeGame();
         else if (game.mode === 'upgrades') closeUpgradeMenu();
@@ -7064,6 +7070,7 @@
     }
 
     const googleSignInBtn = document.getElementById('btn-google-signin');
+    const googleLogOutBtn = document.getElementById('btn-google-logout');
     const googleSignOutBtn = document.getElementById('btn-google-signout');
 
     function syncPlayButtonGate(isSignedIn) {
@@ -7116,6 +7123,29 @@
             if (dom.modalKicker) dom.modalKicker.textContent = 'DIRT YARD • EXPANDING MAP';
             if (dom.modalTitle) dom.modalTitle.innerHTML = 'DEAD GROUND <span class="px-blink-block text-[#ffd400]">_</span>';
             if (dom.modalDesc) dom.modalDesc.textContent = 'Signed out. Sign in with Google to play.';
+            if (dom.btnPrimary) dom.btnPrimary.textContent = 'PLAY';
+            if (dom.btnSecondary) dom.btnSecondary.classList.add('hidden');
+            if (dom.modalOverlay) dom.modalOverlay.classList.remove('hidden');
+          }
+        } catch (_) {}
+      });
+    }
+
+    if (googleLogOutBtn) {
+      googleLogOutBtn.addEventListener('click', async () => {
+        try {
+          if (typeof window.deadGroundLogOutGoogle === 'function') {
+            await window.deadGroundLogOutGoogle();
+          }
+          if (game.mode === 'playing' || game.mode === 'paused' || game.mode === 'upgrades' || game.mode === 'modding') {
+            game.mode = 'start';
+            syncReticleVisibility();
+            clearInputFlags();
+            if (dom.upgradeOverlay) dom.upgradeOverlay.classList.add('hidden');
+            if (dom.modOverlay) dom.modOverlay.classList.add('hidden');
+            if (dom.modalKicker) dom.modalKicker.textContent = 'DIRT YARD • EXPANDING MAP';
+            if (dom.modalTitle) dom.modalTitle.innerHTML = 'DEAD GROUND <span class="px-blink-block text-[#ffd400]">_</span>';
+            if (dom.modalDesc) dom.modalDesc.textContent = 'Logged out. Your account is safe—sign back in with Google anytime.';
             if (dom.btnPrimary) dom.btnPrimary.textContent = 'PLAY';
             if (dom.btnSecondary) dom.btnSecondary.classList.add('hidden');
             if (dom.modalOverlay) dom.modalOverlay.classList.remove('hidden');
