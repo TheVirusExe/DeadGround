@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="./DeadIcon.ico" type="image/x-icon" />
+  <link rel="shortcut icon" href="./DeadIcon.ico" type="image/x-icon" />
   <title>DEAD GROUND</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -732,8 +734,8 @@
         </div>
 
         <div class="relative flex items-center gap-3 mt-5">
-          <button id="btn-primary" type="button"
-                  class="px-btn flex-1 min-w-0 py-2.5 px-4 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer text-center whitespace-nowrap">
+          <button id="btn-primary" type="button" disabled
+                  class="px-btn flex-1 min-w-0 py-2.5 px-4 text-xs font-bold tracking-[0.14em] uppercase cursor-not-allowed opacity-40 text-center whitespace-nowrap">
             PLAY
           </button>
           <button id="btn-secondary" type="button"
@@ -906,7 +908,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
     import { getDatabase, ref, get, set, update, onValue, remove, push, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, deleteUser } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
     const firebaseConfig = {
       apiKey: "AIzaSyAl9eYSZIqXmPaHy5bFwakmsaRYLbx0XbY",
@@ -920,6 +922,66 @@
     const googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({ prompt: 'select_account' });
     const realtimeDatabase = getDatabase(firebaseApp, firebaseConfig.databaseURL);
+
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+    const authPersistenceReady = setPersistence(firebaseAuth, browserLocalPersistence).catch(() => {});
+
+    const purgeUserFirebaseData = async (uid) => {
+      if (!uid) return;
+      const removals = [
+        remove(ref(realtimeDatabase, `users/${uid}`)),
+        remove(ref(realtimeDatabase, `leaderboard/${uid}`)),
+        remove(ref(realtimeDatabase, `lobbies/${uid}/players/${uid}`))
+      ];
+      try {
+        const lobbiesSnap = await get(ref(realtimeDatabase, 'lobbies'));
+        if (lobbiesSnap.exists()) {
+          const lobbiesVal = lobbiesSnap.val() || {};
+          for (const [lid, ldata] of Object.entries(lobbiesVal)) {
+            if (!ldata) continue;
+            if (ldata.players && ldata.players[uid]) {
+              removals.push(remove(ref(realtimeDatabase, `lobbies/${lid}/players/${uid}`)));
+            }
+            removals.push(remove(ref(realtimeDatabase, `worlds/${lid}/owners/${uid}`)));
+            removals.push(remove(ref(realtimeDatabase, `worlds/${lid}/reports/${uid}`)));
+            removals.push(remove(ref(realtimeDatabase, `worlds/${lid}/shots/${uid}`)));
+          }
+        }
+      } catch (_) {}
+      await Promise.allSettled(removals);
+    };
+
+    const touchAndCheckInactivity = async (user) => {
+      if (!user || !user.uid) return false;
+      const uid = user.uid;
+      const userRef = ref(realtimeDatabase, `users/${uid}`);
+      const now = Date.now();
+      try {
+        const snap = await get(userRef);
+        if (snap.exists()) {
+          const data = snap.val() || {};
+          const lastActive = Number(data.lastActiveAt || data.updatedAt || 0);
+          if (lastActive > 0 && (now - lastActive) >= THIRTY_DAYS_MS) {
+            await purgeUserFirebaseData(uid);
+            try {
+              await deleteUser(user);
+            } catch (_) {
+              await signOut(firebaseAuth).catch(() => {});
+            }
+            return false;
+          }
+        }
+        await set(userRef, {
+          uid,
+          sessionSaved: true,
+          lastActiveAt: now,
+          updatedAt: serverTimestamp() || now
+        });
+        return true;
+      } catch (_) {
+        return true;
+      }
+    };
 
     // Keep Google username & pfp strictly private in memory (never written to RTDB)
     let privateGoogleProfile = {
@@ -963,8 +1025,12 @@
         if (signInBtn) signInBtn.classList.add('hidden');
         if (signOutBtn) signOutBtn.classList.remove('hidden');
       } else {
-        privateGoogleProfile = { uid: null, username: '', photoURL: '' };
-        window.deadGroundPrivateProfile = { uid: null, username: '', photoURL: '' };
+        privateGoogleProfile = {
+          uid: null,
+          username: '',
+          photoURL: ''
+        };
+        window.deadGroundPrivateProfile = null;
         if (labelEl) {
           labelEl.textContent = 'SIGN IN REQUIRED TO PLAY';
           labelEl.className = 'text-[11px] font-bold text-neutral-300 truncate';
@@ -976,61 +1042,83 @@
         if (signInBtn) signInBtn.classList.remove('hidden');
         if (signOutBtn) signOutBtn.classList.add('hidden');
       }
+
+      if (typeof window.deadGroundSyncPlayGate === 'function') {
+        window.deadGroundSyncPlayGate(!!user);
+      }
     };
 
-    // Wait for a signed-in Google user (never calls signInAnonymously)
     let resolveCurrentUser = null;
     let currentUserPromise = new Promise((resolve) => {
       resolveCurrentUser = resolve;
     });
 
-    const waitForSignedInGoogleUser = () => {
+    const waitForSignedInGoogleUser = async () => {
+      await authPersistenceReady;
       if (firebaseAuth.currentUser) {
-        return Promise.resolve(firebaseAuth.currentUser);
+        const alive = await touchAndCheckInactivity(firebaseAuth.currentUser);
+        if (alive) {
+          syncGoogleProfileUi(firebaseAuth.currentUser);
+          return firebaseAuth.currentUser;
+        }
       }
       return currentUserPromise;
     };
 
-    getRedirectResult(firebaseAuth).then((res) => {
-      if (res && res.user) {
-        syncGoogleProfileUi(res.user);
-      }
-    }).catch(() => {});
-
-    onAuthStateChanged(firebaseAuth, (user) => {
-      syncGoogleProfileUi(user || null);
-      if (user) {
-        if (resolveCurrentUser) {
-          resolveCurrentUser(user);
-        }
-        currentUserPromise = Promise.resolve(user);
-      } else {
+    onAuthStateChanged(firebaseAuth, async (user) => {
+      if (!user) {
+        syncGoogleProfileUi(null);
         currentUserPromise = new Promise((resolve) => {
           resolveCurrentUser = resolve;
         });
+        return;
       }
+      const alive = await touchAndCheckInactivity(user);
+      if (!alive) {
+        syncGoogleProfileUi(null);
+        return;
+      }
+      syncGoogleProfileUi(user);
+      if (resolveCurrentUser) {
+        resolveCurrentUser(user);
+      }
+      currentUserPromise = Promise.resolve(user);
     });
 
+    setInterval(() => {
+      const u = firebaseAuth.currentUser;
+      if (u && u.uid) {
+        touchAndCheckInactivity(u).catch(() => {});
+      }
+    }, 60 * 1000);
+
     window.deadGroundSignInWithGoogle = async () => {
-      try {
-        const result = await signInWithPopup(firebaseAuth, googleProvider);
-        if (result && result.user) {
-          syncGoogleProfileUi(result.user);
-          return result.user;
-        }
-      } catch (err) {
-        const code = (err && err.code) || '';
-        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/cancelled-popup-request') {
-          await signInWithRedirect(firebaseAuth, googleProvider);
-          return null;
-        }
-        throw err;
+      await authPersistenceReady;
+      const result = await signInWithPopup(firebaseAuth, googleProvider);
+      if (result && result.user) {
+        const alive = await touchAndCheckInactivity(result.user);
+        if (!alive) return null;
+        syncGoogleProfileUi(result.user);
+        return result.user;
       }
       return firebaseAuth.currentUser;
     };
 
     window.deadGroundSignOutGoogle = async () => {
-      await signOut(firebaseAuth);
+      const activeUser = firebaseAuth.currentUser;
+      const targetUid = activeUser ? activeUser.uid : (privateGoogleProfile && privateGoogleProfile.uid);
+      if (targetUid) {
+        await purgeUserFirebaseData(targetUid);
+      }
+      if (activeUser) {
+        try {
+          await deleteUser(activeUser);
+        } catch (_) {
+          await signOut(firebaseAuth).catch(() => {});
+        }
+      } else {
+        await signOut(firebaseAuth).catch(() => {});
+      }
       syncGoogleProfileUi(null);
     };
 
@@ -4560,21 +4648,11 @@
         ? window.deadGroundPrivateProfile
         : null;
       if (!currentUser) {
+        syncPlayButtonGate(false);
         if (dom.modalDesc) {
-          dom.modalDesc.textContent = 'Sign in with Google first to launch a run.';
+          dom.modalDesc.textContent = 'Use GOOGLE SIGN IN above before pressing PLAY.';
         }
-        try {
-          if (typeof window.deadGroundSignInWithGoogle === 'function') {
-            await window.deadGroundSignInWithGoogle();
-          }
-        } catch (err) {
-          if (dom.modalDesc) {
-            dom.modalDesc.textContent = `Google sign-in failed: ${(err && err.message) || 'Try again'}`;
-          }
-        }
-        if (!(window.deadGroundPrivateProfile && window.deadGroundPrivateProfile.uid)) {
-          return;
-        }
+        return;
       }
 
       const mpBtn = document.getElementById('btn-multiplayer');
@@ -4714,6 +4792,7 @@
       dom.statWave.textContent = String(game.wave).padStart(2, '0');
       dom.statBest.textContent = String(game.highScore).padStart(6, '0');
       dom.btnPrimary.textContent = 'RESUME';
+      syncPlayButtonGate(true);
       dom.btnSecondary.classList.remove('hidden');
       const mpBtn = document.getElementById('btn-multiplayer');
       if (mpBtn) mpBtn.classList.add('hidden');
@@ -6894,6 +6973,24 @@
 
     const googleSignInBtn = document.getElementById('btn-google-signin');
     const googleSignOutBtn = document.getElementById('btn-google-signout');
+
+    function syncPlayButtonGate(isSignedIn) {
+      if (!dom.btnPrimary) return;
+      if (game.mode === 'paused') {
+        dom.btnPrimary.disabled = false;
+        dom.btnPrimary.classList.remove('opacity-40', 'cursor-not-allowed');
+        dom.btnPrimary.classList.add('cursor-pointer');
+        return;
+      }
+      const allowed = !!isSignedIn;
+      dom.btnPrimary.disabled = !allowed;
+      dom.btnPrimary.classList.toggle('opacity-40', !allowed);
+      dom.btnPrimary.classList.toggle('cursor-not-allowed', !allowed);
+      dom.btnPrimary.classList.toggle('cursor-pointer', allowed);
+    }
+    window.deadGroundSyncPlayGate = syncPlayButtonGate;
+    syncPlayButtonGate(false);
+
     if (googleSignInBtn) {
       googleSignInBtn.addEventListener('click', async () => {
         try {
@@ -7131,6 +7228,7 @@
     configurePlayerState(worldW * 0.5, worldH * 0.5, false);
     syncReticleVisibility();
     syncMusicMuteButton();
+    syncPlayButtonGate(false);
     updateHud();
     if (window.deadGroundOnlineSync) {
       window.deadGroundOnlineSync.then((online) => {
