@@ -750,6 +750,7 @@
           <div><span class="text-neutral-400">GUNS</span> 1-3 / WHEEL &bull; R</div>
           <div class="col-span-2"><span class="text-[#ffd400]">TURRET</span> [T] DEPLOY TURRET</div>
           <div class="col-span-2"><span class="text-[#ffd400]">UPGRADES</span> [M] RNG SHOP</div>
+          <div class="col-span-2"><span class="text-[#ffd400]">TEAMMATES</span> [U] ALLY SQUAD &amp; SPAWN</div>
         </div>
 
         <div class="relative flex items-center gap-3 mt-5">
@@ -830,10 +831,67 @@
                   class="px-btn-ghost py-2 px-3.5 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
             REROLL [$35]
           </button>
+          <button id="btn-buy-teammate" type="button"
+                  class="px-btn-mp py-2 px-3.5 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
+            BUY ALLY [$300]
+          </button>
           <button id="btn-close-upgrades" type="button"
                   class="px-btn py-2 px-5 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer">
             RESUME [M]
           </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="teammate-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/85 hidden">
+      <div id="teammate-card" class="px-panel px-panel-yellow px-plate-sheen px-card-anim max-w-2xl w-full p-5 text-left max-h-[92vh] overflow-y-auto">
+        <canvas id="teammate-brackets" width="640" height="420" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+        <div class="relative flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-white/20">
+          <div>
+            <div class="text-[9px] font-bold tracking-[0.2em] text-[#ffd400] uppercase">
+              <span class="px-marker-hop">&#9670;</span> ALLY SQUAD COMMAND
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-[0.08em] text-white uppercase mt-0.5">
+              TEAMMATE MENU <span class="px-blink-block text-[#ffd400]">_</span>
+            </h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="text-right bg-neutral-950 px-3 py-1.5 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.25)]">
+              <div class="text-[9px] tracking-[0.16em] text-neutral-400 uppercase">SQUAD CAP</div>
+              <div id="teammate-cap-readout" class="text-sm font-bold text-white tabular-nums">0 / 5</div>
+            </div>
+            <div class="text-right bg-neutral-950 px-3 py-1.5 shadow-[inset_0_0_0_2px_#ffd400]">
+              <div class="text-[9px] tracking-[0.16em] text-neutral-400 uppercase">CASH</div>
+              <div id="teammate-cash-readout" class="text-sm font-bold text-[#ffd400] tabular-nums">$000</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative flex flex-wrap items-center justify-between gap-2 my-3 bg-neutral-950 p-2.5 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] text-[10px]">
+          <div id="teammate-weight-info" class="text-neutral-200 font-bold tracking-[0.08em] uppercase">
+            SPAWNED WEIGHT SLOW: 0% • ACTIVE: 0
+          </div>
+        </div>
+
+        <div id="teammate-roster-list" class="relative space-y-2.5 my-3"></div>
+
+        <div id="teammate-status" class="relative text-[10px] font-bold tracking-[0.14em] text-[#ffd400] uppercase min-h-[14px] mb-3"></div>
+
+        <div class="relative flex flex-wrap items-center justify-between gap-2.5">
+          <button id="btn-teammate-buy-more" type="button"
+                  class="px-btn-ghost py-2 px-3.5 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
+            BUY ALLY [$300]
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="btn-teammate-close" type="button"
+                    class="px-btn-ghost py-2 px-4 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer">
+              CLOSE [U]
+            </button>
+            <button id="btn-teammate-spawn" type="button"
+                    class="px-btn py-2 px-5 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer">
+              SPAWN SELECTED
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -909,6 +967,14 @@
               <button id="btn-mod-godmode" type="button" class="col-span-2 px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer">GODMODE: OFF</button>
               <button id="btn-mod-max-upgrades" type="button" class="col-span-2 px-btn py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer">GET ALL UPGRADES (MAX)</button>
               <button id="btn-mod-kill-all" type="button" class="col-span-2 px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer">KILL ALL</button>
+            </div>
+            <div class="flex items-center gap-1.5 pt-1.5 border-t border-white/15">
+              <label for="mod-cash-input" class="text-neutral-300 uppercase whitespace-nowrap text-[9px]">CASH:</label>
+              <input id="mod-cash-input" type="number" min="1" step="100" value="1000"
+                     class="flex-1 min-w-0 bg-black text-[#ffd400] px-2 py-1 text-xs font-bold border border-white/40 focus:outline-none focus:border-[#ffd400]" />
+              <button id="btn-mod-give-cash" type="button" class="px-btn py-1 px-2.5 font-bold tracking-[0.1em] uppercase cursor-pointer whitespace-nowrap">
+                GIVE $
+              </button>
             </div>
           </div>
         </div>
@@ -1265,7 +1331,29 @@
       email: '',
       username: '',
       photoURL: '',
-      isOwner: false
+      isOwner: false,
+      musicMuted: false
+    };
+
+    const loadGoogleMusicPreference = async (uid) => {
+      if (!uid) return false;
+      try {
+        const snap = await safeDbGet(ref(realtimeDatabase, `users/${uid}/musicMuted`));
+        if (snap && snap.exists()) {
+          return !!snap.val();
+        }
+      } catch (_) {}
+      return false;
+    };
+
+    const saveGoogleMusicPreference = async (uid, muted) => {
+      if (!uid) return;
+      try {
+        await safeDbUpdate(ref(realtimeDatabase, `users/${uid}`), {
+          musicMuted: !!muted,
+          lastActiveAt: Date.now()
+        });
+      } catch (_) {}
     };
 
     const syncGoogleProfileUi = async (user) => {
@@ -1281,15 +1369,21 @@
           || `GOOGLE-${user.uid.slice(0, 5).toUpperCase()}`;
         const safePhoto = typeof user.photoURL === 'string' ? user.photoURL.trim() : '';
         const isOwner = await verifyOwnerStatusInFirebase(user);
+        const savedMusicMuted = await loadGoogleMusicPreference(user.uid);
 
         privateGoogleProfile = {
           uid: user.uid,
           email: (user.email || '').trim().toLowerCase(),
           username: cleanName,
           photoURL: safePhoto,
-          isOwner
+          isOwner,
+          musicMuted: savedMusicMuted
         };
         window.deadGroundPrivateProfile = { ...privateGoogleProfile };
+
+        if (typeof soundSys !== 'undefined' && soundSys && typeof soundSys.setMusicMuted === 'function') {
+          soundSys.setMusicMuted(savedMusicMuted, false);
+        }
 
         if (labelEl) {
           labelEl.textContent = isOwner ? `${cleanName} [OWNER]` : cleanName;
@@ -1318,16 +1412,16 @@
           email: '',
           username: '',
           photoURL: '',
-          isOwner: false
+          isOwner: false,
+          musicMuted: false
         };
         window.deadGroundPrivateProfile = null;
+        if (typeof soundSys !== 'undefined' && soundSys && typeof soundSys.setMusicMuted === 'function') {
+          soundSys.setMusicMuted(false, false);
+        }
         if (labelEl) {
           labelEl.textContent = 'SIGN IN REQUIRED TO PLAY';
           labelEl.className = 'text-[11px] font-bold text-neutral-300 truncate';
-        }
-        if (pfpEl) {
-          pfpEl.removeAttribute('src');
-          pfpEl.classList.add('hidden');
         }
         if (signInBtn) signInBtn.classList.remove('hidden');
         if (logOutBtn) logOutBtn.classList.add('hidden');
@@ -1490,6 +1584,7 @@
       bannerBrackets: document.getElementById('banner-brackets'),
       modalBrackets: document.getElementById('modal-brackets'),
       upgradeBrackets: document.getElementById('upgrade-brackets'),
+      teammateBrackets: document.getElementById('teammate-brackets'),
       modBrackets: document.getElementById('mod-brackets'),
       hudWave: document.getElementById('hud-wave'),
       hudRem: document.getElementById('hud-rem'),
@@ -1528,7 +1623,18 @@
       upgradeChoices: document.getElementById('upgrade-choices'),
       upgradeStatus: document.getElementById('upgrade-status'),
       btnRerollUpgrades: document.getElementById('btn-reroll-upgrades'),
+      btnBuyTeammate: document.getElementById('btn-buy-teammate'),
       btnUpgrades: document.getElementById('btn-upgrades'),
+      teammateOverlay: document.getElementById('teammate-overlay'),
+      teammateCard: document.getElementById('teammate-card'),
+      teammateCapReadout: document.getElementById('teammate-cap-readout'),
+      teammateCashReadout: document.getElementById('teammate-cash-readout'),
+      teammateWeightInfo: document.getElementById('teammate-weight-info'),
+      teammateRosterList: document.getElementById('teammate-roster-list'),
+      teammateStatus: document.getElementById('teammate-status'),
+      btnTeammateBuyMore: document.getElementById('btn-teammate-buy-more'),
+      btnTeammateClose: document.getElementById('btn-teammate-close'),
+      btnTeammateSpawn: document.getElementById('btn-teammate-spawn'),
       btnMuteMusic: document.getElementById('btn-mute-music'),
       btnModPanel: document.getElementById('btn-mod-panel'),
       modOverlay: document.getElementById('mod-overlay'),
@@ -1546,6 +1652,8 @@
       btnModGodmode: document.getElementById('btn-mod-godmode'),
       btnModMaxUpgrades: document.getElementById('btn-mod-max-upgrades'),
       btnModKillAll: document.getElementById('btn-mod-kill-all'),
+      modCashInput: document.getElementById('mod-cash-input'),
+      btnModGiveCash: document.getElementById('btn-mod-give-cash'),
       btnCloseMod: document.getElementById('btn-close-mod'),
       btnPause: document.getElementById('btn-pause'),
       btnPrimary: document.getElementById('btn-primary'),
@@ -1700,7 +1808,7 @@
         this.startFallbackChiptune();
       }
 
-      setMusicMuted(muted) {
+      setMusicMuted(muted, persistForAccount = true) {
         this.musicMuted = !!muted;
         if (this.musicAudio) {
           this.musicAudio.muted = this.musicMuted;
@@ -1710,14 +1818,30 @@
             this.musicAudio.play().catch(() => {});
           }
         }
+        if (this.musicMuted && this.ctx && typeof this.ctx.suspend === 'function' && this.ctx.state === 'running') {
+          this.ctx.suspend().catch(() => {});
+        } else if (!this.musicMuted && this.ctx && typeof this.ctx.resume === 'function' && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
         if (!this.musicMuted && this.musicStarted && !this.musicReady) {
           this.loadFreesoundMusicTrack(this.currentMusicWave);
+        }
+        if (persistForAccount) {
+          const activeUid = (window.deadGroundPrivateProfile && window.deadGroundPrivateProfile.uid)
+            || (firebaseAuth.currentUser && !firebaseAuth.currentUser.isAnonymous ? firebaseAuth.currentUser.uid : null);
+          if (activeUid) {
+            privateGoogleProfile.musicMuted = this.musicMuted;
+            if (window.deadGroundPrivateProfile) {
+              window.deadGroundPrivateProfile.musicMuted = this.musicMuted;
+            }
+            saveGoogleMusicPreference(activeUid, this.musicMuted).catch(() => {});
+          }
         }
         syncMusicMuteButton();
       }
 
       toggleMusicMute() {
-        this.setMusicMuted(!this.musicMuted);
+        this.setMusicMuted(!this.musicMuted, true);
       }
 
       changeRoundMusic(waveNum) {
@@ -1769,38 +1893,6 @@
 
       async loadFreesoundMusicTrack(waveNum = 1) {
         if (this.musicMuted) return;
-        try {
-          if (this.musicAudio) {
-            const old = this.musicAudio;
-            this.musicAudio = null;
-            old.pause();
-            old.src = '';
-          }
-          const el = new Audio(srcUrl);
-          el.loop = true;
-          el.volume = 0.28;
-          el.muted = false;
-          el.addEventListener('volumechange', () => {
-            if (el.muted) el.muted = false;
-            if (el.volume < 0.2) el.volume = 0.28;
-          });
-          el.addEventListener('pause', () => {
-            if (this.musicAudio === el) {
-              el.play().catch(() => {});
-            }
-          });
-          await el.play();
-          this.musicAudio = el;
-          this.currentTrackIndex = idx;
-          this.musicReady = true;
-          return true;
-        } catch (_) {
-          this.musicReady = false;
-          return false;
-        }
-      }
-
-      async loadFreesoundMusicTrack(waveNum = 1) {
         try {
           const freesoundToken = await getFreesoundApiKey();
           if (!freesoundToken) {
@@ -2981,6 +3073,11 @@
 
       rngUpgrades: [],
       rerollCost: 35,
+      teammateRoster: [],
+      teammatePurchasedCount: 0,
+      teammateSelectedIds: [],
+      allies: [],
+      allySeq: 0,
       mods: {
         theme: 'dirt',
         aggression: 1.0,
@@ -3971,6 +4068,433 @@
       renderUpgradeChoices();
     }
 
+    function getMaxTeammateCap() {
+      return isCurrentUserOwner() ? 6 : 5;
+    }
+
+    function getNextTeammateCost() {
+      const n = Math.max(0, game.teammatePurchasedCount || 0);
+      return 300 + n * 150 + n * n * 35;
+    }
+
+    function getSpawnedAllyWeightSlowFactor() {
+      const activeCount = Array.isArray(game.allies) ? game.allies.length : 0;
+      const perAllySlow = 0.065;
+      return Math.max(0.32, 1.0 - activeCount * perAllySlow);
+    }
+
+    function createTeammateProfile(index) {
+      game.allySeq = (game.allySeq || 0) + 1;
+      const callsigns = ['VEX', 'KILO', 'APEX', 'NOVA', 'STRYKE', 'ROOK', 'PULSE', 'WARD', 'BLITZ', 'ECHO'];
+      const name = `${callsigns[(index + game.allySeq) % callsigns.length]}-${String(game.allySeq).padStart(2, '0')}`;
+      const aimStat = Math.min(99, Math.max(42, Math.round(52 + Math.random() * 44)));
+      const speedStat = Math.min(99, Math.max(45, Math.round(50 + Math.random() * 45)));
+      const agilityStat = Math.min(99, Math.max(40, Math.round(48 + Math.random() * 47)));
+      const firepowerStat = Math.min(99, Math.max(45, Math.round(50 + Math.random() * 45)));
+      return {
+        id: `ally-${Date.now()}-${game.allySeq}`,
+        name,
+        aim: aimStat,
+        speed: speedStat,
+        agility: agilityStat,
+        firepower: firepowerStat,
+        weaponIdx: game.allySeq % WEAPONS.length,
+        upgradeLevel: 1,
+        alive: true,
+        spawnedThisRound: false
+      };
+    }
+
+    function syncTeammateButtons() {
+      const cap = getMaxTeammateCap();
+      const cost = getNextTeammateCost();
+      const canAfford = game.cash >= cost;
+
+      if (dom.btnBuyTeammate) {
+        dom.btnBuyTeammate.textContent = `BUY ALLY [$${cost}] (${game.teammateRoster.length})`;
+        dom.btnBuyTeammate.disabled = !canAfford;
+        dom.btnBuyTeammate.classList.toggle('opacity-40', !canAfford);
+      }
+
+      if (dom.btnTeammateBuyMore) {
+        dom.btnTeammateBuyMore.textContent = `BUY ALLY [$${cost}] (${game.teammateRoster.length})`;
+        dom.btnTeammateBuyMore.disabled = !canAfford;
+        dom.btnTeammateBuyMore.classList.toggle('opacity-40', !canAfford);
+      }
+    }
+
+    function purchaseTeammate() {
+      const cap = getMaxTeammateCap();
+      const cost = getNextTeammateCost();
+      if (game.cash < cost) {
+        if (dom.upgradeStatus) dom.upgradeStatus.textContent = `NEED $${cost} CASH TO BUY A TEAMMATE`;
+        if (dom.teammateStatus) dom.teammateStatus.textContent = `NEED $${cost} CASH TO BUY A TEAMMATE`;
+        syncTeammateButtons();
+        return;
+      }
+
+      game.cash -= cost;
+      game.teammatePurchasedCount += 1;
+      const profile = createTeammateProfile(game.teammateRoster.length);
+      game.teammateRoster.push(profile);
+      if (game.teammateSelectedIds.length < cap) {
+        game.teammateSelectedIds.push(profile.id);
+      }
+
+      soundSys.playPickupEffect();
+      pulseHudPlate(dom.hudCashPlate, 'px-snap-anim');
+      updateHud();
+      if (game.mode === 'upgrades') {
+        renderUpgradeChoices();
+        if (dom.upgradeStatus) {
+          dom.upgradeStatus.textContent = `RECRUITED ${profile.name} (AIM ${profile.aim} • SPD ${profile.speed}) — PRESS [U] TO EQUIP`;
+        }
+      }
+      if (game.mode === 'teammates') {
+        renderTeammateMenu();
+        if (dom.teammateStatus) {
+          dom.teammateStatus.textContent = `RECRUITED ${profile.name} — EQUIP UP TO ${cap} & PRESS SPAWN`;
+        }
+      }
+      syncTeammateButtons();
+    }
+
+    function upgradeTeammateProfile(id) {
+      const prof = game.teammateRoster.find((t) => t.id === id);
+      if (!prof) return;
+      const upgCost = 110 + (prof.upgradeLevel - 1) * 75;
+      if (game.cash < upgCost) {
+        if (dom.teammateStatus) dom.teammateStatus.textContent = `NEED $${upgCost} TO UPGRADE ${prof.name}`;
+        return;
+      }
+      game.cash -= upgCost;
+      prof.upgradeLevel += 1;
+      prof.aim = Math.min(99, prof.aim + 5);
+      prof.speed = Math.min(99, prof.speed + 5);
+      prof.agility = Math.min(99, prof.agility + 5);
+      prof.firepower = Math.min(99, prof.firepower + 6);
+
+      const liveAlly = game.allies.find((a) => a.profileId === prof.id);
+      if (liveAlly) {
+        liveAlly.aim = prof.aim;
+        liveAlly.speedStat = prof.speed;
+        liveAlly.agility = prof.agility;
+        liveAlly.firepower = prof.firepower;
+        liveAlly.upgradeLevel = prof.upgradeLevel;
+        liveAlly.maxHp += 35;
+        liveAlly.hp = Math.min(liveAlly.maxHp, liveAlly.hp + 45);
+      }
+
+      soundSys.playPickupEffect();
+      pulseHudPlate(dom.hudCashPlate, 'px-snap-anim');
+      if (dom.teammateStatus) {
+        dom.teammateStatus.textContent = `UPGRADED ${prof.name} TO LVL ${prof.upgradeLevel}!`;
+      }
+      updateHud();
+      renderTeammateMenu();
+    }
+
+    function cycleTeammateWeapon(id) {
+      const prof = game.teammateRoster.find((t) => t.id === id);
+      if (!prof) return;
+      prof.weaponIdx = (prof.weaponIdx + 1) % WEAPONS.length;
+      const liveAlly = game.allies.find((a) => a.profileId === prof.id);
+      if (liveAlly) {
+        liveAlly.weaponIdx = prof.weaponIdx;
+        liveAlly.fireCooldown = 0.08;
+      }
+      soundSys.playSingleGunshot(WEAPONS[prof.weaponIdx].id);
+      if (dom.teammateStatus) {
+        dom.teammateStatus.textContent = `${prof.name} SWITCHED TO ${WEAPONS[prof.weaponIdx].name}`;
+      }
+      renderTeammateMenu();
+    }
+
+    function spawnSelectedTeammates() {
+      const cap = getMaxTeammateCap();
+      const owner = isCurrentUserOwner();
+      const chosenIds = game.teammateSelectedIds.slice(0, cap);
+      if (chosenIds.length === 0) {
+        if (dom.teammateStatus) dom.teammateStatus.textContent = 'SELECT AT LEAST ONE TEAMMATE FIRST';
+        return;
+      }
+
+      game.allies = [];
+      let spawnedCount = 0;
+
+      chosenIds.forEach((id, i) => {
+        const prof = game.teammateRoster.find((t) => t.id === id);
+        if (!prof) return;
+        if (!prof.alive && !owner) {
+          return;
+        }
+        prof.alive = true;
+        prof.spawnedThisRound = true;
+
+        const angle = (i / Math.max(1, chosenIds.length)) * Math.PI * 2;
+        const posObj = {
+          x: game.player.x + Math.cos(angle) * 20,
+          y: game.player.y + Math.sin(angle) * 20
+        };
+        resolveCircleWalls(posObj, 6.8);
+
+        const maxHp = 115 + (prof.upgradeLevel - 1) * 35 + Math.round(prof.agility * 0.4);
+        game.allies.push({
+          profileId: prof.id,
+          name: prof.name,
+          x: posObj.x,
+          y: posObj.y,
+          vx: 0,
+          vy: 0,
+          radius: 6.8,
+          hp: maxHp,
+          maxHp,
+          aim: prof.aim,
+          speedStat: prof.speed,
+          agility: prof.agility,
+          firepower: prof.firepower,
+          weaponIdx: prof.weaponIdx,
+          upgradeLevel: prof.upgradeLevel,
+          facing: game.player.aimAngle,
+          animPhase: i * 1.4,
+          flankSign: i % 2 === 0 ? 1 : -1,
+          path: [],
+          pathTimer: 0,
+          fireCooldown: 0.1,
+          dashTimer: 0,
+          dashCooldown: 0,
+          dashDirX: 1,
+          dashDirY: 0,
+          dodgeTimer: 0,
+          recoil: 0,
+          muzzleFlash: 0,
+          hitFlash: 0,
+          invulnTimer: 0.35
+        });
+        spawnSparkBurst(posObj.x, posObj.y, angle, 12, 30, 110, ['#38bdf8', '#ffffff', '#ffd400'], 0.22);
+        spawnedCount++;
+      });
+
+      soundSys.playPickupEffect();
+      updateHud();
+      renderTeammateMenu();
+      if (dom.teammateStatus) {
+        const slowPct = Math.round((1 - getSpawnedAllyWeightSlowFactor()) * 100);
+        dom.teammateStatus.textContent = spawnedCount > 0
+          ? `DEPLOYED ${spawnedCount} ALLY SQUAD MEMBER(S) • MOVE SLOW: -${slowPct}%`
+          : 'SELECTED TEAMMATES ARE DOWN (BUY ANOTHER OR USE OWNER MODE)';
+      }
+    }
+
+    function despawnAlliesForEndOfRound() {
+      // Teammates persist across rounds until you unequip them.
+      // Automatically upgrade each equipped teammate by 1 level if you can afford it,
+      // then reposition active allies near the player when the map expands.
+      let autoUpgradedCount = 0;
+      let totalSpent = 0;
+
+      if (Array.isArray(game.teammateSelectedIds) && game.teammateSelectedIds.length > 0) {
+        game.teammateSelectedIds.forEach((id) => {
+          const prof = game.teammateRoster.find((t) => t.id === id);
+          if (!prof) return;
+          const upgCost = 110 + (prof.upgradeLevel - 1) * 75;
+          if (game.cash >= upgCost) {
+            game.cash -= upgCost;
+            totalSpent += upgCost;
+            prof.upgradeLevel += 1;
+            prof.aim = Math.min(99, prof.aim + 5);
+            prof.speed = Math.min(99, prof.speed + 5);
+            prof.agility = Math.min(99, prof.agility + 5);
+            prof.firepower = Math.min(99, prof.firepower + 6);
+            autoUpgradedCount += 1;
+
+            const liveAlly = game.allies.find((a) => a.profileId === prof.id);
+            if (liveAlly) {
+              liveAlly.aim = prof.aim;
+              liveAlly.speedStat = prof.speed;
+              liveAlly.agility = prof.agility;
+              liveAlly.firepower = prof.firepower;
+              liveAlly.upgradeLevel = prof.upgradeLevel;
+              liveAlly.maxHp += 35;
+              liveAlly.hp = Math.min(liveAlly.maxHp, liveAlly.hp + 45);
+            }
+          }
+        });
+      }
+
+      if (autoUpgradedCount > 0) {
+        soundSys.playPickupEffect();
+        pulseHudPlate(dom.hudCashPlate, 'px-snap-anim');
+        if (dom.teammateStatus) {
+          dom.teammateStatus.textContent = `AUTO-UPGRADED ${autoUpgradedCount} ALLY(S) (-$${totalSpent})`;
+        }
+      }
+
+      if (!Array.isArray(game.allies) || game.allies.length === 0) return;
+      game.allies.forEach((a, i) => {
+        const angle = (i / Math.max(1, game.allies.length)) * Math.PI * 2;
+        const posObj = {
+          x: game.player.x + Math.cos(angle) * 20,
+          y: game.player.y + Math.sin(angle) * 20
+        };
+        resolveCircleWalls(posObj, a.radius);
+        a.x = posObj.x;
+        a.y = posObj.y;
+        a.path = [];
+      });
+    }
+
+    function renderTeammateMenu() {
+      if (!dom.teammateRosterList) return;
+      const cap = getMaxTeammateCap();
+      const owner = isCurrentUserOwner();
+      const slowPct = Math.round((1 - getSpawnedAllyWeightSlowFactor()) * 100);
+
+      if (dom.teammateCapReadout) {
+        dom.teammateCapReadout.textContent = `${game.teammateSelectedIds.length} / ${cap}${owner ? ' [OWNER]' : ''}`;
+      }
+      if (dom.teammateCashReadout) {
+        dom.teammateCashReadout.textContent = `$${String(game.cash).padStart(3, '0')}`;
+      }
+      if (dom.teammateWeightInfo) {
+        dom.teammateWeightInfo.textContent = `EQUIPPED: ${game.teammateSelectedIds.length}/${cap} • ROSTER: ${game.teammateRoster.length} • WEIGHT SLOW: -${slowPct}%`;
+      }
+
+      syncTeammateButtons();
+      dom.teammateRosterList.innerHTML = '';
+
+      if (game.teammateRoster.length === 0) {
+        dom.teammateRosterList.innerHTML = `
+          <div class="bg-neutral-950 p-4 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] text-center text-[11px] text-neutral-300 uppercase">
+            NO TEAMMATES RECRUITED YET — BUY AN ALLY FOR $${getNextTeammateCost()} TO BUILD YOUR SQUAD.
+          </div>
+        `;
+        return;
+      }
+
+      game.teammateRoster.forEach((prof) => {
+        const selected = game.teammateSelectedIds.includes(prof.id);
+        const deployed = game.allies.some((a) => a.profileId === prof.id);
+        const upgCost = 110 + (prof.upgradeLevel - 1) * 75;
+        const wep = WEAPONS[prof.weaponIdx] || WEAPONS[0];
+        const canSelect = prof.alive || owner;
+
+        const row = document.createElement('div');
+        row.className = `bg-neutral-950 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+          selected ? 'shadow-[inset_0_0_0_2px_#ffd400]' : 'shadow-[inset_0_0_0_2px_rgba(255,255,255,0.22)]'
+        }`;
+
+        row.innerHTML = `
+          <div class="space-y-1.5 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-white uppercase">${prof.name}</span>
+              <span class="text-[9px] font-bold px-1.5 py-0.5 bg-neutral-900 text-[#ffd400] border border-[#ffd400]/40 uppercase">LVL ${prof.upgradeLevel}</span>
+              <span class="text-[9px] font-bold px-1.5 py-0.5 ${
+                !prof.alive && !owner
+                  ? 'bg-red-950 text-[#ff2a55] border border-[#ff2a55]/50'
+                  : deployed
+                    ? 'bg-emerald-950 text-emerald-300 border border-emerald-400/40'
+                    : 'bg-neutral-900 text-neutral-300 border border-white/15'
+              } uppercase">
+                ${!prof.alive && !owner ? 'FALLEN' : deployed ? 'DEPLOYED' : 'STANDBY'}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[9px] font-bold tracking-[0.08em] uppercase">
+              <div class="text-neutral-300">AIM: <span class="text-[#ffd400]">${prof.aim}</span></div>
+              <div class="text-neutral-300">SPEED: <span class="text-[#38bdf8]">${prof.speed}</span></div>
+              <div class="text-neutral-300">DODGE: <span class="text-emerald-300">${prof.agility}</span></div>
+              <div class="text-neutral-300">POWER: <span class="text-white">${prof.firepower}</span></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" data-tm-toggle="${prof.id}" ${canSelect ? '' : 'disabled'}
+                    class="py-1.5 px-2.5 text-[9px] font-bold tracking-[0.1em] uppercase cursor-pointer ${
+                      !canSelect
+                        ? 'bg-neutral-900 text-neutral-600 cursor-not-allowed'
+                        : selected
+                          ? 'px-btn'
+                          : 'px-btn-ghost'
+                    }">
+              ${selected ? 'EQUIPPED' : 'EQUIP'}
+            </button>
+            <button type="button" data-tm-gun="${prof.id}"
+                    class="px-btn-ghost py-1.5 px-2 text-[9px] font-bold tracking-[0.1em] uppercase text-[#ffd400] cursor-pointer">
+              GUN: ${wep.id.toUpperCase()}
+            </button>
+            <button type="button" data-tm-upg="${prof.id}" ${game.cash >= upgCost ? '' : 'disabled'}
+                    class="py-1.5 px-2.5 text-[9px] font-bold tracking-[0.1em] uppercase cursor-pointer ${
+                      game.cash >= upgCost ? 'px-btn-mp' : 'bg-neutral-900 text-neutral-500 cursor-not-allowed'
+                    }">
+              UPG [$${upgCost}]
+            </button>
+          </div>
+        `;
+
+        const toggleBtn = row.querySelector(`[data-tm-toggle="${prof.id}"]`);
+        if (toggleBtn && canSelect) {
+          toggleBtn.addEventListener('click', () => {
+            const idx = game.teammateSelectedIds.indexOf(prof.id);
+            if (idx >= 0) {
+              game.teammateSelectedIds.splice(idx, 1);
+              const liveIdx = game.allies.findIndex((a) => a.profileId === prof.id);
+              if (liveIdx >= 0) game.allies.splice(liveIdx, 1);
+              if (dom.teammateStatus) dom.teammateStatus.textContent = `UNEQUIPPED ${prof.name}`;
+            } else {
+              if (game.teammateSelectedIds.length >= cap) {
+                const removedId = game.teammateSelectedIds.shift();
+                const liveIdx = game.allies.findIndex((a) => a.profileId === removedId);
+                if (liveIdx >= 0) game.allies.splice(liveIdx, 1);
+              }
+              game.teammateSelectedIds.push(prof.id);
+              if (dom.teammateStatus) dom.teammateStatus.textContent = `EQUIPPED ${prof.name} — PRESS SPAWN TO DEPLOY`;
+            }
+            updateHud();
+            renderTeammateMenu();
+          });
+        }
+
+        const gunBtn = row.querySelector(`[data-tm-gun="${prof.id}"]`);
+        if (gunBtn) {
+          gunBtn.addEventListener('click', () => cycleTeammateWeapon(prof.id));
+        }
+
+        const upgBtn = row.querySelector(`[data-tm-upg="${prof.id}"]`);
+        if (upgBtn) {
+          upgBtn.addEventListener('click', () => upgradeTeammateProfile(prof.id));
+        }
+
+        dom.teammateRosterList.appendChild(row);
+      });
+    }
+
+    function openTeammateMenu() {
+      if (game.mode !== 'playing') return;
+      game.mode = 'teammates';
+      syncReticleVisibility();
+      clearInputFlags();
+      if (dom.teammateStatus) {
+        dom.teammateStatus.textContent = 'SELECT ALLIES, SWITCH GUNS OR UPGRADE STATS, THEN PRESS SPAWN';
+      }
+      renderTeammateMenu();
+      dom.teammateOverlay.classList.remove('hidden');
+      dom.teammateCard.classList.remove('px-card-anim');
+      void dom.teammateCard.offsetWidth;
+      dom.teammateCard.classList.add('px-card-anim');
+      requestAnimationFrame(() => {
+        drawSteppedBracketsOnCanvas(dom.teammateBrackets, '#ffd400', 0);
+      });
+    }
+
+    function closeTeammateMenu() {
+      if (game.mode !== 'teammates') return;
+      soundSys.startBackgroundMusic(game.wave);
+      clearInputFlags();
+      dom.teammateOverlay.classList.add('hidden');
+      game.mode = 'playing';
+      syncReticleVisibility();
+      updateHud();
+    }
+
     function applyMaxAllUpgrades() {
       const p = game.player;
       for (let tier = 0; tier < 5; tier++) {
@@ -4029,18 +4553,18 @@
       game.spawnTimer = 0;
       game.levelBannerTimer = 0;
       game.hitstopTimer = 0;
-      game.shakeMag = 0;
-      game.glitchTimer = 0;
-      game.glitchIntensity = 0;
-      game.deathTimer = 0;
-      game.deathFlashTimer = 0;
-      game.cursedMode = false;
-      game.cursedWhisperTimer = 0;
-      game.bestCountActive = false;
+      game.rngUpgrades = [];
+      game.rerollCost = 35;
+      game.teammateRoster = [];
+      game.teammatePurchasedCount = 0;
+      game.teammateSelectedIds = [];
+      game.allies = [];
+      game.allySeq = 0;
 
       dom.hudNewBestBadge.classList.add('hidden');
       dom.levelBanner.classList.add('hidden');
       dom.upgradeOverlay.classList.add('hidden');
+      if (dom.teammateOverlay) dom.teammateOverlay.classList.add('hidden');
       if (dom.modOverlay) dom.modOverlay.classList.add('hidden');
 
       generateHandmadeMapForLevel(1);
@@ -4885,7 +5409,7 @@
       if (game.mode !== 'upgrades') return;
       soundSys.startBackgroundMusic(game.wave);
       clearInputFlags();
-      dom.upgradeOverlay.classList.add('hidden');
+      if (dom.upgradeOverlay) dom.upgradeOverlay.classList.add('hidden');
       game.mode = 'playing';
       syncReticleVisibility();
       updateHud();
@@ -4900,8 +5424,9 @@
         rollRngUpgrades();
       }
       if (dom.upgradeStatus) {
-        dom.upgradeStatus.textContent = 'SELECT AN UPGRADE OR REROLL FOR NEW RANDOM MODS';
+        dom.upgradeStatus.textContent = 'SELECT AN UPGRADE, BUY ALLIES, OR PRESS [U] FOR TEAMMATE MENU';
       }
+      syncTeammateButtons();
       renderUpgradeChoices();
       dom.upgradeOverlay.classList.remove('hidden');
       dom.upgradeCard.classList.remove('px-card-anim');
@@ -5080,27 +5605,13 @@
       if (dom.hudTurret) {
         dom.hudTurret.textContent = `${p.turretCharges} / ${p.maxTurretCharges}`;
       }
-
-      if (Array.isArray(dom.wepSlots)) {
-        dom.wepSlots.forEach((el, i) => {
-          if (!el) return;
-          if (i === p.weaponIdx) {
-            el.className = 'px-1.5 py-0.5 bg-white text-black font-extrabold transition-all duration-75';
-          } else {
-            el.className = 'px-1.5 py-0.5 bg-neutral-900 text-neutral-400 border border-white/15 transition-all duration-75';
-          }
-        });
-      }
-
-      if (dom.hudWeaponName) dom.hudWeaponName.textContent = wep.name;
-      if (dom.hudAmmo) {
-        dom.hudAmmo.textContent = `${String(p.ammo[p.weaponIdx]).padStart(2, '0')} / ${String(wep.magSize).padStart(2, '0')}`;
-      }
-      if (dom.hudReloadRow) dom.hudReloadRow.classList.toggle('hidden', !p.reloading);
-
       if (dom.hudBuffTag) {
         const buffs = [];
         if (p.overchargeTimer > 0) buffs.push(`OVERCHARGE ${p.overchargeTimer.toFixed(1)}S`);
+        if (game.allies && game.allies.length > 0) {
+          const slowPct = Math.round((1 - getSpawnedAllyWeightSlowFactor()) * 100);
+          buffs.push(`ALLIES ${game.allies.length} (-${slowPct}% SPD)`);
+        }
         if (game.mods && game.mods.speedBoost) buffs.push('MOD SPD');
         if (game.mods && game.mods.noclip) buffs.push('NOCLIP');
         if (noReload) buffs.push('INF AMMO');
@@ -5236,7 +5747,8 @@
         }
         const modSpeedMult = (game.mods && game.mods.speedBoost) ? 1.55 : 1.0;
         const speedBuffMult = p.speedBuffTimer > 0 ? 1.28 : 1.0;
-        const moveSpeed = (126 + p.moveSpeedBonus) * speedBuffMult * modSpeedMult;
+        const allyWeightMult = getSpawnedAllyWeightSlowFactor();
+        const moveSpeed = (126 + p.moveSpeedBonus) * speedBuffMult * modSpeedMult * allyWeightMult;
         p.vx = ix * moveSpeed;
         p.vy = iy * moveSpeed;
         if (p.vx !== 0 || p.vy !== 0) {
@@ -5269,71 +5781,235 @@
         }
       } else if (game.enemies.length === 0) {
         addScorePoints(game.wave * 250);
+        despawnAlliesForEndOfRound();
         startLevel(game.wave + 1, true);
       }
 
-      for (let i = game.turrets.length - 1; i >= 0; i--) {
-        const t = game.turrets[i];
-        t.animPhase += dt * 10;
-        if (t.hitFlash > 0) t.hitFlash = Math.max(0, t.hitFlash - dt);
-        if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - dt * 24);
-        if (t.muzzleFlash > 0) t.muzzleFlash = Math.max(0, t.muzzleFlash - dt);
-        if (t.fireCooldown > 0) t.fireCooldown = Math.max(0, t.fireCooldown - dt);
+      // Smart tactical AI allies: A* pathfinding, dodging incoming fire/dashes, weapon switching & combat
+      for (let ai = game.allies.length - 1; ai >= 0; ai--) {
+        const a = game.allies[ai];
+        const spdRatio = Math.max(0.55, a.speedStat / 65);
+        const aimRatio = Math.max(0.45, a.aim / 75);
+        const dodgeRatio = Math.max(0.4, a.agility / 75);
+        const pwrRatio = Math.max(0.65, a.firepower / 70) * (1 + (a.upgradeLevel - 1) * 0.22);
 
-        t.drain -= t.drainRate * dt;
-        if (t.drain <= 0) {
-          game.turrets.splice(i, 1);
-          continue;
-        }
+        a.animPhase += dt * (10 * spdRatio);
+        if (a.hitFlash > 0) a.hitFlash = Math.max(0, a.hitFlash - dt);
+        if (a.invulnTimer > 0) a.invulnTimer = Math.max(0, a.invulnTimer - dt);
+        if (a.recoil > 0) a.recoil = Math.max(0, a.recoil - dt * 24);
+        if (a.muzzleFlash > 0) a.muzzleFlash = Math.max(0, a.muzzleFlash - dt);
+        if (a.fireCooldown > 0) a.fireCooldown = Math.max(0, a.fireCooldown - dt);
+        if (a.dashCooldown > 0) a.dashCooldown = Math.max(0, a.dashCooldown - dt);
 
-        let targetEnemy = null;
-        let bestDist = 240;
-        for (const e of game.enemies) {
-          const d = Math.hypot(e.x - t.x, e.y - t.y);
-          if (d < bestDist && hasLineOfSight(t.x, t.y, e.x, e.y, 2)) {
-            bestDist = d;
-            targetEnemy = e;
+        // Adaptive weapon choice based on nearest enemy distance & crowd size
+        let nearestEnemy = null;
+        let bestEnemyDist = Infinity;
+        let nearbyCrowd = 0;
+        for (const en of game.enemies) {
+          const d = Math.hypot(en.x - a.x, en.y - a.y);
+          if (d < 85) nearbyCrowd++;
+          if (d < bestEnemyDist) {
+            bestEnemyDist = d;
+            nearestEnemy = en;
           }
         }
 
-        if (targetEnemy) {
-          const desired = Math.atan2(targetEnemy.y - t.y, targetEnemy.x - t.x);
-          const diff = normalizeAngleDiff(desired, t.headAngle);
-          const maxTurn = 11.0 * dt;
-          t.headAngle += Math.abs(diff) <= maxTurn ? diff : Math.sign(diff) * maxTurn;
+        const profRef = game.teammateRoster.find((t) => t.id === a.profileId);
+        if (profRef && profRef.weaponIdx !== a.weaponIdx) {
+          a.weaponIdx = profRef.weaponIdx;
+        } else if (nearestEnemy) {
+          const idealGun = bestEnemyDist < 72 || nearbyCrowd >= 3 ? 1 : bestEnemyDist > 165 ? 2 : 0;
+          if (a.weaponIdx !== idealGun && Math.random() < dt * (1.2 + dodgeRatio)) {
+            a.weaponIdx = idealGun;
+            if (profRef) profRef.weaponIdx = idealGun;
+          }
+        }
 
-          if (t.fireCooldown <= 0 && Math.abs(diff) < 0.35) {
-            t.fireCooldown = 0.22;
-            t.recoil = 2.8;
-            t.muzzleFlash = 0.04;
-            const mx = t.x + Math.cos(t.headAngle) * 11;
-            const my = t.y + Math.sin(t.headAngle) * 11;
-            const spread = (Math.random() - 0.5) * 0.04;
-            const ang = t.headAngle + spread;
-            game.bullets.push({
-              fromPlayer: true,
-              x: mx,
-              y: my,
-              vx: Math.cos(ang) * 440,
-              vy: Math.sin(ang) * 440,
-              damage: Math.round(18 * p.damageMult),
-              color: '#ffd400',
-              radius: 1.7,
-              life: 0.85
-            });
-            spawnSparkBurst(mx, my, ang, 3, 25, 85, ['#ffd400', '#ffffff'], 0.1);
+        // Dodge/dash when enemy projectiles or lunging monsters come close (scaled by agility stat)
+        if (a.dashTimer <= 0 && a.dashCooldown <= 0) {
+          let threatAngle = null;
+          for (const b of game.bullets) {
+            if (b.fromPlayer) continue;
+            const d = Math.hypot(b.x - a.x, b.y - a.y);
+            if (d < 52) {
+              const incomingDot = ((a.x - b.x) * b.vx + (a.y - b.y) * b.vy) / Math.max(1, d * Math.hypot(b.vx, b.vy));
+              if (incomingDot > 0.55) {
+                threatAngle = Math.atan2(-b.vy, -b.vx) + Math.PI * 0.5 * a.flankSign;
+                break;
+              }
+            }
+          }
+          if (!threatAngle && nearestEnemy && bestEnemyDist < 54 && (nearestEnemy.lungeTimer > 0 || nearestEnemy.chargeTimer > 0 || nearestEnemy.telegraphTimer > 0)) {
+            threatAngle = Math.atan2(a.y - nearestEnemy.y, a.x - nearestEnemy.x) + Math.PI * 0.35 * a.flankSign;
+          }
+          if (threatAngle !== null && Math.random() < Math.min(0.95, 0.32 * dodgeRatio + dt * 5)) {
+            a.dashDirX = Math.cos(threatAngle);
+            a.dashDirY = Math.sin(threatAngle);
+            a.dashTimer = 0.14;
+            a.dashCooldown = Math.max(0.45, 1.55 - dodgeRatio * 0.65);
+            a.invulnTimer = Math.max(a.invulnTimer, 0.18);
+            spawnSparkBurst(a.x, a.y, threatAngle + Math.PI, 8, 30, 105, ['#38bdf8', '#ffffff'], 0.16);
+          }
+        }
+
+        if (a.dashTimer > 0) {
+          a.dashTimer = Math.max(0, a.dashTimer - dt);
+          const dashSpd = (210 + a.speedStat * 1.45);
+          moveWithWallSlide(a, a.dashDirX * dashSpd, a.dashDirY * dashSpd, a.radius, dt);
+        } else {
+          // Tactical goal: engage enemy at smart range or regroup near player when no threats remain
+          const orbitAngle = (ai / Math.max(1, game.allies.length)) * Math.PI * 2 + game.time * 0.35;
+          let goalX = p.x + Math.cos(orbitAngle) * 44;
+          let goalY = p.y + Math.sin(orbitAngle) * 44;
+          if (nearestEnemy) {
+            const toEnemy = Math.atan2(nearestEnemy.y - a.y, nearestEnemy.x - a.x);
+            const preferredDist = a.weaponIdx === 1 ? 86 : a.weaponIdx === 2 ? 158 : 124;
+            if (bestEnemyDist < preferredDist - 12) {
+              // Back away immediately so teammates don't run into enemies and die
+              goalX = a.x - Math.cos(toEnemy) * 52;
+              goalY = a.y - Math.sin(toEnemy) * 52;
+            } else if (bestEnemyDist > preferredDist + 34) {
+              const fanAngle = toEnemy + Math.PI + (ai - (game.allies.length - 1) * 0.5) * 0.45;
+              goalX = nearestEnemy.x + Math.cos(fanAngle) * preferredDist;
+              goalY = nearestEnemy.y + Math.sin(fanAngle) * preferredDist;
+            } else {
+              const strafeAng = toEnemy + Math.PI * 0.5 * a.flankSign;
+              goalX = a.x + Math.cos(strafeAng) * 38;
+              goalY = a.y + Math.sin(strafeAng) * 38;
+            }
+          }
+
+          // Spread out away from other teammates so they don't clump or follow each other
+          let allySepX = 0;
+          let allySepY = 0;
+          for (let oj = 0; oj < game.allies.length; oj++) {
+            if (oj === ai) continue;
+            const other = game.allies[oj];
+            const sdx = a.x - other.x;
+            const sdy = a.y - other.y;
+            const sd = Math.hypot(sdx, sdy);
+            const minAllyDist = 48;
+            if (sd > 0.001 && sd < minAllyDist) {
+              const push = ((minAllyDist - sd) / minAllyDist) * 1.15;
+              allySepX += (sdx / sd) * push;
+              allySepY += (sdy / sd) * push;
+            }
+          }
+
+          // Extra repulsion away from the nearest enemy if too close
+          let enemyAvoidX = 0;
+          let enemyAvoidY = 0;
+          if (nearestEnemy && bestEnemyDist < 68) {
+            const awayAng = Math.atan2(a.y - nearestEnemy.y, a.x - nearestEnemy.x);
+            const urgency = (68 - bestEnemyDist) / 68;
+            enemyAvoidX = Math.cos(awayAng) * urgency * 1.4;
+            enemyAvoidY = Math.sin(awayAng) * urgency * 1.4;
+          }
+
+          a.pathTimer -= dt;
+          if (a.pathTimer <= 0 || !Array.isArray(a.path) || a.path.length === 0) {
+            a.pathTimer = 0.2;
+            a.path = findAStarPath(a.x, a.y, goalX, goalY);
+          }
+
+          let wpX = goalX;
+          let wpY = goalY;
+          if (Array.isArray(a.path) && a.path.length > 0) {
+            while (a.path.length > 1 && Math.hypot(a.path[0].x - a.x, a.path[0].y - a.y) < 10) {
+              a.path.shift();
+            }
+            wpX = a.path[0].x;
+            wpY = a.path[0].y;
+          }
+
+          const moveDist = Math.hypot(wpX - a.x, wpY - a.y);
+          let dirX = moveDist > 5 ? (wpX - a.x) / moveDist : 0;
+          let dirY = moveDist > 5 ? (wpY - a.y) / moveDist : 0;
+          dirX += allySepX + enemyAvoidX;
+          dirY += allySepY + enemyAvoidY;
+          const dirLen = Math.hypot(dirX, dirY);
+          if (dirLen > 0.08) {
+            const allySpeed = (82 + a.speedStat * 0.85) * (1 + (a.upgradeLevel - 1) * 0.08);
+            moveWithWallSlide(a, (dirX / dirLen) * allySpeed, (dirY / dirLen) * allySpeed, a.radius, dt);
+          }
+        }
+
+        // Aim & fire at nearest visible enemy with accuracy scaled by AIM stat
+        if (nearestEnemy && bestEnemyDist < 255) {
+          const leadTime = Math.min(0.25, bestEnemyDist / 460) * aimRatio;
+          const aimX = nearestEnemy.x + (nearestEnemy.vx || 0) * leadTime;
+          const aimY = nearestEnemy.y + (nearestEnemy.vy || 0) * leadTime;
+          const desiredAim = Math.atan2(aimY - a.y, aimX - a.x);
+          const diff = normalizeAngleDiff(desiredAim, a.facing);
+          const maxTurn = (6.5 + aimRatio * 7.5) * dt;
+          a.facing += Math.abs(diff) <= maxTurn ? diff : Math.sign(diff) * maxTurn;
+
+          const wep = WEAPONS[a.weaponIdx] || WEAPONS[0];
+          if (a.fireCooldown <= 0 && hasLineOfSight(a.x, a.y, nearestEnemy.x, nearestEnemy.y, 2)) {
+            a.fireCooldown = Math.max(0.11, wep.fireInterval * (1.28 - aimRatio * 0.28));
+            a.recoil = Math.min(6, wep.recoil * 0.7);
+            a.muzzleFlash = 0.04;
+
+            const spreadScale = Math.max(0.15, (105 - a.aim) / 65);
+            const mx = a.x + Math.cos(a.facing) * 11;
+            const my = a.y + Math.sin(a.facing) * 11;
+
+            for (let k = 0; k < wep.pellets; k++) {
+              const spr = (Math.random() - 0.5) * wep.spread * spreadScale;
+              const ang = a.facing + spr;
+              game.bullets.push({
+                fromPlayer: true,
+                ownerUid: mpSelfUid(),
+                x: mx,
+                y: my,
+                prevX: mx,
+                prevY: my,
+                vx: Math.cos(ang) * wep.bulletSpeed,
+                vy: Math.sin(ang) * wep.bulletSpeed,
+                damage: Math.max(8, Math.round(wep.damage * 0.78 * pwrRatio)),
+                color: '#38bdf8',
+                radius: wep.id === 'cannon' ? 2.4 : 1.8,
+                life: 1.0
+              });
+            }
+            spawnSparkBurst(mx, my, a.facing, 3, 25, 80, ['#38bdf8', '#ffffff'], 0.1);
           }
         } else {
-          t.headAngle += Math.sin(game.time * 2.2 + i) * 0.9 * dt;
+          const toPlayer = Math.atan2(p.y - a.y, p.x - a.x);
+          a.facing += normalizeAngleDiff(toPlayer, a.facing) * Math.min(1, dt * 6);
         }
       }
 
       const aggroMult = (game.mods && game.mods.aggression) || 1.0;
       const me = mpSelfUid();
 
-      // Pick the nearest player (tabbed in or tabbed out) for each monster
+      // Pick the nearest valid combatant (player, spawned allies, or remote MP players) for each monster
       const getNearestTargetForEnemy = (enemyX, enemyY) => {
-        let bestTarget = { x: p.x, y: p.y, dist: Math.hypot(p.x - enemyX, p.y - enemyY) || 0.0001 };
+        let bestTarget = {
+          kind: 'player',
+          allyIndex: -1,
+          x: p.x,
+          y: p.y,
+          radius: p.radius,
+          dist: Math.hypot(p.x - enemyX, p.y - enemyY) || 0.0001
+        };
+
+        for (let ai = 0; ai < game.allies.length; ai++) {
+          const ally = game.allies[ai];
+          if (!ally || ally.hp <= 0) continue;
+          const ad = Math.hypot(ally.x - enemyX, ally.y - enemyY) || 0.0001;
+          if (ad < bestTarget.dist) {
+            bestTarget = {
+              kind: 'ally',
+              allyIndex: ai,
+              x: ally.x,
+              y: ally.y,
+              radius: ally.radius,
+              dist: ad
+            };
+          }
+        }
+
         if (mpState.lobbyId) {
           const now = performance.now();
           for (const [uid, rem] of Object.entries(mpState.remote)) {
@@ -5342,11 +6018,47 @@
             if (typeof rem.x !== 'number' || typeof rem.y !== 'number') continue;
             const d = Math.hypot(rem.x - enemyX, rem.y - enemyY) || 0.0001;
             if (d < bestTarget.dist) {
-              bestTarget = { x: rem.x, y: rem.y, dist: d };
+              bestTarget = {
+                kind: 'remote',
+                allyIndex: -1,
+                x: rem.x,
+                y: rem.y,
+                radius: 6.5,
+                dist: d
+              };
             }
           }
         }
         return bestTarget;
+      };
+
+      const applyEnemyContactDamageToTarget = (targetInfo, rawAmount) => {
+        if (!targetInfo || targetInfo.kind === 'player') {
+          damagePlayer(rawAmount);
+          return;
+        }
+        if (targetInfo.kind === 'ally') {
+          const ally = game.allies[targetInfo.allyIndex];
+          if (!ally) return;
+          if (ally.invulnTimer > 0 || ally.dashTimer > 0) return;
+          const dmg = Math.max(4, Math.round(rawAmount * 0.8));
+          ally.hp -= dmg;
+          ally.hitFlash = 0.09;
+          ally.invulnTimer = 0.35;
+          spawnSparkBurst(ally.x, ally.y, 0, 10, 30, 110, ['#38bdf8', '#ff2a55', '#ffd400'], 0.2);
+          if (ally.hp <= 0) {
+            const profRef = game.teammateRoster.find((t) => t.id === ally.profileId);
+            if (isCurrentUserOwner()) {
+              ally.hp = ally.maxHp;
+              ally.invulnTimer = 1.2;
+            } else {
+              if (profRef) profRef.alive = false;
+              game.allies.splice(targetInfo.allyIndex, 1);
+              if (game.mode === 'teammates') renderTeammateMenu();
+              updateHud();
+            }
+          }
+        }
       };
 
       for (let i = game.enemies.length - 1; i >= 0; i--) {
@@ -5393,291 +6105,85 @@
           if (e.lungeTimer > 0) {
             e.lungeTimer = Math.max(0, e.lungeTimer - dt);
             moveEnemyThroughWalls(e, e.lungeVx, e.lungeVy, e.radius, dt);
-            if (dist < e.radius + p.radius + 3) {
-              damagePlayer(14);
+            if (dist < e.radius + targetInfo.radius + 3) {
+              applyEnemyContactDamageToTarget(targetInfo, 14);
               e.lungeTimer = 0;
             }
           } else {
-            const steerAng = unblockedDirect ? toPlayerAngle : moveAngle;
-            const vx = Math.cos(steerAng) * effectiveSpeed + sepX;
-            const vy = Math.sin(steerAng) * effectiveSpeed + sepY;
-            moveEnemySmart(e, vx, vy, dt);
-            turnEnemyToward(e, toPlayerAngle, 9.5 * aggroMult, dt);
-
-            if (dist < 130 && e.attackCooldown <= 0 && unblockedDirect) {
+            turnEnemyToward(e, unblockedDirect ? toPlayerAngle : moveAngle, 9.5 * aggroMult, dt);
+            moveEnemySmart(e, nav.vx, nav.vy, dt);
+            if (dist < 64 && e.attackCooldown <= 0 && hasLineOfSight(e.x, e.y, targetX, targetY, 2)) {
               e.lungeTimer = 0.22;
-              e.lungeVx = Math.cos(toPlayerAngle) * (effectiveSpeed * 2.35);
-              e.lungeVy = Math.sin(toPlayerAngle) * (effectiveSpeed * 2.35);
-              e.attackCooldown = 1.15;
-            }
-          }
-        } else if (e.type === 'brute') {
-          if (e.telegraphTimer > 0) {
-            e.telegraphTimer = Math.max(0, e.telegraphTimer - dt);
-            turnEnemyToward(e, toPlayerAngle, 4.0, dt);
-            if (e.telegraphTimer === 0) {
-              e.chargeTimer = 0.36;
-              e.chargeVx = Math.cos(e.facing) * (effectiveSpeed * 2.85);
-              e.chargeVy = Math.sin(e.facing) * (effectiveSpeed * 2.85);
-              game.shakeMag = Math.max(game.shakeMag, 3.5);
-              spawnSparkBurst(e.x, e.y, e.facing, 12, 40, 140, ['#ffd400', '#ffffff', '#ff2a55'], 0.24);
-            }
-          } else if (e.chargeTimer > 0) {
-            e.chargeTimer = Math.max(0, e.chargeTimer - dt);
-            moveEnemyThroughWalls(e, e.chargeVx, e.chargeVy, e.radius, dt);
-            smashInteriorWallsAround(e.x, e.y, e.radius + 3);
-            if (dist < e.radius + p.radius + 5) {
-              damagePlayer(26);
-              e.chargeTimer = 0;
-            }
-          } else {
-            moveEnemySmart(e, nav.vx, nav.vy, dt);
-            turnEnemyToward(e, toPlayerAngle, 6.0 * aggroMult, dt);
-
-            if (dist < 135 && e.attackCooldown <= 0 && unblockedDirect) {
-              e.telegraphTimer = 0.34;
-              e.attackCooldown = 1.85;
-            }
-          }
-        } else if (e.type === 'spitter') {
-          const desiredRange = 135;
-          let dirSign = 0;
-          if (dist < desiredRange - 25) dirSign = -0.65;
-          else if (dist > desiredRange + 35) dirSign = 1.0;
-          const mx = unblockedDirect
-            ? (Math.cos(toPlayerAngle) * dirSign * effectiveSpeed + sepX)
-            : nav.vx;
-          const my = unblockedDirect
-            ? (Math.sin(toPlayerAngle) * dirSign * effectiveSpeed + sepY)
-            : nav.vy;
-          moveEnemySmart(e, mx, my, dt);
-          turnEnemyToward(e, toPlayerAngle, 8.0 * aggroMult, dt);
-
-          if (e.orbCharge > 0) {
-            e.orbCharge = Math.max(0, e.orbCharge - dt * aggroMult);
-            if (e.orbCharge === 0) {
-              const bx = e.x + Math.cos(e.facing) * 8;
-              const by = e.y + Math.sin(e.facing) * 8;
-              game.bullets.push({
-                fromPlayer: false,
-                x: bx,
-                y: by,
-                vx: Math.cos(e.facing) * (195 * aggroMult),
-                vy: Math.sin(e.facing) * (195 * aggroMult),
-                damage: 15,
-                color: '#a855f7',
-                radius: 2.9,
-                life: 2.1
-              });
-              spawnSparkBurst(bx, by, e.facing, 6, 25, 90, ['#a855f7', '#e879f9'], 0.14);
-              soundSys.playSingleGunshot('scatter');
-            }
-          } else if (dist < 220 && e.attackCooldown <= 0 && unblockedDirect) {
-            e.orbCharge = 0.4;
-            e.attackCooldown = 1.6;
-          }
-        } else if (e.type === 'phantom') {
-          if (e.phaseTimer > 0) {
-            e.phaseTimer = Math.max(0, e.phaseTimer - dt);
-            moveEnemyThroughWalls(e, e.phaseVx, e.phaseVy, e.radius, dt);
-            if (dist < e.radius + p.radius + 3) {
-              damagePlayer(15);
-              e.phaseTimer = 0;
-            }
-          } else {
-            const vx = Math.cos(moveAngle) * effectiveSpeed + sepX;
-            const vy = Math.sin(moveAngle) * effectiveSpeed + sepY;
-            moveEnemySmart(e, vx, vy, dt);
-            turnEnemyToward(e, toPlayerAngle, 10.5 * aggroMult, dt);
-
-            if (dist < 210 && e.attackCooldown <= 0) {
-              const bx = e.x + Math.cos(e.facing) * (e.radius + 3);
-              const by = e.y + Math.sin(e.facing) * (e.radius + 3);
-              game.bullets.push({
-                fromPlayer: false,
-                x: bx,
-                y: by,
-                vx: Math.cos(e.facing) * (225 * aggroMult),
-                vy: Math.sin(e.facing) * (225 * aggroMult),
-                damage: 15,
-                color: '#38bdf8',
-                radius: 1.9,
-                life: 2.0
-              });
-              soundSys.playSingleGunshot('rifle');
-              e.phaseTimer = 0.24;
-              const blinkAng = unblockedDirect ? toPlayerAngle : moveAngle;
-              e.phaseVx = Math.cos(blinkAng) * (effectiveSpeed * 2.6);
-              e.phaseVy = Math.sin(blinkAng) * (effectiveSpeed * 2.6);
-              e.attackCooldown = 1.35;
-              spawnSparkBurst(e.x, e.y, blinkAng, 10, 35, 120, ['#ffd400', '#ffffff'], 0.2);
-            }
-          }
-        } else if (e.type === 'warden') {
-          moveEnemySmart(e, nav.vx, nav.vy, dt);
-          turnEnemyToward(e, toPlayerAngle, 7.5 * aggroMult, dt);
-
-          if (e.burstRemaining > 0) {
-            e.burstTimer -= dt * aggroMult;
-            if (e.burstTimer <= 0) {
-              e.burstRemaining--;
-              e.burstTimer = 0.14;
-              const bx = e.x + Math.cos(e.facing) * (e.radius + 4);
-              const by = e.y + Math.sin(e.facing) * (e.radius + 4);
-              game.bullets.push({
-                fromPlayer: false,
-                x: bx,
-                y: by,
-                vx: Math.cos(e.facing) * (220 * aggroMult),
-                vy: Math.sin(e.facing) * (220 * aggroMult),
-                damage: 14,
-                color: '#fb923c',
-                radius: 2.3,
-                life: 2.1
-              });
-              spawnSparkBurst(bx, by, e.facing, 5, 25, 85, ['#fb923c', '#ffd400'], 0.12);
-              soundSys.playSingleGunshot('rifle');
-            }
-          } else if (dist < 235 && e.attackCooldown <= 0 && unblockedDirect) {
-            e.burstRemaining = 3;
-            e.burstTimer = 0.04;
-            e.attackCooldown = 1.45;
-          }
-        } else if (e.type === 'boss' || e.type === 'final_boss') {
-          const isFinal = e.type === 'final_boss';
-          if (e.telegraphTimer > 0) {
-            e.telegraphTimer = Math.max(0, e.telegraphTimer - dt);
-            turnEnemyToward(e, toPlayerAngle, 4.5, dt);
-            if (e.telegraphTimer === 0) {
-              e.chargeTimer = isFinal ? 0.48 : 0.44;
-              e.chargeVx = Math.cos(e.facing) * (effectiveSpeed * (isFinal ? 3.2 : 3.1));
-              e.chargeVy = Math.sin(e.facing) * (effectiveSpeed * (isFinal ? 3.2 : 3.1));
-              game.shakeMag = Math.max(game.shakeMag, isFinal ? 5.5 : 4.8);
-              spawnSparkBurst(e.x, e.y, e.facing, 16, 45, 175, ['#ffd400', '#ffffff', '#ff2a55'], 0.28);
-            }
-          } else if (e.chargeTimer > 0) {
-            e.chargeTimer = Math.max(0, e.chargeTimer - dt);
-            moveEnemyThroughWalls(e, e.chargeVx, e.chargeVy, e.radius, dt);
-            smashInteriorWallsAround(e.x, e.y, e.radius + 4);
-            if (dist < e.radius + p.radius + 6) {
-              damagePlayer(isFinal ? 30 : 28);
-              e.chargeTimer = 0;
-            }
-          } else {
-            moveEnemySmart(e, nav.vx, nav.vy, dt);
-            smashInteriorWallsAround(e.x, e.y, e.radius + 2);
-            turnEnemyToward(e, toPlayerAngle, 6.5 * aggroMult, dt);
-
-            if (e.attackCooldown <= 0) {
-              if (dist < 185 && unblockedDirect) {
-                e.telegraphTimer = 0.34;
-                e.attackCooldown = 1.65;
-              } else {
-                const spreadCount = isFinal ? 7 : 5;
-                for (let k = -Math.floor(spreadCount / 2); k <= Math.floor(spreadCount / 2); k++) {
-                  const a = toPlayerAngle + k * 0.16;
-                  game.bullets.push({
-                    fromPlayer: false,
-                    x: e.x + Math.cos(a) * (e.radius + 4),
-                    y: e.y + Math.sin(a) * (e.radius + 4),
-                    vx: Math.cos(a) * (215 * aggroMult),
-                    vy: Math.sin(a) * (215 * aggroMult),
-                    damage: isFinal ? 20 : 18,
-                    color: isFinal ? '#ffd400' : '#ff2a55',
-                    radius: 2.5,
-                    life: 2.4
-                  });
-                }
-                soundSys.playSingleGunshot('cannon');
-                e.attackCooldown = 1.25;
-              }
+              e.lungeVx = Math.cos(toPlayerAngle) * (225 * aggroMult);
+              e.lungeVy = Math.sin(toPlayerAngle) * (225 * aggroMult);
+              e.attackCooldown = 1.05;
+            } else if (dist < e.radius + targetInfo.radius + 2 && e.attackCooldown <= 0) {
+              applyEnemyContactDamageToTarget(targetInfo, 12);
+              e.attackCooldown = 0.85;
             }
           }
         } else {
+          turnEnemyToward(e, unblockedDirect ? toPlayerAngle : moveAngle, 7.5 * aggroMult, dt);
           moveEnemySmart(e, nav.vx, nav.vy, dt);
-          turnEnemyToward(e, toPlayerAngle, 8.5 * aggroMult, dt);
-          if (dist < 195 && e.attackCooldown <= 0 && unblockedDirect) {
-            const bx = e.x + Math.cos(e.facing) * (e.radius + 3);
-            const by = e.y + Math.sin(e.facing) * (e.radius + 3);
-            game.bullets.push({
-              fromPlayer: false,
-              x: bx,
-              y: by,
-              vx: Math.cos(e.facing) * (205 * aggroMult),
-              vy: Math.sin(e.facing) * (205 * aggroMult),
-              damage: 13,
-              color: '#ff2a55',
-              radius: 1.7,
-              life: 2.0
-            });
-            spawnSparkBurst(bx, by, e.facing, 5, 25, 85, ['#ff2a55', '#ffffff'], 0.14);
-            soundSys.playSingleGunshot('rifle');
-            e.attackCooldown = 1.2;
+          if (dist < e.radius + targetInfo.radius + 2 && e.attackCooldown <= 0) {
+            applyEnemyContactDamageToTarget(targetInfo, e.type === 'brute' ? 20 : 12);
+            e.attackCooldown = 0.9;
           }
         }
       }
 
       for (let i = game.bullets.length - 1; i >= 0; i--) {
         const b = game.bullets[i];
-        b.prevX = b.x;
-        b.prevY = b.y;
-        b.x += b.vx * dt;
-        b.y += b.vy * dt;
         b.life -= dt;
         if (b.life <= 0) {
           game.bullets.splice(i, 1);
           continue;
         }
-        let hitSomething = false;
+        b.prevX = b.x;
+        b.prevY = b.y;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+
         const g = worldToGrid(b.x, b.y);
         if (!isTileWalkable(g.c, g.r)) {
-          hitSomething = true;
-          spawnSparkBurst(b.x, b.y, Math.atan2(-b.vy, -b.vx), 4, 25, 85, ['#ffffff', '#ffd400'], 0.12);
-        }
-        if (hitSomething) {
+          spawnSparkBurst(b.x, b.y, Math.atan2(-b.vy, -b.vx), 4, 25, 85, [b.color || '#ffffff'], 0.12);
           game.bullets.splice(i, 1);
           continue;
         }
 
         if (b.fromPlayer) {
-          if (mpState.lobbyId && b.ownerUid && b.ownerUid !== mpSelfUid()) {
-            continue;
-          }
+          let hitSomething = false;
           for (let ei = game.enemies.length - 1; ei >= 0; ei--) {
-            const e = game.enemies[ei];
-            if (Math.hypot(b.x - e.x, b.y - e.y) <= e.radius + b.radius) {
-              e.hp -= b.damage;
-              e.hitFlash = 0.07;
-              if (mpState.lobbyId && e._id) {
-                mpReportHit(e, b.damage);
-              }
-              const bAng = Math.atan2(b.vy, b.vx);
-              const kbScale = e.type === 'boss' || e.type === 'final_boss' ? 12 : e.type === 'brute' ? 35 : 70;
-              e.knockVx += Math.cos(bAng) * kbScale;
-              e.knockVy += Math.sin(bAng) * kbScale;
+            const en = game.enemies[ei];
+            if (Math.hypot(b.x - en.x, b.y - en.y) <= en.radius + b.radius + 2) {
               hitSomething = true;
+              en.hp -= b.damage;
+              en.hitFlash = 0.065;
+              const pushAng = Math.atan2(b.vy, b.vx);
+              en.knockVx += Math.cos(pushAng) * 55;
+              en.knockVy += Math.sin(pushAng) * 55;
+              spawnSparkBurst(b.x, b.y, pushAng + Math.PI, 6, 35, 125, ['#ffffff', '#ffd400', '#ff2a55'], 0.16);
 
-              if (e.hp <= 0) {
-                if (mpState.lobbyId && e._id) {
-                  mpRecordDead(e._id);
-                }
-                const isMajorBoss = e.type === 'boss' || e.type === 'final_boss';
-                addScorePoints(e.scoreVal || 150);
-                addKillCash(isMajorBoss ? 220 : (e.type === 'brute' ? 35 : 18));
-                spawnSparkBurst(e.x, e.y, bAng, isMajorBoss ? 48 : 16, 40, 185, ['#ffffff', '#ffd400', '#ff2a55'], isMajorBoss ? 0.5 : 0.32);
-                addFloorDecal(e.x, e.y, '#26090e');
-                if (isMajorBoss) {
-                  maybeSpawnPickup(e.x - 10, e.y, 'heal');
-                  maybeSpawnPickup(e.x + 10, e.y, 'overcharge');
-                  game.hitstopTimer = 0.08;
-                  triggerGlitch(1.6, 0.4, 9.5);
+              if (mpState.lobbyId && en._id) {
+                mpReportHit(en, b.damage);
+              }
+
+              if (en.hp <= 0) {
+                const killedType = en.type;
+                const scoreGain = en.scoreVal || 150;
+                const cashGain = (killedType === 'boss' || killedType === 'final_boss') ? 160 : (killedType === 'brute' ? 35 : 18);
+                if (mpState.lobbyId && en._id) {
+                  mpKillOwned(en);
                 } else {
-                  maybeSpawnPickup(e.x, e.y);
+                  game.enemies.splice(ei, 1);
                 }
-                game.enemies.splice(ei, 1);
+                addScorePoints(scoreGain);
+                addKillCash(cashGain);
+                addFloorDecal(en.x, en.y, '#26090e');
+                spawnSparkBurst(en.x, en.y, pushAng, (killedType === 'boss' || killedType === 'final_boss') ? 32 : 14, 40, 175, ['#ffffff', '#ffd400', '#ff2a55'], 0.34);
+                maybeSpawnPickup(en.x, en.y, (killedType === 'boss' || killedType === 'final_boss') ? 'overcharge' : null);
                 soundSys.playHitEffect(true);
               } else {
-                spawnSparkBurst(b.x, b.y, bAng + Math.PI, 4, 25, 90, ['#ffffff', '#ff2a55'], 0.12);
                 soundSys.playHitEffect(false);
               }
               break;
@@ -5688,6 +6194,38 @@
             continue;
           }
         } else {
+          let hitAlly = false;
+          for (let ai = game.allies.length - 1; ai >= 0; ai--) {
+            const a = game.allies[ai];
+            if (Math.hypot(b.x - a.x, b.y - a.y) <= a.radius + b.radius) {
+              hitAlly = true;
+              if (a.invulnTimer <= 0 && a.dashTimer <= 0) {
+                const dmg = Math.max(3, Math.round((b.damage || 13) * 0.75));
+                a.hp -= dmg;
+                a.hitFlash = 0.08;
+                a.invulnTimer = 0.25;
+                spawnSparkBurst(a.x, a.y, 0, 8, 25, 95, ['#38bdf8', '#ff2a55'], 0.18);
+                if (a.hp <= 0) {
+                  const profRef = game.teammateRoster.find((t) => t.id === a.profileId);
+                  if (isCurrentUserOwner()) {
+                    a.hp = a.maxHp;
+                    a.invulnTimer = 1.2;
+                  } else {
+                    if (profRef) profRef.alive = false;
+                    game.allies.splice(ai, 1);
+                    if (game.mode === 'teammates') renderTeammateMenu();
+                    updateHud();
+                  }
+                }
+              }
+              break;
+            }
+          }
+          if (hitAlly) {
+            game.bullets.splice(i, 1);
+            continue;
+          }
+
           if (Math.hypot(b.x - p.x, b.y - p.y) <= p.radius + b.radius) {
             damagePlayer(b.damage || 14);
             game.bullets.splice(i, 1);
@@ -6668,6 +7206,17 @@
       const sx = Math.round(p.x - camX);
       const sy = Math.round(p.y - camY);
 
+      // Compute player visual upgrade tier from accumulated stats
+      const playerUpgTier = Math.min(
+        5,
+        Math.floor(
+          (p.maxHp - 100) / 35 +
+          (p.damageMult - 1.0) / 0.22 +
+          (p.moveSpeedBonus / 24) +
+          (p.armorReduction / 0.16)
+        )
+      );
+
       for (const img of p.afterimages) {
         const ix = Math.round(img.x - camX);
         const iy = Math.round(img.y - camY);
@@ -6678,10 +7227,10 @@
       }
 
       const breath = 1 + Math.sin(game.time * 12) * 0.09;
-      const haloRadius = (p.radius + 7.5) * breath;
+      const haloRadius = (p.radius + 7.5 + playerUpgTier * 1.4) * breath;
       const grad = ctx.createRadialGradient(sx, sy, 1.5, sx, sy, haloRadius);
-      grad.addColorStop(0, p.overchargeTimer > 0 ? 'rgba(255, 212, 0, 0.95)' : 'rgba(255, 255, 255, 0.98)');
-      grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.36)');
+      grad.addColorStop(0, p.overchargeTimer > 0 || playerUpgTier >= 4 ? 'rgba(255, 212, 0, 0.95)' : 'rgba(255, 255, 255, 0.98)');
+      grad.addColorStop(0.55, playerUpgTier >= 3 ? 'rgba(255, 212, 0, 0.34)' : 'rgba(255, 255, 255, 0.36)');
       grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
 
       ctx.fillStyle = grad;
@@ -6691,20 +7240,30 @@
 
       const blinkSkip = p.invulnTimer > 0 && Math.floor(game.time * 28) % 2 === 0;
       if (!blinkSkip) {
-        const coreColor = p.overchargeTimer > 0 ? '#ffd400' : '#ffffff';
+        const coreColor = p.overchargeTimer > 0 ? '#ffd400' : (playerUpgTier >= 5 ? '#fef08a' : '#ffffff');
 
         // Ground contact shadow under the white core sphere
         ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
         ctx.fillRect(sx - 5, sy + 5, 10, 3);
 
-        // Orbiting pixel trim nodes around the sphere
-        const ringOrbit = game.time * 3.6;
-        for (let k = 0; k < 4; k++) {
-          const ang = ringOrbit + k * (Math.PI * 0.5);
-          const ox = sx + Math.round(Math.cos(ang) * (p.radius + 2.2));
-          const oy = sy + Math.round(Math.sin(ang) * (p.radius + 2.2));
-          ctx.fillStyle = p.overchargeTimer > 0 ? '#ffd400' : '#e5e5e5';
-          ctx.fillRect(ox, oy, 2, 2);
+        // Orbiting pixel trim nodes scale with player upgrade tier
+        const ringCount = Math.min(8, 4 + playerUpgTier);
+        const ringOrbit = game.time * (3.6 + playerUpgTier * 0.4);
+        for (let k = 0; k < ringCount; k++) {
+          const ang = ringOrbit + k * ((Math.PI * 2) / ringCount);
+          const ox = sx + Math.round(Math.cos(ang) * (p.radius + 2.2 + (playerUpgTier >= 2 ? 1.2 : 0)));
+          const oy = sy + Math.round(Math.sin(ang) * (p.radius + 2.2 + (playerUpgTier >= 2 ? 1.2 : 0)));
+          ctx.fillStyle = p.overchargeTimer > 0 || playerUpgTier >= 3 ? '#ffd400' : '#e5e5e5';
+          ctx.fillRect(ox, oy, playerUpgTier >= 4 ? 3 : 2, playerUpgTier >= 4 ? 3 : 2);
+        }
+
+        // Armor plating ring for upgraded player
+        if (playerUpgTier >= 2) {
+          ctx.strokeStyle = playerUpgTier >= 4 ? '#ffd400' : '#a3a3a3';
+          ctx.lineWidth = playerUpgTier >= 4 ? 2 : 1;
+          ctx.beginPath();
+          ctx.arc(sx, sy, p.radius + 2.2, 0, Math.PI * 2);
+          ctx.stroke();
         }
 
         // Outer dark pixel outline + white core sphere + specular highlight
@@ -6733,46 +7292,46 @@
       ctx.rotate(p.aimAngle);
 
       const gunMetalDark = '#181818';
-      const gunMetalMid = '#525252';
-      const gunMetalLight = '#a3a3a3';
-      const gunAccent = p.overchargeTimer > 0 ? '#ffd400' : '#ffffff';
+      const gunMetalMid = playerUpgTier >= 3 ? '#737373' : '#525252';
+      const gunMetalLight = playerUpgTier >= 4 ? '#ffd400' : '#a3a3a3';
+      const gunAccent = p.overchargeTimer > 0 || playerUpgTier >= 2 ? '#ffd400' : '#ffffff';
 
       if (wep.id === 'rifle') {
         ctx.fillStyle = gunMetalDark;
-        ctx.fillRect(3 - kick, -3, 10, 6);
+        ctx.fillRect(3 - kick, -3, 10 + playerUpgTier, 6);
         ctx.fillStyle = gunMetalMid;
-        ctx.fillRect(4 - kick, -2, 8, 4);
+        ctx.fillRect(4 - kick, -2, 8 + playerUpgTier, 4);
         ctx.fillStyle = gunMetalLight;
-        ctx.fillRect(5 - kick, -2, 7, 1);
-        ctx.fillRect(11 - kick, -1, 4, 2);
+        ctx.fillRect(5 - kick, -2, 7 + playerUpgTier, 1);
+        ctx.fillRect(11 - kick + playerUpgTier, -1, 4, 2);
         ctx.fillStyle = gunAccent;
         ctx.fillRect(7 - kick, -3, 2, 1);
         ctx.fillRect(6 - kick, 2, 2, 2);
       } else if (wep.id === 'scatter') {
         ctx.fillStyle = gunMetalDark;
-        ctx.fillRect(3 - kick, -4, 9, 8);
+        ctx.fillRect(3 - kick, -4, 9 + playerUpgTier, 8);
         ctx.fillStyle = gunMetalMid;
-        ctx.fillRect(4 - kick, -3, 8, 6);
+        ctx.fillRect(4 - kick, -3, 8 + playerUpgTier, 6);
         ctx.fillStyle = gunMetalLight;
-        ctx.fillRect(10 - kick, -3, 4, 2);
-        ctx.fillRect(10 - kick, 1, 4, 2);
+        ctx.fillRect(10 - kick + playerUpgTier, -3, 4, 2);
+        ctx.fillRect(10 - kick + playerUpgTier, 1, 4, 2);
         ctx.fillStyle = '#ffd400';
         ctx.fillRect(6 - kick, -1, 3, 2);
       } else {
         ctx.fillStyle = gunMetalDark;
-        ctx.fillRect(2 - kick, -4, 13, 8);
+        ctx.fillRect(2 - kick, -4, 13 + playerUpgTier, 8);
         ctx.fillStyle = gunMetalMid;
-        ctx.fillRect(3 - kick, -3, 11, 6);
+        ctx.fillRect(3 - kick, -3, 11 + playerUpgTier, 6);
         ctx.fillStyle = gunMetalLight;
-        ctx.fillRect(12 - kick, -2, 4, 4);
+        ctx.fillRect(12 - kick + playerUpgTier, -2, 4, 4);
         ctx.fillStyle = gunAccent;
         ctx.fillRect(5 - kick, -2, 5, 4);
       }
 
       if (p.muzzleFlash > 0) {
-        ctx.fillStyle = p.overchargeTimer > 0 ? '#ffd400' : '#ffffff';
-        ctx.fillRect(14 - kick, -3, 5, 6);
-        ctx.fillRect(18 - kick, -1, 3, 2);
+        ctx.fillStyle = p.overchargeTimer > 0 || playerUpgTier >= 3 ? '#ffd400' : '#ffffff';
+        ctx.fillRect(14 - kick + playerUpgTier, -3, 5, 6);
+        ctx.fillRect(18 - kick + playerUpgTier, -1, 3, 2);
       }
       ctx.restore();
     }
@@ -6853,6 +7412,99 @@
 
       for (const t of game.turrets) {
         drawCyborgTurret(t, camX, camY);
+      }
+
+      for (const a of game.allies) {
+        const asx = Math.round(a.x - camX);
+        const asy = Math.round(a.y - camY);
+        if (asx < -28 || asx > INTERNAL_W + 28 || asy < -28 || asy > INTERNAL_H + 28) continue;
+
+        const lvl = Math.max(1, a.upgradeLevel || 1);
+        const tier = Math.min(5, lvl - 1);
+
+        // Glowing aura grows with ally upgrade level
+        if (tier >= 1) {
+          const aHaloR = a.radius + 5 + tier * 1.6;
+          const aGrad = ctx.createRadialGradient(asx, asy, 1, asx, asy, aHaloR);
+          aGrad.addColorStop(0, tier >= 4 ? 'rgba(255, 212, 0, 0.55)' : 'rgba(56, 189, 248, 0.45)');
+          aGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = aGrad;
+          ctx.beginPath();
+          ctx.arc(asx, asy, aHaloR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        ctx.fillRect(asx - 5, asy + 5, 10, 3);
+
+        // Orbiting upgrade nodes for teammates at LVL 2+
+        if (tier >= 1) {
+          const nodeCount = Math.min(6, tier + 1);
+          const nodeOrbit = game.time * (3.2 + tier * 0.45);
+          for (let k = 0; k < nodeCount; k++) {
+            const ang = nodeOrbit + k * ((Math.PI * 2) / nodeCount);
+            const nx = asx + Math.round(Math.cos(ang) * (a.radius + 2.6));
+            const ny = asy + Math.round(Math.sin(ang) * (a.radius + 2.6));
+            ctx.fillStyle = tier >= 3 ? '#ffd400' : '#bae6fd';
+            ctx.fillRect(nx, ny, tier >= 4 ? 2 : 1.5, tier >= 4 ? 2 : 1.5);
+          }
+        }
+
+        ctx.save();
+        ctx.translate(asx, asy);
+        ctx.rotate(a.facing);
+
+        // Armored outer ring scales with upgrade level
+        if (tier >= 2) {
+          ctx.strokeStyle = tier >= 4 ? '#ffd400' : '#38bdf8';
+          ctx.lineWidth = tier >= 4 ? 2 : 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, a.radius + 2.2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        const bodyFill = a.hitFlash > 0
+          ? '#ffffff'
+          : (a.dashTimer > 0
+            ? '#ffd400'
+            : (tier >= 4 ? '#facc15' : (tier >= 2 ? '#0ea5e9' : '#38bdf8')));
+
+        ctx.fillStyle = '#080808';
+        ctx.beginPath();
+        ctx.arc(0, 0, a.radius + 1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = bodyFill;
+        ctx.beginPath();
+        ctx.arc(0, 0, a.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        const kick = Math.round(a.recoil);
+        const gunLen = 9 + Math.min(4, tier);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(3 - kick, -2, gunLen, 4);
+        ctx.fillStyle = tier >= 3 ? '#ffd400' : '#e2e8f0';
+        ctx.fillRect(3 - kick + gunLen - 3, -1, 4, 2);
+
+        if (a.muzzleFlash > 0) {
+          ctx.fillStyle = tier >= 3 ? '#ffd400' : '#38bdf8';
+          ctx.fillRect(3 - kick + gunLen, -2, 4, 4);
+        }
+        ctx.restore();
+
+        // Compact level badge above ally health bar
+        ctx.font = 'bold 6px Silkscreen, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = tier >= 3 ? '#ffd400' : '#bae6fd';
+        ctx.fillText(`L${lvl}`, asx, asy - 14);
+
+        const bw = 14;
+        const bx = asx - 7;
+        const by = asy - 12;
+        ctx.fillStyle = '#080808';
+        ctx.fillRect(bx - 1, by - 1, bw + 2, 3);
+        ctx.fillStyle = tier >= 4 ? '#ffd400' : '#38bdf8';
+        ctx.fillRect(bx, by, Math.max(1, Math.round(bw * Math.max(0, a.hp / a.maxHp))), 1);
       }
 
       for (const e of game.enemies) {
@@ -7039,6 +7691,9 @@
       } else if (code === 'KeyM') {
         if (game.mode === 'playing') openUpgradeMenu();
         else if (game.mode === 'upgrades') closeUpgradeMenu();
+      } else if (code === 'KeyU') {
+        if (game.mode === 'playing') openTeammateMenu();
+        else if (game.mode === 'teammates') closeTeammateMenu();
       } else if (code === 'KeyN') {
         if (!isCurrentUserOwner()) return;
         if (game.mode === 'playing') openModPanel();
@@ -7104,6 +7759,15 @@
       else if (game.mode === 'upgrades') closeUpgradeMenu();
     });
 
+    const btnCloseUpgrades = document.getElementById('btn-close-upgrades');
+    if (btnCloseUpgrades) {
+      btnCloseUpgrades.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeUpgradeMenu();
+      });
+    }
+
     if (dom.btnRerollUpgrades) {
       dom.btnRerollUpgrades.addEventListener('click', () => {
         if (game.cash < game.rerollCost) return;
@@ -7120,9 +7784,36 @@
       });
     }
 
-    if (dom.btnCloseUpgrades) {
-      dom.btnCloseUpgrades.addEventListener('click', () => {
-        closeUpgradeMenu();
+    if (dom.btnBuyTeammate) {
+      dom.btnBuyTeammate.addEventListener('click', () => {
+        purchaseTeammate();
+      });
+    }
+
+    if (dom.btnTeammateBuyMore) {
+      dom.btnTeammateBuyMore.addEventListener('click', () => {
+        purchaseTeammate();
+      });
+    }
+
+    if (dom.btnTeammateClose) {
+      dom.btnTeammateClose.addEventListener('click', () => {
+        closeTeammateMenu();
+      });
+    }
+
+    if (dom.btnTeammateSpawn) {
+      dom.btnTeammateSpawn.addEventListener('click', () => {
+        spawnSelectedTeammates();
+      });
+    }
+
+    if (dom.btnModPanel) {
+      dom.btnModPanel.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (game.mode === 'modding') closeModPanel();
+        else openModPanel();
       });
     }
 
@@ -7383,21 +8074,39 @@
       });
     }
 
+    if (dom.btnModGiveCash) {
+      dom.btnModGiveCash.addEventListener('click', () => {
+        const raw = dom.modCashInput ? parseInt(dom.modCashInput.value, 10) : 0;
+        const amount = Number.isFinite(raw) ? Math.max(0, raw) : 0;
+        if (amount <= 0) {
+          if (dom.modStatus) dom.modStatus.textContent = 'ENTER A VALID CASH AMOUNT > 0';
+          return;
+        }
+        game.cash += amount;
+        soundSys.playPickupEffect();
+        pulseHudPlate(dom.hudCashPlate, 'px-snap-anim');
+        updateHud();
+        if (dom.modStatus) {
+          dom.modStatus.textContent = `ADDED $${amount} (TOTAL: $${game.cash})`;
+        }
+        syncModPanelUi();
+      });
+    }
+
     let lastFrameTime = performance.now();
-    let bracketAnimTick = 0;
+    let rafId = null;
     let backgroundTickTimer = null;
+    let bracketAnimTick = 0;
 
     function stepFrame(now) {
-      if (document.hidden) return;
-      const ts = typeof now === 'number' ? now : performance.now();
-      const rawDt = (ts - lastFrameTime) / 1000;
-      const dt = Math.min(0.05, Math.max(0.001, Number.isFinite(rawDt) ? rawDt : 0.016));
-      lastFrameTime = ts;
-      bracketAnimTick += dt;
-
       try {
-        if (!dom.modOverlay.classList.contains('hidden')) {
-          drawSteppedBracketsOnCanvas(dom.modBrackets, '#ffd400', Math.floor(bracketAnimTick * 8));
+        const rawDt = (now - lastFrameTime) / 1000;
+        lastFrameTime = now;
+        const dt = Math.max(0.001, Math.min(0.05, Number.isFinite(rawDt) ? rawDt : 0.016));
+        bracketAnimTick += dt;
+
+        if (dom.teammateOverlay && !dom.teammateOverlay.classList.contains('hidden')) {
+          drawSteppedBracketsOnCanvas(dom.teammateBrackets, '#ffd400', Math.floor(bracketAnimTick * 8));
         }
         if (!dom.modalOverlay.classList.contains('hidden')) {
           drawSteppedBracketsOnCanvas(
@@ -7428,7 +8137,7 @@
 
     function mainLoop(now) {
       stepFrame(now);
-      requestAnimationFrame(mainLoop);
+      rafId = requestAnimationFrame(mainLoop);
     }
 
     // Smoothly update UI parallax even while paused or on menus
@@ -7448,6 +8157,19 @@
         }
       }
     }, 16);
+
+    // Keep animation loop alive if a frame is ever skipped
+    setInterval(() => {
+      if (!document.hidden && (performance.now() - lastFrameTime) > 120) {
+        lastFrameTime = performance.now() - 16;
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        rafId = requestAnimationFrame(mainLoop);
+      }
+    }, 250);
+
     updateHud();
     if (window.deadGroundOnlineSync) {
       window.deadGroundOnlineSync.then((online) => {
@@ -7466,7 +8188,8 @@
       drawSteppedBracketsOnCanvas(dom.modalBrackets, '#ffffff', 0);
     });
     startHighQualityNetworkStream();
-    requestAnimationFrame(mainLoop);
+    lastFrameTime = performance.now();
+    rafId = requestAnimationFrame(mainLoop);
   </script>
 </body>
 </html>
