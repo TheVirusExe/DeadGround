@@ -605,8 +605,8 @@
                 class="px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#ffd400] uppercase cursor-pointer">
           UPGRADES [M]
         </button>
-        <button id="btn-mod-panel" type="button" title="Mod Panel [N]"
-                class="px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#ffd400] uppercase cursor-pointer">
+        <button id="btn-mod-panel" type="button" title="Mod Panel [N] (Owner Only)"
+                class="hidden px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#ffd400] uppercase cursor-pointer">
           MODS [N]
         </button>
         <button id="btn-pause" type="button" title="Pause [P / ESC]"
@@ -924,7 +924,45 @@
     const realtimeDatabase = getDatabase(firebaseApp, firebaseConfig.databaseURL);
 
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+    const OWNER_EMAIL = 'greedcreeg19@gmail.com';
+    const OWNER_KEY = 'greedcreeg19_gmail_com';
     const authPersistenceReady = setPersistence(firebaseAuth, browserLocalPersistence).catch(() => {});
+
+    const verifyOwnerStatusInFirebase = async (user) => {
+      if (!user || !user.email) return false;
+      const normalizedEmail = String(user.email).trim().toLowerCase();
+      if (normalizedEmail !== OWNER_EMAIL) return false;
+
+      const ownerRecordRef = ref(realtimeDatabase, `owners/${OWNER_KEY}`);
+      const now = Date.now();
+      try {
+        await set(ownerRecordRef, {
+          role: 'owner',
+          email: OWNER_EMAIL,
+          uid: user.uid,
+          verifiedAt: serverTimestamp() || now,
+          lastActiveAt: now
+        });
+        const snap = await get(ownerRecordRef);
+        if (!snap.exists()) return false;
+        const val = snap.val() || {};
+        return String(val.email || '').trim().toLowerCase() === OWNER_EMAIL && val.uid === user.uid;
+      } catch (_) {
+        return normalizedEmail === OWNER_EMAIL;
+      }
+    };
+
+    const revokeOwnerRecordInFirebase = async (uid) => {
+      try {
+        const snap = await get(ref(realtimeDatabase, `owners/${OWNER_KEY}`));
+        if (snap.exists()) {
+          const val = snap.val() || {};
+          if (!uid || val.uid === uid) {
+            await remove(ref(realtimeDatabase, `owners/${OWNER_KEY}`));
+          }
+        }
+      } catch (_) {}
+    };
 
     const purgeUserFirebaseData = async (uid) => {
       if (!uid) return;
@@ -933,6 +971,7 @@
         remove(ref(realtimeDatabase, `leaderboard/${uid}`)),
         remove(ref(realtimeDatabase, `lobbies/${uid}/players/${uid}`))
       ];
+      await revokeOwnerRecordInFirebase(uid);
       try {
         const lobbiesSnap = await get(ref(realtimeDatabase, 'lobbies'));
         if (lobbiesSnap.exists()) {
@@ -986,11 +1025,13 @@
     // Keep Google username & pfp strictly private in memory (never written to RTDB)
     let privateGoogleProfile = {
       uid: null,
+      email: '',
       username: '',
-      photoURL: ''
+      photoURL: '',
+      isOwner: false
     };
 
-    const syncGoogleProfileUi = (user) => {
+    const syncGoogleProfileUi = async (user) => {
       const labelEl = document.getElementById('google-user-label');
       const pfpEl = document.getElementById('google-user-pfp');
       const signInBtn = document.getElementById('btn-google-signin');
@@ -1001,15 +1042,19 @@
           || (user.email ? user.email.split('@')[0] : '')
           || `GOOGLE-${user.uid.slice(0, 5).toUpperCase()}`;
         const safePhoto = typeof user.photoURL === 'string' ? user.photoURL.trim() : '';
+        const isOwner = await verifyOwnerStatusInFirebase(user);
+
         privateGoogleProfile = {
           uid: user.uid,
+          email: (user.email || '').trim().toLowerCase(),
           username: cleanName,
-          photoURL: safePhoto
+          photoURL: safePhoto,
+          isOwner
         };
         window.deadGroundPrivateProfile = { ...privateGoogleProfile };
 
         if (labelEl) {
-          labelEl.textContent = cleanName;
+          labelEl.textContent = isOwner ? `${cleanName} [OWNER]` : cleanName;
           labelEl.className = 'text-[11px] font-bold text-[#ffd400] truncate';
         }
         if (pfpEl) {
@@ -1024,11 +1069,17 @@
         }
         if (signInBtn) signInBtn.classList.add('hidden');
         if (signOutBtn) signOutBtn.classList.remove('hidden');
+
+        if (typeof window.deadGroundSyncOwnerAccess === 'function') {
+          window.deadGroundSyncOwnerAccess(isOwner);
+        }
       } else {
         privateGoogleProfile = {
           uid: null,
+          email: '',
           username: '',
-          photoURL: ''
+          photoURL: '',
+          isOwner: false
         };
         window.deadGroundPrivateProfile = null;
         if (labelEl) {
@@ -1041,6 +1092,10 @@
         }
         if (signInBtn) signInBtn.classList.remove('hidden');
         if (signOutBtn) signOutBtn.classList.add('hidden');
+
+        if (typeof window.deadGroundSyncOwnerAccess === 'function') {
+          window.deadGroundSyncOwnerAccess(false);
+        }
       }
 
       if (typeof window.deadGroundSyncPlayGate === 'function') {
@@ -1067,7 +1122,7 @@
 
     onAuthStateChanged(firebaseAuth, async (user) => {
       if (!user) {
-        syncGoogleProfileUi(null);
+        await syncGoogleProfileUi(null);
         currentUserPromise = new Promise((resolve) => {
           resolveCurrentUser = resolve;
         });
@@ -1075,10 +1130,10 @@
       }
       const alive = await touchAndCheckInactivity(user);
       if (!alive) {
-        syncGoogleProfileUi(null);
+        await syncGoogleProfileUi(null);
         return;
       }
-      syncGoogleProfileUi(user);
+      await syncGoogleProfileUi(user);
       if (resolveCurrentUser) {
         resolveCurrentUser(user);
       }
@@ -1089,6 +1144,9 @@
       const u = firebaseAuth.currentUser;
       if (u && u.uid) {
         touchAndCheckInactivity(u).catch(() => {});
+        if (String(u.email || '').trim().toLowerCase() === OWNER_EMAIL) {
+          verifyOwnerStatusInFirebase(u).catch(() => {});
+        }
       }
     }, 60 * 1000);
 
@@ -1098,10 +1156,29 @@
       if (result && result.user) {
         const alive = await touchAndCheckInactivity(result.user);
         if (!alive) return null;
-        syncGoogleProfileUi(result.user);
+        await syncGoogleProfileUi(result.user);
         return result.user;
       }
       return firebaseAuth.currentUser;
+    };
+
+    window.deadGroundSignOutGoogle = async () => {
+      const activeUser = firebaseAuth.currentUser;
+      const targetUid = activeUser ? activeUser.uid : (privateGoogleProfile && privateGoogleProfile.uid);
+      if (targetUid) {
+        await purgeUserFirebaseData(targetUid);
+      }
+      await revokeOwnerRecordInFirebase(targetUid);
+      if (activeUser) {
+        try {
+          await deleteUser(activeUser);
+        } catch (_) {
+          await signOut(firebaseAuth).catch(() => {});
+        }
+      } else {
+        await signOut(firebaseAuth).catch(() => {});
+      }
+      await syncGoogleProfileUi(null);
     };
 
     window.deadGroundSignOutGoogle = async () => {
@@ -4730,27 +4807,41 @@
           : 'px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer';
       };
 
-      applyToggleStyle(dom.btnModSpeed, 'SPEED', !!game.mods.speedBoost);
-      applyToggleStyle(dom.btnModNoclip, 'NOCLIP', !!game.mods.noclip);
-      applyToggleStyle(dom.btnModNoreload, 'NO RELOAD', !!game.mods.noReload);
-      applyToggleStyle(dom.btnModNostun, 'NO COOLDOWN', !!game.mods.noCooldownStun);
-      applyToggleStyle(dom.btnModGodmode, 'GODMODE', !!game.mods.godmode);
+      applyToggleStyle(dom.btnModSpeed, 'SPEED', !!(game.mods && game.mods.speedBoost));
+      applyToggleStyle(dom.btnModNoclip, 'NOCLIP', !!(game.mods && game.mods.noclip));
+      applyToggleStyle(dom.btnModNoreload, 'NO RELOAD', !!(game.mods && game.mods.noReload));
+      applyToggleStyle(dom.btnModNostun, 'NO COOLDOWN', !!(game.mods && game.mods.noCooldownStun));
+      applyToggleStyle(dom.btnModGodmode, 'GODMODE', !!(game.mods && game.mods.godmode));
     }
 
-    function applyModLevelChange(targetLevel, statusMsg) {
-      const safeLvl = Math.max(1, Math.min(100, Math.round(targetLevel)));
-      game.enemies.length = 0;
-      game.bullets.length = 0;
-      pickups = [];
-      game.decals.length = 0;
-      startLevel(safeLvl, true);
-      if (dom.modStatus) {
-        dom.modStatus.textContent = statusMsg || `SWITCHED TO LEVEL ${String(safeLvl).padStart(2, '0')}`;
-      }
-      syncModPanelUi();
+    function isCurrentUserOwner() {
+      const prof = window.deadGroundPrivateProfile;
+      return !!(prof && prof.isOwner && String(prof.email || '').toLowerCase() === OWNER_EMAIL);
     }
+
+    function syncOwnerModAccess(isOwner) {
+      const allowed = !!isOwner && isCurrentUserOwner();
+      if (dom.btnModPanel) {
+        dom.btnModPanel.classList.toggle('hidden', !allowed);
+        dom.btnModPanel.disabled = !allowed;
+      }
+      if (!allowed && dom.modOverlay && !dom.modOverlay.classList.contains('hidden')) {
+        dom.modOverlay.classList.add('hidden');
+        if (game.mode === 'modding') {
+          game.mode = 'playing';
+          syncReticleVisibility();
+          updateHud();
+        }
+      }
+    }
+    window.deadGroundSyncOwnerAccess = syncOwnerModAccess;
+    syncOwnerModAccess(false);
 
     function openModPanel() {
+      if (!isCurrentUserOwner()) {
+        syncOwnerModAccess(false);
+        return;
+      }
       if (game.mode !== 'playing') return;
       game.mode = 'modding';
       syncReticleVisibility();
@@ -6872,6 +6963,7 @@
         if (game.mode === 'playing') openUpgradeMenu();
         else if (game.mode === 'upgrades') closeUpgradeMenu();
       } else if (code === 'KeyN') {
+        if (!isCurrentUserOwner()) return;
         if (game.mode === 'playing') openModPanel();
         else if (game.mode === 'modding') closeModPanel();
       } else if (game.mode === 'playing') {
@@ -7229,6 +7321,7 @@
     syncReticleVisibility();
     syncMusicMuteButton();
     syncPlayButtonGate(false);
+    syncOwnerModAccess(false);
     updateHud();
     if (window.deadGroundOnlineSync) {
       window.deadGroundOnlineSync.then((online) => {
