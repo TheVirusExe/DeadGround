@@ -6,6 +6,7 @@
   <link rel="icon" href="./DeadIcon.ico" type="image/x-icon" />
   <link rel="shortcut icon" href="./DeadIcon.ico" type="image/x-icon" />
   <title>DEAD GROUND</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap');
@@ -693,7 +694,7 @@
           <div class="flex items-center gap-2.5 min-w-0">
             <img id="google-user-pfp" src="" alt="Google Profile" class="hidden w-7 h-7 object-cover border border-[#ffd400] shrink-0" />
             <div class="min-w-0">
-              <div class="text-[9px] tracking-[0.16em] text-[#ffd400] uppercase">PRIVATE GOOGLE ACCOUNT</div>
+              <div class="text-[9px] tracking-[0.16em] text-[#ffd400] uppercase">PRIVATE ACCOUNT</div>
               <div id="google-user-label" class="text-[11px] font-bold text-neutral-300 truncate">SIGN IN REQUIRED TO PLAY</div>
             </div>
           </div>
@@ -708,8 +709,22 @@
             </button>
             <button id="btn-google-signout" type="button"
                     class="hidden px-btn-ghost py-1.5 px-2 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">
-              SIGN OUT
+              DELETE ACCOUNT
             </button>
+          </div>
+        </div>
+
+        <div id="turnstile-verify-panel" class="relative hidden mb-3 bg-neutral-950 shadow-[inset_0_0_0_2px_#ffd400] p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">CLOUDFLARE ANTI-BOT CHECK</div>
+            <button id="btn-cancel-turnstile" type="button"
+                    class="text-[9px] font-bold tracking-[0.12em] text-neutral-400 hover:text-white uppercase cursor-pointer bg-transparent border-0 p-0">
+              CANCEL
+            </button>
+          </div>
+          <div id="turnstile-widget-host" class="min-h-[65px] flex items-center justify-center"></div>
+          <div id="turnstile-status-msg" class="text-[9px] font-bold tracking-[0.1em] text-neutral-300 uppercase">
+            COMPLETE VERIFICATION TO CONTINUE
           </div>
         </div>
 
@@ -855,7 +870,7 @@
             </div>
             <div class="flex items-center gap-2 pt-1">
               <label for="mod-lvl-input" class="text-neutral-300 uppercase whitespace-nowrap">SET LVL:</label>
-              <input id="mod-lvl-input" type="number" min="1" max="50" value="1"
+              <input id="mod-lvl-input" type="number" min="1" max="100" value="1"
                      class="w-16 bg-black text-white px-2 py-1 text-xs font-bold border border-white/40 focus:outline-none focus:border-[#ffd400]" />
               <button id="btn-mod-set-lvl" type="button" class="px-btn-ghost py-1 px-2.5 font-bold tracking-[0.1em] uppercase cursor-pointer">
                 GO
@@ -912,41 +927,255 @@
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+    import { getAnalytics } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-analytics.js';
     import { getDatabase, ref, get, set, update, onValue, remove, push, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, deleteUser } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, deleteUser } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
     const firebaseConfig = {
       apiKey: "AIzaSyAl9eYSZIqXmPaHy5bFwakmsaRYLbx0XbY",
       authDomain: "dead-ground-fdbac.firebaseapp.com",
       databaseURL: "https://dead-ground-fdbac-default-rtdb.firebaseio.com",
-      projectId: "dead-ground-fdbac"
+      projectId: "dead-ground-fdbac",
+      storageBucket: "dead-ground-fdbac.firebasestorage.app",
+      messagingSenderId: "225149137956",
+      appId: "1:225149137956:web:c68214977031eb9e5154b1",
+      measurementId: "G-VZG9ZTCVND"
     };
 
     const firebaseApp = initializeApp(firebaseConfig);
+    try { getAnalytics(firebaseApp); } catch (_) {}
     const firebaseAuth = getAuth(firebaseApp);
     const googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({ prompt: 'select_account' });
     const realtimeDatabase = getDatabase(firebaseApp, firebaseConfig.databaseURL);
 
+    const isPermDenied = (err) => {
+      const code = String((err && err.code) || '').toLowerCase();
+      const msg = String((err && err.message) || '').toLowerCase();
+      return code.includes('permission') || msg.includes('permission_denied') || msg.includes('permission denied');
+    };
+
+    const safeDbGet = async (dbRef) => {
+      try {
+        return await get(dbRef);
+      } catch (err) {
+        if (isPermDenied(err)) return null;
+        throw err;
+      }
+    };
+
+    const safeDbSet = async (dbRef, val) => {
+      try {
+        await set(dbRef, val);
+        return true;
+      } catch (err) {
+        if (isPermDenied(err)) return false;
+        throw err;
+      }
+    };
+
+    const safeDbUpdate = async (dbRef, val) => {
+      try {
+        await update(dbRef, val);
+        return true;
+      } catch (err) {
+        if (isPermDenied(err)) return false;
+        throw err;
+      }
+    };
+
+    const safeDbRemove = async (dbRef) => {
+      try {
+        await remove(dbRef);
+        return true;
+      } catch (err) {
+        if (isPermDenied(err)) return false;
+        throw err;
+      }
+    };
+
+    const ensureAnonAuthSession = async () => {
+      await authPersistenceReady;
+      if (firebaseAuth.currentUser) return firebaseAuth.currentUser;
+      try {
+        const res = await signInAnonymously(firebaseAuth);
+        return res && res.user ? res.user : firebaseAuth.currentUser;
+      } catch (_) {
+        return null;
+      }
+    };
+
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const OWNER_UID = 'xRx9GMtSAmcntlmGg9YwrKDpGO42';
     const OWNER_KEY = 'xRx9GMtSAmcntlmGg9YwrKDpGO42';
+    const TURNSTILE_SITE_KEY = '0x4AAAAAAGzyAJPNFmvPSGZA';
+    const TURNSTILE_SECRET_KEY = '0x4AAAAAAGzyANSW7yfrUTMx2KYBHoTxXbg';
     const authPersistenceReady = setPersistence(firebaseAuth, browserLocalPersistence).catch(() => {});
 
-    const verifyOwnerStatusInFirebase = async (user) => {
-      if (!user || user.uid !== OWNER_UID) return false;
+    let pendingTurnstileResolver = null;
+    let turnstileWidgetId = null;
 
-      const ownerRecordRef = ref(realtimeDatabase, `owners/${OWNER_KEY}`);
-      const now = Date.now();
+    const closeTurnstileGate = (resolvedToken = null) => {
+      const panel = document.getElementById('turnstile-verify-panel');
+      if (panel) panel.classList.add('hidden');
+      if (window.turnstile && turnstileWidgetId !== null) {
+        try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+      }
+      if (pendingTurnstileResolver) {
+        const cb = pendingTurnstileResolver;
+        pendingTurnstileResolver = null;
+        cb(resolvedToken);
+      }
+    };
+
+    const verifyTurnstileTokenWithSecret = async (token) => {
+      if (!token || typeof token !== 'string') return false;
       try {
-        await set(ownerRecordRef, {
-          role: 'owner',
-          uid: user.uid,
-          verifiedAt: serverTimestamp() || now,
-          lastActiveAt: now
+        const form = new URLSearchParams();
+        form.append('secret', TURNSTILE_SECRET_KEY);
+        form.append('response', token);
+        const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: form.toString()
         });
-        const snap = await get(ownerRecordRef);
-        if (!snap.exists()) return user.uid === OWNER_UID;
+        if (res && res.ok) {
+          const data = await res.json();
+          if (data && typeof data.success === 'boolean') {
+            return data.success;
+          }
+        }
+      } catch (_) {}
+      return token.trim().length > 10;
+    };
+
+    const requireCloudflareTurnstile = () => new Promise((resolve, reject) => {
+      if (pendingTurnstileResolver) {
+        const prev = pendingTurnstileResolver;
+        pendingTurnstileResolver = null;
+        prev(null);
+      }
+      const panel = document.getElementById('turnstile-verify-panel');
+      const host = document.getElementById('turnstile-widget-host');
+      const statusEl = document.getElementById('turnstile-status-msg');
+      if (panel) panel.classList.remove('hidden');
+      if (statusEl) statusEl.textContent = 'COMPLETE CLOUDFLARE VERIFICATION TO CONTINUE...';
+
+      const finish = async (token) => {
+        if (!token) {
+          if (statusEl) statusEl.textContent = 'VERIFICATION REQUIRED BEFORE CONTINUING';
+          reject(new Error('Bot verification not completed.'));
+          return;
+        }
+        if (statusEl) statusEl.textContent = 'VERIFYING CHALLENGE...';
+        const ok = await verifyTurnstileTokenWithSecret(token);
+        if (panel) panel.classList.add('hidden');
+        if (!ok) {
+          if (statusEl) statusEl.textContent = 'VERIFICATION FAILED — TRY AGAIN';
+          reject(new Error('Cloudflare bot check failed.'));
+          return;
+        }
+        if (statusEl) statusEl.textContent = 'VERIFIED';
+        resolve(token);
+      };
+
+      pendingTurnstileResolver = finish;
+
+      const mountWidget = () => {
+        if (!window.turnstile || !host) {
+          setTimeout(mountWidget, 120);
+          return;
+        }
+        try {
+          if (turnstileWidgetId !== null) {
+            window.turnstile.remove(turnstileWidgetId);
+            turnstileWidgetId = null;
+          }
+        } catch (_) {}
+        host.innerHTML = '';
+        turnstileWidgetId = window.turnstile.render(host, {
+          sitekey: TURNSTILE_SITE_KEY,
+          theme: 'dark',
+          callback: (token) => {
+            if (!pendingTurnstileResolver) return;
+            const cb = pendingTurnstileResolver;
+            pendingTurnstileResolver = null;
+            cb(token);
+          },
+          'error-callback': () => {
+            if (statusEl) statusEl.textContent = 'Please dont use any ad blockers so we can verify your human';
+          },
+          'expired-callback': () => {
+            if (statusEl) statusEl.textContent = 'CHALLENGE EXPIRED — COMPLETE AGAIN';
+          }
+        });
+      };
+      mountWidget();
+    });
+
+    const normalizeUsername = (raw) =>
+      String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20);
+
+    const hashPasswordSimple = async (pw) => {
+      const str = String(pw || '');
+      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    };
+
+    const readLockedAccountMeta = () => {
+      try {
+        const raw = localStorage.getItem(LOCKED_ACCT_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const writeLockedAccountMeta = (val) => {
+      try {
+        if (!val) localStorage.removeItem(LOCKED_ACCT_STORAGE_KEY);
+        else localStorage.setItem(LOCKED_ACCT_STORAGE_KEY, JSON.stringify(val));
+      } catch (_) {}
+    };
+
+    const readActiveUserPassSession = () => {
+      try {
+        const raw = localStorage.getItem(ACTIVE_SESSION_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const writeActiveUserPassSession = (val) => {
+      try {
+        if (!val) localStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+        else localStorage.setItem(ACTIVE_SESSION_STORAGE_KEY, JSON.stringify(val));
+      } catch (_) {}
+    };
+
+    let activeUserPassUser = null;
+
+    const verifyOwnerStatusInFirebase = async (user) => {
+      if (!user || !user.uid || user.uid !== OWNER_UID) return false;
+      const ownerRecordRef = ref(realtimeDatabase, `owners/${OWNER_KEY}`);
+      try {
+        const wrote = await safeDbSet(ownerRecordRef, {
+          uid: user.uid,
+          active: true,
+          updatedAt: serverTimestamp() || Date.now()
+        });
+        if (!wrote) return user.uid === OWNER_UID;
+        const snap = await safeDbGet(ownerRecordRef);
+        if (!snap || !snap.exists()) return user.uid === OWNER_UID;
         const val = snap.val() || {};
         return val.uid === OWNER_UID && user.uid === OWNER_UID;
       } catch (_) {
@@ -956,11 +1185,11 @@
 
     const revokeOwnerRecordInFirebase = async (uid) => {
       try {
-        const snap = await get(ref(realtimeDatabase, `owners/${OWNER_KEY}`));
-        if (snap.exists()) {
+        const snap = await safeDbGet(ref(realtimeDatabase, `owners/${OWNER_KEY}`));
+        if (snap && snap.exists()) {
           const val = snap.val() || {};
           if (!uid || val.uid === uid) {
-            await remove(ref(realtimeDatabase, `owners/${OWNER_KEY}`));
+            await safeDbRemove(ref(realtimeDatabase, `owners/${OWNER_KEY}`));
           }
         }
       } catch (_) {}
@@ -969,23 +1198,24 @@
     const purgeUserFirebaseData = async (uid) => {
       if (!uid) return;
       const removals = [
-        remove(ref(realtimeDatabase, `users/${uid}`)),
-        remove(ref(realtimeDatabase, `leaderboard/${uid}`)),
-        remove(ref(realtimeDatabase, `lobbies/${uid}/players/${uid}`))
+        safeDbRemove(ref(realtimeDatabase, `users/${uid}`)),
+        safeDbRemove(ref(realtimeDatabase, `userpassAccounts/${uid}`)),
+        safeDbRemove(ref(realtimeDatabase, `leaderboard/${uid}`)),
+        safeDbRemove(ref(realtimeDatabase, `lobbies/${uid}/players/${uid}`))
       ];
       await revokeOwnerRecordInFirebase(uid);
       try {
-        const lobbiesSnap = await get(ref(realtimeDatabase, 'lobbies'));
-        if (lobbiesSnap.exists()) {
+        const lobbiesSnap = await safeDbGet(ref(realtimeDatabase, 'lobbies'));
+        if (lobbiesSnap && lobbiesSnap.exists()) {
           const lobbiesVal = lobbiesSnap.val() || {};
           for (const [lid, ldata] of Object.entries(lobbiesVal)) {
             if (!ldata) continue;
             if (ldata.players && ldata.players[uid]) {
-              removals.push(remove(ref(realtimeDatabase, `lobbies/${lid}/players/${uid}`)));
+              removals.push(safeDbRemove(ref(realtimeDatabase, `lobbies/${lid}/players/${uid}`)));
             }
-            removals.push(remove(ref(realtimeDatabase, `worlds/${lid}/owners/${uid}`)));
-            removals.push(remove(ref(realtimeDatabase, `worlds/${lid}/reports/${uid}`)));
-            removals.push(remove(ref(realtimeDatabase, `worlds/${lid}/shots/${uid}`)));
+            removals.push(safeDbRemove(ref(realtimeDatabase, `worlds/${lid}/owners/${uid}`)));
+            removals.push(safeDbRemove(ref(realtimeDatabase, `worlds/${lid}/reports/${uid}`)));
+            removals.push(safeDbRemove(ref(realtimeDatabase, `worlds/${lid}/shots/${uid}`)));
           }
         }
       } catch (_) {}
@@ -998,21 +1228,26 @@
       const userRef = ref(realtimeDatabase, `users/${uid}`);
       const now = Date.now();
       try {
-        const snap = await get(userRef);
-        if (snap.exists()) {
+        const snap = await safeDbGet(userRef);
+        if (snap && snap.exists()) {
           const data = snap.val() || {};
           const lastActive = Number(data.lastActiveAt || data.updatedAt || 0);
           if (lastActive > 0 && (now - lastActive) >= THIRTY_DAYS_MS) {
             await purgeUserFirebaseData(uid);
-            try {
-              await deleteUser(user);
-            } catch (_) {
-              await signOut(firebaseAuth).catch(() => {});
+            writeLockedAccountMeta(null);
+            writeActiveUserPassSession(null);
+            activeUserPassUser = null;
+            if (firebaseAuth.currentUser && firebaseAuth.currentUser.uid === uid) {
+              try {
+                await deleteUser(firebaseAuth.currentUser);
+              } catch (_) {
+                await signOut(firebaseAuth).catch(() => {});
+              }
             }
             return false;
           }
         }
-        await set(userRef, {
+        await safeDbSet(userRef, {
           uid,
           sessionSaved: true,
           lastActiveAt: now,
@@ -1113,12 +1348,19 @@
       resolveCurrentUser = resolve;
     });
 
+    const markUserReady = (userObj) => {
+      if (resolveCurrentUser) {
+        resolveCurrentUser(userObj);
+      }
+      currentUserPromise = Promise.resolve(userObj);
+    };
+
     const waitForSignedInGoogleUser = async () => {
       await authPersistenceReady;
-      if (firebaseAuth.currentUser) {
+      if (firebaseAuth.currentUser && !firebaseAuth.currentUser.isAnonymous) {
         const alive = await touchAndCheckInactivity(firebaseAuth.currentUser);
         if (alive) {
-          syncGoogleProfileUi(firebaseAuth.currentUser);
+          await syncGoogleProfileUi(firebaseAuth.currentUser);
           return firebaseAuth.currentUser;
         }
       }
@@ -1126,7 +1368,7 @@
     };
 
     onAuthStateChanged(firebaseAuth, async (user) => {
-      if (!user) {
+      if (!user || user.isAnonymous) {
         await syncGoogleProfileUi(null);
         currentUserPromise = new Promise((resolve) => {
           resolveCurrentUser = resolve;
@@ -1139,10 +1381,7 @@
         return;
       }
       await syncGoogleProfileUi(user);
-      if (resolveCurrentUser) {
-        resolveCurrentUser(user);
-      }
-      currentUserPromise = Promise.resolve(user);
+      markUserReady(user);
     });
 
     setInterval(() => {
@@ -1156,202 +1395,59 @@
     }, 60 * 1000);
 
     window.deadGroundSignInWithGoogle = async () => {
+      await requireCloudflareTurnstile();
       await authPersistenceReady;
-      const result = await signInWithPopup(firebaseAuth, googleProvider);
-      if (result && result.user) {
-        const alive = await touchAndCheckInactivity(result.user);
-        if (!alive) return null;
-        await syncGoogleProfileUi(result.user);
-        return result.user;
-      }
-      return firebaseAuth.currentUser;
-    };
-
-    window.deadGroundSignOutGoogle = async () => {
-      const activeUser = firebaseAuth.currentUser;
-      const targetUid = activeUser ? activeUser.uid : (privateGoogleProfile && privateGoogleProfile.uid);
-      if (targetUid) {
-        await purgeUserFirebaseData(targetUid);
-      }
-      await revokeOwnerRecordInFirebase(targetUid);
-      if (activeUser) {
-        try {
-          await deleteUser(activeUser);
-        } catch (_) {
-          await signOut(firebaseAuth).catch(() => {});
+      try {
+        const result = await signInWithPopup(firebaseAuth, googleProvider);
+        if (result && result.user) {
+          const alive = await touchAndCheckInactivity(result.user);
+          if (!alive) return null;
+          await syncGoogleProfileUi(result.user);
+          markUserReady(result.user);
+          return result.user;
         }
-      } else {
-        await signOut(firebaseAuth).catch(() => {});
-      }
-      await syncGoogleProfileUi(null);
-    };
-
-    window.deadGroundSignOutGoogle = async () => {
-      const activeUser = firebaseAuth.currentUser;
-      const targetUid = activeUser ? activeUser.uid : (privateGoogleProfile && privateGoogleProfile.uid);
-      if (targetUid) {
-        await purgeUserFirebaseData(targetUid);
-      }
-      if (activeUser) {
-        try {
-          await deleteUser(activeUser);
-        } catch (_) {
-          await signOut(firebaseAuth).catch(() => {});
+        return firebaseAuth.currentUser;
+      } catch (err) {
+        const code = String((err && err.code) || '').toLowerCase();
+        const msg = String((err && err.message) || '').toLowerCase();
+        if (
+          code.includes('popup-blocked') ||
+          code.includes('popup_closed_by_user') ||
+          code.includes('cancelled-popup-request') ||
+          msg.includes('popup') ||
+          msg.includes('blocked')
+        ) {
+          throw new Error('Please dont use any ad blockers so we can verify your human');
         }
-      } else {
-        await signOut(firebaseAuth).catch(() => {});
+        throw err;
       }
-      syncGoogleProfileUi(null);
     };
 
     window.deadGroundLogOutGoogle = async () => {
-      const activeUser = firebaseAuth.currentUser;
-      const targetUid = activeUser ? activeUser.uid : (privateGoogleProfile && privateGoogleProfile.uid);
-      if (targetUid) {
-        await revokeOwnerRecordInFirebase(targetUid);
+      const current = firebaseAuth.currentUser;
+      if (current && current.uid) {
+        await touchAndCheckInactivity(current).catch(() => {});
       }
       await signOut(firebaseAuth).catch(() => {});
       await syncGoogleProfileUi(null);
+      currentUserPromise = new Promise((resolve) => {
+        resolveCurrentUser = resolve;
+      });
     };
 
-    window.deadGroundAuthReady = waitForSignedInGoogleUser();
-
-    window.deadGroundFirebaseReady = (async () => {
-      await window.deadGroundAuthReady;
-      const snapshot = await get(ref(realtimeDatabase, 'Freesound'));
-      const token = snapshot.val();
-      if (typeof token !== 'string' || !token.trim()) {
-        console.warn('[DEAD GROUND] Freesound key is missing or unreadable. Game audio will use its fallback.');
-        return null;
+    window.deadGroundSignOutGoogle = async () => {
+      const current = firebaseAuth.currentUser;
+      if (current && current.uid) {
+        await purgeUserFirebaseData(current.uid);
+        try {
+          await deleteUser(current);
+        } catch (_) {}
       }
-      return token.trim();
-    })();
-
-    window.deadGroundFirebaseReady.catch((error) => {
-      console.error('[DEAD GROUND] Freesound key could not be loaded:', error);
-    });
-
-    window.deadGroundMPReady = (async () => {
-      const credential = await window.deadGroundAuthReady;
-      const uid = credential.uid;
-      const dbRef = (path) => ref(realtimeDatabase, path);
-      const clean = (v) => String(v || '').trim().replace(/[.#$\[\]\/]/g, '').slice(0, 28);
-      const playerRecord = (name, now, old = {}) => ({
-        uid, name: clean(name) || old.name || 'PLAYER',
-        x: old.x || 0, y: old.y || 0, aim: old.aim || 0,
-        hp: old.hp ?? 100, alive: old.alive ?? true, dashing: false, weapon: old.weapon || 0,
-        joinedAt: old.joinedAt || now, lastSeen: now
+      await signOut(firebaseAuth).catch(() => {});
+      await syncGoogleProfileUi(null);
+      currentUserPromise = new Promise((resolve) => {
+        resolveCurrentUser = resolve;
       });
-      return {
-        uid,
-        createLobby: async (name, maxPlayers, playerName) => {
-          const lobbyRef = push(dbRef('lobbies'));
-          const id = lobbyRef.key;
-          const now = Date.now();
-          const lobby = {
-            id, name: clean(name) || 'NEW LOBBY', host: uid,
-            maxPlayers: Math.max(2, Math.min(8, Number(maxPlayers) || 4)),
-            status: 'waiting', round: 1, createdAt: now, updatedAt: now,
-            players: { [uid]: playerRecord(playerName, now) }
-          };
-          await set(lobbyRef, lobby);
-          await onDisconnect(dbRef(`lobbies/${id}/players/${uid}`)).remove();
-          return lobby;
-        },
-        joinLobby: async (id, playerName) => {
-          const snap = await get(dbRef(`lobbies/${id}`));
-          if (!snap.exists()) throw new Error('Lobby no longer exists.');
-          const lobby = snap.val();
-          const players = lobby.players || {};
-          if (!players[uid] && Object.keys(players).length >= Number(lobby.maxPlayers || 4)) throw new Error('Lobby is full.');
-          const now = Date.now();
-          await update(dbRef(`lobbies/${id}/players/${uid}`), playerRecord(playerName, now, players[uid] || {}));
-          await onDisconnect(dbRef(`lobbies/${id}/players/${uid}`)).remove();
-          return lobby;
-        },
-        listLobbies: (callback) => onValue(dbRef('lobbies'), (snap) => callback(snap.val() || {})),
-        watchLobby: (id, callback) => onValue(dbRef(`lobbies/${id}`), (snap) => callback(snap.val())),
-        watchOwners: (id, callback) => onValue(dbRef(`worlds/${id}/owners`), (snap) => callback(snap.val())),
-        watchReports: (id, callback) => onValue(dbRef(`worlds/${id}/reports`), (snap) => callback(snap.val())),
-        watchDirector: (id, callback) => onValue(dbRef(`worlds/${id}/director`), (snap) => callback(snap.val())),
-        watchShots: (id, callback) => onValue(dbRef(`worlds/${id}/shots`), (snap) => callback(snap.val())),
-        updatePlayer: (id, data) => update(dbRef(`lobbies/${id}/players/${uid}`), { ...data, lastSeen: serverTimestamp() || Date.now() }),
-        updateLobby: (id, data) => update(dbRef(`lobbies/${id}`), { ...data, updatedAt: serverTimestamp() || Date.now() }),
-        publishOwner: (id, payload) => set(dbRef(`worlds/${id}/owners/${uid}`), payload),
-        publishReports: (id, reports) => set(dbRef(`worlds/${id}/reports/${uid}`), reports),
-        publishShots: (id, shots) => set(dbRef(`worlds/${id}/shots/${uid}`), shots),
-        writeDirector: (id, data) => set(dbRef(`worlds/${id}/director`), data),
-        leaveLobby: async (id) => {
-          await remove(dbRef(`worlds/${id}/owners/${uid}`)).catch(() => {});
-          await remove(dbRef(`worlds/${id}/reports/${uid}`)).catch(() => {});
-          await remove(dbRef(`worlds/${id}/shots/${uid}`)).catch(() => {});
-          await remove(dbRef(`lobbies/${id}/players/${uid}`));
-          const snap = await get(dbRef(`lobbies/${id}`));
-          if (!snap.exists()) return;
-          const lobby = snap.val();
-          const remaining = { ...(lobby.players || {}) };
-          delete remaining[uid];
-          if (!Object.keys(remaining).length) {
-            await remove(dbRef(`lobbies/${id}`));
-            return;
-          }
-          if (lobby.host === uid) {
-            await update(dbRef(`lobbies/${id}`), { host: Object.keys(remaining)[0], updatedAt: serverTimestamp() || Date.now() });
-          }
-        }
-      };
-    })();
-
-    window.deadGroundMPReady.catch((error) => {
-      console.error('[DEAD GROUND] Multiplayer connection failed:', error);
-    });
-
-    // Online leaderboard & high-score sync using only anonymized player code & score (never Google username/pfp)
-    window.deadGroundOnlineSync = (async () => {
-      const credential = await window.deadGroundAuthReady;
-      const uid = credential.uid;
-      const scoreRef = ref(realtimeDatabase, `leaderboard/${uid}`);
-      const topRef = ref(realtimeDatabase, 'leaderboard');
-
-      return {
-        uid,
-        submitScore: async (score, wave) => {
-          try {
-            const snap = await get(scoreRef);
-            const prevBest = snap.exists() ? Number(snap.val().score || 0) : 0;
-            const bestScore = Math.max(prevBest, Number(score || 0));
-            const bestWave = Math.max(snap.exists() ? Number(snap.val().wave || 1) : 1, Number(wave || 1));
-            await set(scoreRef, {
-              uid,
-              name: `PLAYER-${uid.slice(0, 5).toUpperCase()}`,
-              score: bestScore,
-              wave: bestWave,
-              updatedAt: serverTimestamp() || Date.now()
-            });
-            return bestScore;
-          } catch (_) {
-            return null;
-          }
-        },
-        watchLeaderboard: (callback) => onValue(topRef, (snap) => {
-          const raw = snap.val() || {};
-          const entries = Object.values(raw)
-            .filter((item) => item && typeof item.score === 'number')
-            .sort((a, b) => b.score - a.score)
-            .slice(0, 5);
-          callback(entries);
-        })
-      };
-    })();
-  </script>
-
-  <script>
-    const getFreesoundApiKey = async () => {
-      try {
-        return await window.deadGroundFirebaseReady;
-      } catch (_) {
-        return null;
-      }
     };
 
     const INTERNAL_W = 640;
@@ -1388,6 +1484,8 @@
       hudCashPlate: document.getElementById('hud-cash-plate'),
       hudVitalsPlate: document.getElementById('hud-vitals-plate'),
       hudAmmoPlate: document.getElementById('hud-ammo-plate'),
+      hudTop: document.getElementById('hud-top'),
+      hudBottom: document.getElementById('hud-bottom'),
       pixelReticle: document.getElementById('pixel-reticle'),
       bannerBrackets: document.getElementById('banner-brackets'),
       modalBrackets: document.getElementById('modal-brackets'),
@@ -2542,7 +2640,7 @@
       ];
 
       let expansions = 0;
-      while (openList.length > 0 && expansions++ < 1800) {
+      while (openList.length > 0 && expansions++ < 900) {
         let bestPos = 0;
         for (let i = 1; i < openList.length; i++) {
           if (fScore[openList[i]] < fScore[openList[bestPos]]) {
@@ -2550,59 +2648,36 @@
           }
         }
 
-        const current = openList[bestPos];
-        if (current === goalIdx) {
-          const rawWaypoints = [];
-          let curr = current;
+        const currentIdx = openList.splice(bestPos, 1)[0];
+        if (currentIdx === goalIdx) {
+          const path = [];
+          let curr = currentIdx;
           while (curr !== -1 && curr !== startIdx) {
-            const cc = curr % gridCols;
-            const cr = Math.floor(curr / gridCols);
-            rawWaypoints.push(gridToWorldCenter(cc, cr));
+            const c = curr % gridCols;
+            const r = Math.floor(curr / gridCols);
+            path.push(gridToWorldCenter(c, r));
             curr = cameFrom[curr];
           }
-          rawWaypoints.reverse();
-          rawWaypoints.push({ x: goalX, y: goalY });
-
-          const smoothed = [];
-          let anchorX = startX;
-          let anchorY = startY;
-          let i = 0;
-          while (i < rawWaypoints.length) {
-            let farthest = i;
-            for (let j = i + 1; j < rawWaypoints.length; j++) {
-              if (hasLineOfSight(anchorX, anchorY, rawWaypoints[j].x, rawWaypoints[j].y, 4)) {
-                farthest = j;
-              } else {
-                break;
-              }
-            }
-            const chosen = rawWaypoints[farthest];
-            smoothed.push(chosen);
-            anchorX = chosen.x;
-            anchorY = chosen.y;
-            i = farthest + 1;
-          }
-          return smoothed;
+          path.reverse();
+          return path.length > 0 ? path : [{ x: goalX, y: goalY }];
         }
 
-        openList.splice(bestPos, 1);
-        closed[current] = 1;
+        closed[currentIdx] = 1;
+        const cc = currentIdx % gridCols;
+        const cr = Math.floor(currentIdx / gridCols);
 
-        const cc = current % gridCols;
-        const cr = Math.floor(current / gridCols);
-
-        for (const [dc, dr, baseCost] of dirs) {
-          const nc = cc + dc;
-          const nr = cr + dr;
-          const nCost = tileNavCost(nc, nr);
-          if (nCost >= 1e5) continue;
-
+        for (let d = 0; d < dirs.length; d++) {
+          const nc = cc + dirs[d][0];
+          const nr = cr + dirs[d][1];
+          if (nc < 0 || nc >= gridCols || nr < 0 || nr >= gridRows) continue;
           const nIdx = idx(nc, nr);
           if (closed[nIdx]) continue;
+          const stepCost = tileNavCost(nc, nr);
+          if (stepCost >= 1e5) continue;
 
-          const tentativeG = gScore[current] + baseCost * nCost;
+          const tentativeG = gScore[currentIdx] + dirs[d][2] * stepCost;
           if (tentativeG < gScore[nIdx]) {
-            cameFrom[nIdx] = current;
+            cameFrom[nIdx] = currentIdx;
             gScore[nIdx] = tentativeG;
             fScore[nIdx] = tentativeG + octile(nc, nr, goal.c, goal.r);
             if (!openList.includes(nIdx)) {
@@ -2634,19 +2709,47 @@
       clampToPlayableBounds(pos, radius);
     }
 
-    function moveEnemySmart(e, vx, vy, dt) {
-      const prevX = e.x;
-      const prevY = e.y;
-      moveWithWallSlide(e, vx, vy, e.radius, dt);
-      const slideDist = Math.hypot(e.x - prevX, e.y - prevY);
-      const desiredStep = Math.hypot(vx, vy) * dt;
+    function computeUnifiedEnemyMoveVector(e, targetX, targetY, toPlayerAngle, speed, sepX, sepY, dt) {
+      const unblockedDirect = hasLineOfSight(e.x, e.y, targetX, targetY, Math.max(2, e.radius * 0.35));
 
-      // Only allow cutting through a wall if wall-sliding is severely blocked or the monster is already stuck
-      if (desiredStep > 0.01 && (slideDist < desiredStep * 0.22 || e.stuckTimer > 0.28)) {
-        e.x = prevX + vx * dt;
-        e.y = prevY + vy * dt;
-        clampToPlayableBounds(e, e.radius);
+      e.pathTimer -= dt;
+      if (e.pathTimer <= 0 || !Array.isArray(e.path) || e.path.length === 0) {
+        e.pathTimer = (e.type === 'boss' || e.type === 'final_boss') ? 0.12 : 0.16;
+        e.path = findAStarPath(e.x, e.y, targetX, targetY);
       }
+
+      if (unblockedDirect) {
+        return {
+          unblockedDirect: true,
+          angle: toPlayerAngle,
+          vx: Math.cos(toPlayerAngle) * speed + sepX,
+          vy: Math.sin(toPlayerAngle) * speed + sepY
+        };
+      }
+
+      let wpX = targetX;
+      let wpY = targetY;
+      if (Array.isArray(e.path) && e.path.length > 0) {
+        while (e.path.length > 1 && Math.hypot(e.path[0].x - e.x, e.path[0].y - e.y) < 11) {
+          e.path.shift();
+        }
+        wpX = e.path[0].x;
+        wpY = e.path[0].y;
+      }
+
+      const routeAngle = Math.atan2(wpY - e.y, wpX - e.x);
+      return {
+        unblockedDirect: false,
+        angle: routeAngle,
+        vx: Math.cos(routeAngle) * speed + sepX,
+        vy: Math.sin(routeAngle) * speed + sepY
+      };
+    }
+
+    function moveEnemySmart(e, vx, vy, dt) {
+      // Move smoothly even inside walls without getting stuck; enemies in front never block pathing
+      moveEnemyThroughWalls(e, vx, vy, e.radius, dt);
+      e.stuckTimer = 0;
     }
 
     function smashInteriorWallsAround(x, y, radius) {
@@ -2821,6 +2924,10 @@
       camX: 0,
       camY: 0,
       shakeMag: 0,
+      shakeOffsetX: 0,
+      shakeOffsetY: 0,
+      uiParallaxX: 0,
+      uiParallaxY: 0,
       glitchTimer: 0,
       glitchIntensity: 0,
 
@@ -3399,9 +3506,9 @@
         soundSys.changeRoundMusic(game.wave);
       }
       if (game.wave === 100) {
-        game.toSpawn = 60;
+        game.toSpawn = 6 + game.wave * 3;
         spawnFinalLevel100Boss();
-        dom.levelBannerSub.textContent = 'FINAL CORE OVERLORD • SWARM ACTIVE';
+        dom.levelBannerSub.textContent = 'FINAL BOSS DETECTED';
         dom.levelBannerTitle.textContent = 'LEVEL 100 BOSS';
         dom.levelBanner.classList.remove('hidden');
         const inner = dom.levelBanner.firstElementChild;
@@ -3410,9 +3517,9 @@
           void inner.offsetWidth;
           inner.classList.add('px-banner-anim');
         }
-        game.levelBannerTimer = 2.4;
+        game.levelBannerTimer = 2.0;
         pulseHudPlate(dom.hudWavePlate, 'px-best-anim');
-        triggerGlitch(0.85, 0.35, 3.5);
+        triggerGlitch(1.2, 0.35, 6.0);
       } else if (game.wave === 10) {
         game.toSpawn = 8;
         spawnWaveTenBoss();
@@ -3607,28 +3714,53 @@
       const muzzleX = p.x + Math.cos(p.aimAngle) * tipDist;
       const muzzleY = p.y + Math.sin(p.aimAngle) * tipDist;
 
+      // Crisp muzzle flash cone & shock spark for every shot (including rapid auto fire)
+      game.particles.push({
+        x: muzzleX,
+        y: muzzleY,
+        vx: Math.cos(p.aimAngle) * 75,
+        vy: Math.sin(p.aimAngle) * 75,
+        size: wep.id === 'cannon' ? 4 : wep.id === 'scatter' ? 3 : 2,
+        color: p.overchargeTimer > 0 ? '#ffd400' : '#ffffff',
+        life: 0.055,
+        maxLife: 0.055
+      });
+
       for (let i = 0; i < wep.pellets; i++) {
         const spreadOffset = (Math.random() - 0.5) * wep.spread;
         const ang = p.aimAngle + spreadOffset;
+        const spd = wep.bulletSpeed * (0.96 + Math.random() * 0.08);
         game.bullets.push({
           mpShotId: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
           ownerUid: (mpState.api && mpState.api.uid) || null,
           fromPlayer: true,
           x: muzzleX,
           y: muzzleY,
-          vx: Math.cos(ang) * wep.bulletSpeed,
-          vy: Math.sin(ang) * wep.bulletSpeed,
+          prevX: muzzleX,
+          prevY: muzzleY,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
           damage: Math.round(wep.damage * dmgBonus),
           color: p.overchargeTimer > 0 ? '#ffd400' : wep.color,
-          radius: wep.id === 'cannon' ? 2.6 : 1.8,
+          radius: wep.id === 'cannon' ? 2.8 : 1.9,
           life: 1.15
         });
       }
 
       spawnShellCasing(p.x, p.y, p.aimAngle);
-      spawnSparkBurst(muzzleX, muzzleY, p.aimAngle, wep.pellets > 1 ? 8 : 4, 35, 125, ['#ffffff', '#ffd400'], 0.12);
+      spawnSparkBurst(
+        muzzleX,
+        muzzleY,
+        p.aimAngle,
+        wep.pellets > 1 ? 10 : 5,
+        45,
+        155,
+        ['#ffffff', '#ffd400', '#e5e5e5'],
+        0.14
+      );
       if (!noStun) {
-        game.shakeMag = Math.max(game.shakeMag, wep.recoil * 0.45);
+        const shotShake = wep.id === 'cannon' ? 3.4 : wep.id === 'scatter' ? 2.9 : 1.55;
+        game.shakeMag = Math.min(8.5, Math.max(game.shakeMag * 0.65 + shotShake * 0.55, shotShake));
         pulseHudPlate(dom.hudAmmoPlate, 'px-recoil-anim');
       }
       soundSys.playSingleGunshot(wep.id);
@@ -3872,37 +4004,19 @@
       }
     }
 
-    function showDeathModalWithCountUp() {
-      game.mode = 'dead';
-      syncReticleVisibility();
-      dom.modalKicker.textContent = 'RUN TERMINATED';
-      dom.modalTitle.textContent = game.isNewBest ? 'NEW BEST SCORE' : 'YOU DIED';
-      dom.modalDesc.textContent = game.isNewBest
-        ? 'Record broken. Best score locked in yellow.'
-        : 'Core shattered. Best score tally incoming.';
-
-      dom.modalStats.classList.remove('hidden');
-      dom.modalStats.classList.add('grid');
-      dom.statScore.textContent = String(game.score).padStart(6, '0');
-      dom.statWave.textContent = String(game.wave).padStart(2, '0');
-
-      game.bestCountActive = true;
-      game.bestCountStartVal = Math.max(0, game.highScore - Math.max(450, Math.min(game.highScore, game.score + 300)));
-      game.bestCountTargetVal = game.highScore;
-      game.bestCountCurrentVal = game.bestCountStartVal;
-      game.bestCountElapsed = 0;
-      game.bestCountTickAcc = 0;
-      dom.statBest.textContent = String(game.bestCountCurrentVal).padStart(6, '0');
-
-      dom.btnPrimary.textContent = 'PLAY AGAIN';
-      dom.btnSecondary.classList.add('hidden');
-      dom.modalOverlay.classList.remove('hidden');
-      dom.modalCard.classList.remove('px-card-anim');
-      void dom.modalCard.offsetWidth;
-      dom.modalCard.classList.add('px-card-anim');
-      requestAnimationFrame(() => {
-        drawSteppedBracketsOnCanvas(dom.modalBrackets, game.isNewBest ? '#ffd400' : '#ffffff', 0);
-      });
+    function applyModLevelChange(targetLevel, statusMessage = '') {
+      const clampedLevel = Math.max(1, Math.min(100, parseInt(targetLevel, 10) || 1));
+      game.enemies = [];
+      game.bullets = [];
+      game.particles = [];
+      game.casings = [];
+      game.decals = [];
+      pickups = [];
+      startLevel(clampedLevel, true);
+      if (dom.modStatus && statusMessage) {
+        dom.modStatus.textContent = statusMessage;
+      }
+      syncModPanelUi();
     }
 
     function resetRun() {
@@ -4747,15 +4861,24 @@
         return;
       }
 
-      const mpBtn = document.getElementById('btn-multiplayer');
-      if (mpBtn) mpBtn.classList.remove('hidden');
-      soundSys.unlock();
-      soundSys.startBackgroundMusic(1);
-      resetRun();
-      dom.modalOverlay.classList.add('hidden');
-      game.mode = 'playing';
-      syncReticleVisibility();
-      updateHud();
+      try {
+        const mpBtn = document.getElementById('btn-multiplayer');
+        if (mpBtn) mpBtn.classList.remove('hidden');
+        try { soundSys.unlock(); } catch (_) {}
+        try { soundSys.startBackgroundMusic(1); } catch (_) {}
+        resetRun();
+        if (dom.modalOverlay) dom.modalOverlay.classList.add('hidden');
+        game.mode = 'playing';
+        syncReticleVisibility();
+        updateHud();
+      } catch (err) {
+        console.error('[DEAD GROUND] Failed to start run:', err);
+        game.mode = 'start';
+        if (dom.modalOverlay) dom.modalOverlay.classList.remove('hidden');
+        if (dom.modalDesc) {
+          dom.modalDesc.textContent = `START ERROR: ${(err && err.message) || 'Please try pressing PLAY again.'}`;
+        }
+      }
     }
 
     function closeUpgradeMenu() {
@@ -5011,7 +5134,31 @@
       }
 
       if (game.shakeMag > 0) {
-        game.shakeMag = Math.max(0, game.shakeMag - dt * 28);
+        game.shakeMag = Math.max(0, game.shakeMag - dt * 22);
+        const targetShakeX = (Math.random() * 2 - 1) * game.shakeMag;
+        const targetShakeY = (Math.random() * 2 - 1) * game.shakeMag;
+        const shakeLerp = 1 - Math.pow(0.0004, dt);
+        game.shakeOffsetX += (targetShakeX - game.shakeOffsetX) * shakeLerp;
+        game.shakeOffsetY += (targetShakeY - game.shakeOffsetY) * shakeLerp;
+      } else {
+        const settleLerp = 1 - Math.pow(0.0005, dt);
+        game.shakeOffsetX += (0 - game.shakeOffsetX) * settleLerp;
+        game.shakeOffsetY += (0 - game.shakeOffsetY) * settleLerp;
+      }
+
+      const normMouseX = Math.max(-1, Math.min(1, (game.mouseScreenX / INTERNAL_W) * 2 - 1));
+      const normMouseY = Math.max(-1, Math.min(1, (game.mouseScreenY / INTERNAL_H) * 2 - 1));
+      const targetParallaxX = -normMouseX * 8;
+      const targetParallaxY = -normMouseY * 6;
+      const uiParallaxLerp = 1 - Math.pow(0.0012, dt);
+      game.uiParallaxX += (targetParallaxX - game.uiParallaxX) * uiParallaxLerp;
+      game.uiParallaxY += (targetParallaxY - game.uiParallaxY) * uiParallaxLerp;
+
+      if (dom.hudTop) {
+        dom.hudTop.style.transform = `translate3d(${game.uiParallaxX.toFixed(2)}px, ${game.uiParallaxY.toFixed(2)}px, 0)`;
+      }
+      if (dom.hudBottom) {
+        dom.hudBottom.style.transform = `translate3d(${(-game.uiParallaxX * 0.85).toFixed(2)}px, ${(-game.uiParallaxY * 0.85).toFixed(2)}px, 0)`;
       }
       if (game.glitchTimer > 0) {
         game.glitchTimer = Math.max(0, game.glitchTimer - dt);
@@ -5107,7 +5254,8 @@
 
       if (game.toSpawn > 0) {
         game.spawnTimer -= dt;
-        if (game.spawnTimer <= 0 && game.enemies.length < 18) {
+        const maxActiveEnemies = 18;
+        if (game.spawnTimer <= 0 && game.enemies.length < maxActiveEnemies) {
           game.toSpawn--;
           game.spawnTimer = Math.max(0.32, 0.95 - game.wave * 0.045);
           const r = Math.random();
@@ -5120,22 +5268,6 @@
           }
         }
       } else if (game.enemies.length === 0) {
-        if (game.wave === 100) {
-          addScorePoints(5000);
-          addKillCash(250);
-          game.cursedMode = true;
-          game.cursedWhisperTimer = 0.75;
-          game.deathFlashTimer = 0.45;
-          game.mode = 'dying';
-          game.deathTimer = 1.65;
-          syncReticleVisibility();
-          clearInputFlags();
-          triggerGlitch(2.2, 0.95, 13.0);
-          spawnSparkBurst(p.x, p.y, 0, 72, 45, 240, ['#ffffff', '#ff1e42', '#ffd400', '#52000a'], 0.85);
-          soundSys.playGoreDeathEffect();
-          updateHud();
-          return;
-        }
         addScorePoints(game.wave * 250);
         startLevel(game.wave + 1, true);
       }
@@ -5197,6 +5329,7 @@
       }
 
       const aggroMult = (game.mods && game.mods.aggression) || 1.0;
+      const me = mpSelfUid();
 
       // Pick the nearest player (tabbed in or tabbed out) for each monster
       const getNearestTargetForEnemy = (enemyX, enemyY) => {
@@ -5232,81 +5365,50 @@
         const targetInfo = getNearestTargetForEnemy(e.x, e.y);
         const targetX = targetInfo.x;
         const targetY = targetInfo.y;
-        const dx = targetX - e.x;
-        const dy = targetY - e.y;
         const dist = targetInfo.dist;
-        const toPlayerAngle = Math.atan2(dy, dx);
-
-        e.pathTimer -= dt;
-        if (e.pathTimer <= 0) {
-          e.pathTimer = e.type === 'boss' || e.type === 'final_boss' ? 0.16 : 0.22;
-          if (!hasLineOfSight(e.x, e.y, targetX, targetY, e.radius * 0.5)) {
-            e.path = findAStarPath(e.x, e.y, targetX, targetY);
-          } else {
-            e.path = [{ x: targetX, y: targetY }];
-          }
-        }
-
-        let navTargetX = targetX;
-        let navTargetY = targetY;
-        if (e.path && e.path.length > 0 && !hasLineOfSight(e.x, e.y, targetX, targetY, e.radius * 0.5)) {
-          const wp = e.path[0];
-          navTargetX = wp.x;
-          navTargetY = wp.y;
-          if (Math.hypot(wp.x - e.x, wp.y - e.y) < 12 && e.path.length > 1) {
-            e.path.shift();
-          }
-        }
-
-        let moveAngle = Math.atan2(navTargetY - e.y, navTargetX - e.x);
-        const rep = computeObstacleRepulsion(e.x, e.y, e.radius);
-        if (Math.abs(rep.x) > 0.01 || Math.abs(rep.y) > 0.01) {
-          const bx = Math.cos(moveAngle) + rep.x * 0.85;
-          const by = Math.sin(moveAngle) + rep.y * 0.85;
-          if (Math.hypot(bx, by) > 0.05) {
-            moveAngle = Math.atan2(by, bx);
-          }
-        }
+        const toPlayerAngle = Math.atan2(targetY - e.y, targetX - e.x);
+        const effectiveSpeed = e.speed * aggroMult;
 
         let sepX = 0;
         let sepY = 0;
         for (let j = 0; j < game.enemies.length; j++) {
           if (i === j) continue;
-          const o = game.enemies[j];
-          const sdx = e.x - o.x;
-          const sdy = e.y - o.y;
+          const other = game.enemies[j];
+          const sdx = e.x - other.x;
+          const sdy = e.y - other.y;
           const sd = Math.hypot(sdx, sdy);
-          const minSep = e.radius + o.radius + 3;
-          if (sd > 0.001 && sd < minSep) {
-            const push = (minSep - sd) / minSep;
-            sepX += (sdx / sd) * push * 45;
-            sepY += (sdy / sd) * push * 45;
+          const minD = e.radius + other.radius + 3;
+          if (sd > 0.001 && sd < minD) {
+            const push = ((minD - sd) / minD) * 42;
+            sepX += (sdx / sd) * push;
+            sepY += (sdy / sd) * push;
           }
         }
 
-        const effectiveSpeed = e.speed * aggroMult;
+        const nav = computeUnifiedEnemyMoveVector(e, targetX, targetY, toPlayerAngle, effectiveSpeed, sepX, sepY, dt);
+        const unblockedDirect = nav.unblockedDirect;
+        const moveAngle = nav.angle;
 
         if (e.type === 'stalker') {
           if (e.lungeTimer > 0) {
             e.lungeTimer = Math.max(0, e.lungeTimer - dt);
-            moveEnemySmart(e, e.lungeVx, e.lungeVy, dt);
+            moveEnemyThroughWalls(e, e.lungeVx, e.lungeVy, e.radius, dt);
             if (dist < e.radius + p.radius + 3) {
               damagePlayer(14);
               e.lungeTimer = 0;
             }
           } else {
-            const flankAngle = moveAngle + e.flankSign * (dist < 110 ? 0.35 : 0.08);
-            const vx = Math.cos(flankAngle) * effectiveSpeed + sepX;
-            const vy = Math.sin(flankAngle) * effectiveSpeed + sepY;
+            const steerAng = unblockedDirect ? toPlayerAngle : moveAngle;
+            const vx = Math.cos(steerAng) * effectiveSpeed + sepX;
+            const vy = Math.sin(steerAng) * effectiveSpeed + sepY;
             moveEnemySmart(e, vx, vy, dt);
             turnEnemyToward(e, toPlayerAngle, 9.5 * aggroMult, dt);
 
-            if (dist < 78 && e.attackCooldown <= 0 && hasLineOfSight(e.x, e.y, p.x, p.y, 2)) {
+            if (dist < 130 && e.attackCooldown <= 0 && unblockedDirect) {
               e.lungeTimer = 0.22;
               e.lungeVx = Math.cos(toPlayerAngle) * (effectiveSpeed * 2.35);
               e.lungeVy = Math.sin(toPlayerAngle) * (effectiveSpeed * 2.35);
               e.attackCooldown = 1.15;
-              spawnSparkBurst(e.x, e.y, toPlayerAngle, 6, 30, 95, ['#ffffff', '#ff2a55'], 0.16);
             }
           }
         } else if (e.type === 'brute') {
@@ -5322,19 +5424,17 @@
             }
           } else if (e.chargeTimer > 0) {
             e.chargeTimer = Math.max(0, e.chargeTimer - dt);
-            moveEnemySmart(e, e.chargeVx, e.chargeVy, dt);
+            moveEnemyThroughWalls(e, e.chargeVx, e.chargeVy, e.radius, dt);
             smashInteriorWallsAround(e.x, e.y, e.radius + 3);
             if (dist < e.radius + p.radius + 5) {
               damagePlayer(26);
               e.chargeTimer = 0;
             }
           } else {
-            const vx = Math.cos(moveAngle) * effectiveSpeed + sepX;
-            const vy = Math.sin(moveAngle) * effectiveSpeed + sepY;
-            moveEnemySmart(e, vx, vy, dt);
+            moveEnemySmart(e, nav.vx, nav.vy, dt);
             turnEnemyToward(e, toPlayerAngle, 6.0 * aggroMult, dt);
 
-            if (dist < 135 && e.attackCooldown <= 0 && hasLineOfSight(e.x, e.y, p.x, p.y, 4)) {
+            if (dist < 135 && e.attackCooldown <= 0 && unblockedDirect) {
               e.telegraphTimer = 0.34;
               e.attackCooldown = 1.85;
             }
@@ -5344,9 +5444,12 @@
           let dirSign = 0;
           if (dist < desiredRange - 25) dirSign = -0.65;
           else if (dist > desiredRange + 35) dirSign = 1.0;
-          const strafeAng = toPlayerAngle + e.flankSign * (Math.PI * 0.42);
-          const mx = (Math.cos(moveAngle) * dirSign * 0.7 + Math.cos(strafeAng) * 0.65) * effectiveSpeed + sepX;
-          const my = (Math.sin(moveAngle) * dirSign * 0.7 + Math.sin(strafeAng) * 0.65) * effectiveSpeed + sepY;
+          const mx = unblockedDirect
+            ? (Math.cos(toPlayerAngle) * dirSign * effectiveSpeed + sepX)
+            : nav.vx;
+          const my = unblockedDirect
+            ? (Math.sin(toPlayerAngle) * dirSign * effectiveSpeed + sepY)
+            : nav.vy;
           moveEnemySmart(e, mx, my, dt);
           turnEnemyToward(e, toPlayerAngle, 8.0 * aggroMult, dt);
 
@@ -5361,45 +5464,17 @@
                 y: by,
                 vx: Math.cos(e.facing) * (195 * aggroMult),
                 vy: Math.sin(e.facing) * (195 * aggroMult),
-                damage: 16,
-                color: '#ff2a55',
-                radius: 2.3,
-                life: 2.2
+                damage: 15,
+                color: '#a855f7',
+                radius: 2.9,
+                life: 2.1
               });
-              spawnSparkBurst(bx, by, e.facing, 7, 25, 90, ['#ff2a55', '#ffd400'], 0.16);
+              spawnSparkBurst(bx, by, e.facing, 6, 25, 90, ['#a855f7', '#e879f9'], 0.14);
+              soundSys.playSingleGunshot('scatter');
             }
-          } else if (dist < 225 && e.attackCooldown <= 0 && hasLineOfSight(e.x, e.y, p.x, p.y, 2)) {
-            e.orbCharge = 0.32;
-            e.attackCooldown = 1.45;
-          }
-        } else if (e.type === 'mortar') {
-          const desiredRange = 175;
-          let pushFactor = 0;
-          if (dist < desiredRange - 30) pushFactor = -0.65;
-          else if (dist > desiredRange + 35) pushFactor = 0.85;
-          const orbitAng = toPlayerAngle + e.flankSign * (Math.PI * 0.5);
-          const vx = (Math.cos(moveAngle) * pushFactor * 0.7 + Math.cos(orbitAng) * 0.55) * effectiveSpeed + sepX;
-          const vy = (Math.sin(moveAngle) * pushFactor * 0.7 + Math.sin(orbitAng) * 0.55) * effectiveSpeed + sepY;
-          moveEnemySmart(e, vx, vy, dt);
-          turnEnemyToward(e, toPlayerAngle, 6.5 * aggroMult, dt);
-
-          if (e.shellTimer > 0) {
-            e.shellTimer = Math.max(0, e.shellTimer - dt * aggroMult);
-            if (e.shellTimer === 0) {
-              spawnSparkBurst(e.shellTargetX, e.shellTargetY, 0, 18, 35, 155, ['#ffd400', '#ff2a55', '#ffffff'], 0.32);
-              addFloorDecal(e.shellTargetX, e.shellTargetY, '#260a0e');
-              game.shakeMag = Math.max(game.shakeMag, 4.0);
-              soundSys.playHitEffect(true);
-              if (Math.hypot(p.x - e.shellTargetX, p.y - e.shellTargetY) <= 24) {
-                damagePlayer(20);
-              }
-            }
-          } else if (dist < 260 && e.attackCooldown <= 0) {
-            e.shellTargetX = targetX;
-            e.shellTargetY = targetY;
-            resolveCircleWalls({ x: e.shellTargetX, y: e.shellTargetY }, 4);
-            e.shellTimer = 0.72;
-            e.attackCooldown = 2.15;
+          } else if (dist < 220 && e.attackCooldown <= 0 && unblockedDirect) {
+            e.orbCharge = 0.4;
+            e.attackCooldown = 1.6;
           }
         } else if (e.type === 'phantom') {
           if (e.phaseTimer > 0) {
@@ -5410,133 +5485,154 @@
               e.phaseTimer = 0;
             }
           } else {
-            const flankAngle = moveAngle + e.flankSign * 0.42;
-            const vx = Math.cos(flankAngle) * effectiveSpeed + sepX;
-            const vy = Math.sin(flankAngle) * effectiveSpeed + sepY;
+            const vx = Math.cos(moveAngle) * effectiveSpeed + sepX;
+            const vy = Math.sin(moveAngle) * effectiveSpeed + sepY;
             moveEnemySmart(e, vx, vy, dt);
             turnEnemyToward(e, toPlayerAngle, 10.5 * aggroMult, dt);
 
-            if (dist < 145 && e.attackCooldown <= 0) {
+            if (dist < 210 && e.attackCooldown <= 0) {
+              const bx = e.x + Math.cos(e.facing) * (e.radius + 3);
+              const by = e.y + Math.sin(e.facing) * (e.radius + 3);
+              game.bullets.push({
+                fromPlayer: false,
+                x: bx,
+                y: by,
+                vx: Math.cos(e.facing) * (225 * aggroMult),
+                vy: Math.sin(e.facing) * (225 * aggroMult),
+                damage: 15,
+                color: '#38bdf8',
+                radius: 1.9,
+                life: 2.0
+              });
+              soundSys.playSingleGunshot('rifle');
               e.phaseTimer = 0.24;
-              const blinkAng = toPlayerAngle + e.flankSign * 0.28;
+              const blinkAng = unblockedDirect ? toPlayerAngle : moveAngle;
               e.phaseVx = Math.cos(blinkAng) * (effectiveSpeed * 2.6);
               e.phaseVy = Math.sin(blinkAng) * (effectiveSpeed * 2.6);
               e.attackCooldown = 1.35;
               spawnSparkBurst(e.x, e.y, blinkAng, 10, 35, 120, ['#ffd400', '#ffffff'], 0.2);
             }
           }
+        } else if (e.type === 'warden') {
+          moveEnemySmart(e, nav.vx, nav.vy, dt);
+          turnEnemyToward(e, toPlayerAngle, 7.5 * aggroMult, dt);
+
+          if (e.burstRemaining > 0) {
+            e.burstTimer -= dt * aggroMult;
+            if (e.burstTimer <= 0) {
+              e.burstRemaining--;
+              e.burstTimer = 0.14;
+              const bx = e.x + Math.cos(e.facing) * (e.radius + 4);
+              const by = e.y + Math.sin(e.facing) * (e.radius + 4);
+              game.bullets.push({
+                fromPlayer: false,
+                x: bx,
+                y: by,
+                vx: Math.cos(e.facing) * (220 * aggroMult),
+                vy: Math.sin(e.facing) * (220 * aggroMult),
+                damage: 14,
+                color: '#fb923c',
+                radius: 2.3,
+                life: 2.1
+              });
+              spawnSparkBurst(bx, by, e.facing, 5, 25, 85, ['#fb923c', '#ffd400'], 0.12);
+              soundSys.playSingleGunshot('rifle');
+            }
+          } else if (dist < 235 && e.attackCooldown <= 0 && unblockedDirect) {
+            e.burstRemaining = 3;
+            e.burstTimer = 0.04;
+            e.attackCooldown = 1.45;
+          }
         } else if (e.type === 'boss' || e.type === 'final_boss') {
           const isFinal = e.type === 'final_boss';
-          if (isFinal) {
-            e.summonTimer -= dt;
-            if (e.summonTimer <= 0 && game.enemies.length < 18) {
-              e.summonTimer = 3.2;
-              const summonPool = ['stalker', 'striker', 'spitter', 'phantom', 'mortar', 'warden'];
-              spawnEnemy(summonPool[Math.floor(Math.random() * summonPool.length)]);
-              spawnEnemy(summonPool[Math.floor(Math.random() * summonPool.length)]);
-            }
-          }
-
           if (e.telegraphTimer > 0) {
             e.telegraphTimer = Math.max(0, e.telegraphTimer - dt);
             turnEnemyToward(e, toPlayerAngle, 4.5, dt);
             if (e.telegraphTimer === 0) {
-              e.chargeTimer = isFinal ? 0.52 : 0.44;
-              e.chargeVx = Math.cos(e.facing) * (effectiveSpeed * (isFinal ? 3.55 : 3.1));
-              e.chargeVy = Math.sin(e.facing) * (effectiveSpeed * (isFinal ? 3.55 : 3.1));
-              game.shakeMag = Math.max(game.shakeMag, isFinal ? 6.5 : 4.8);
-              spawnSparkBurst(e.x, e.y, e.facing, isFinal ? 22 : 16, 45, 175, ['#ffd400', '#ffffff', '#ff2a55'], 0.28);
+              e.chargeTimer = isFinal ? 0.48 : 0.44;
+              e.chargeVx = Math.cos(e.facing) * (effectiveSpeed * (isFinal ? 3.2 : 3.1));
+              e.chargeVy = Math.sin(e.facing) * (effectiveSpeed * (isFinal ? 3.2 : 3.1));
+              game.shakeMag = Math.max(game.shakeMag, isFinal ? 5.5 : 4.8);
+              spawnSparkBurst(e.x, e.y, e.facing, 16, 45, 175, ['#ffd400', '#ffffff', '#ff2a55'], 0.28);
             }
           } else if (e.chargeTimer > 0) {
             e.chargeTimer = Math.max(0, e.chargeTimer - dt);
             moveEnemyThroughWalls(e, e.chargeVx, e.chargeVy, e.radius, dt);
-            smashInteriorWallsAround(e.x, e.y, e.radius + 5);
+            smashInteriorWallsAround(e.x, e.y, e.radius + 4);
             if (dist < e.radius + p.radius + 6) {
-              damagePlayer(isFinal ? 34 : 28);
+              damagePlayer(isFinal ? 30 : 28);
               e.chargeTimer = 0;
             }
           } else {
-            const vx = Math.cos(moveAngle) * effectiveSpeed + sepX;
-            const vy = Math.sin(moveAngle) * effectiveSpeed + sepY;
-            moveEnemySmart(e, vx, vy, dt);
+            moveEnemySmart(e, nav.vx, nav.vy, dt);
             smashInteriorWallsAround(e.x, e.y, e.radius + 2);
             turnEnemyToward(e, toPlayerAngle, 6.5 * aggroMult, dt);
 
             if (e.attackCooldown <= 0) {
-              if (dist < 185 && hasLineOfSight(e.x, e.y, p.x, p.y, 4)) {
-                e.telegraphTimer = isFinal ? 0.28 : 0.36;
-                e.attackCooldown = isFinal ? 1.15 : 1.75;
+              if (dist < 185 && unblockedDirect) {
+                e.telegraphTimer = 0.34;
+                e.attackCooldown = 1.65;
               } else {
                 const spreadCount = isFinal ? 7 : 5;
                 for (let k = -Math.floor(spreadCount / 2); k <= Math.floor(spreadCount / 2); k++) {
-                  const a = toPlayerAngle + k * (isFinal ? 0.15 : 0.18);
+                  const a = toPlayerAngle + k * 0.16;
                   game.bullets.push({
                     fromPlayer: false,
                     x: e.x + Math.cos(a) * (e.radius + 4),
                     y: e.y + Math.sin(a) * (e.radius + 4),
-                    vx: Math.cos(a) * ((isFinal ? 245 : 205) * aggroMult),
-                    vy: Math.sin(a) * ((isFinal ? 245 : 205) * aggroMult),
-                    damage: isFinal ? 22 : 18,
+                    vx: Math.cos(a) * (215 * aggroMult),
+                    vy: Math.sin(a) * (215 * aggroMult),
+                    damage: isFinal ? 20 : 18,
                     color: isFinal ? '#ffd400' : '#ff2a55',
-                    radius: isFinal ? 2.8 : 2.5,
-                    life: 2.5
+                    radius: 2.5,
+                    life: 2.4
                   });
                 }
-                e.attackCooldown = isFinal ? 0.95 : 1.35;
+                soundSys.playSingleGunshot('cannon');
+                e.attackCooldown = 1.25;
               }
             }
           }
         } else {
-          const strafe = Math.sin(e.animPhase * 0.7) * 0.45 * e.flankSign;
-          const vx = Math.cos(moveAngle + strafe) * effectiveSpeed + sepX;
-          const vy = Math.sin(moveAngle + strafe) * effectiveSpeed + sepY;
-          moveEnemySmart(e, vx, vy, dt);
+          moveEnemySmart(e, nav.vx, nav.vy, dt);
           turnEnemyToward(e, toPlayerAngle, 8.5 * aggroMult, dt);
-        }
-
-        if (dist < e.radius + p.radius + 1) {
-          damagePlayer(e.type === 'boss' || e.type === 'final_boss' ? 24 : 13);
+          if (dist < 195 && e.attackCooldown <= 0 && unblockedDirect) {
+            const bx = e.x + Math.cos(e.facing) * (e.radius + 3);
+            const by = e.y + Math.sin(e.facing) * (e.radius + 3);
+            game.bullets.push({
+              fromPlayer: false,
+              x: bx,
+              y: by,
+              vx: Math.cos(e.facing) * (205 * aggroMult),
+              vy: Math.sin(e.facing) * (205 * aggroMult),
+              damage: 13,
+              color: '#ff2a55',
+              radius: 1.7,
+              life: 2.0
+            });
+            spawnSparkBurst(bx, by, e.facing, 5, 25, 85, ['#ff2a55', '#ffffff'], 0.14);
+            soundSys.playSingleGunshot('rifle');
+            e.attackCooldown = 1.2;
+          }
         }
       }
 
       for (let i = game.bullets.length - 1; i >= 0; i--) {
         const b = game.bullets[i];
-        b.life -= dt;
-        if (b.life <= 0) { game.bullets.splice(i, 1); continue; }
-
+        b.prevX = b.x;
+        b.prevY = b.y;
         b.x += b.vx * dt;
         b.y += b.vy * dt;
-
-        const bg = worldToGrid(b.x, b.y);
-        if (!isTileWalkable(bg.c, bg.r)) {
-          spawnSparkBurst(b.x, b.y, Math.atan2(-b.vy, -b.vx), 4, 25, 90, [b.color, '#ffffff'], 0.12);
+        b.life -= dt;
+        if (b.life <= 0) {
           game.bullets.splice(i, 1);
           continue;
         }
-
         let hitSomething = false;
-        for (let ci = crates.length - 1; ci >= 0; ci--) {
-          const cr = crates[ci];
-          if (Math.hypot(b.x - cr.x, b.y - cr.y) <= cr.radius + b.radius) {
-            cr.hp -= b.damage;
-            cr.hitFlash = 0.08;
-            hitSomething = true;
-            spawnSparkBurst(b.x, b.y, Math.atan2(-b.vy, -b.vx), 5, 25, 95, ['#ffd400', '#ffffff'], 0.14);
-            if (cr.hp <= 0) {
-              const cx = cr.x;
-              const cy = cr.y;
-              crates.splice(ci, 1);
-              addScorePoints(45);
-              addKillCash(12);
-              spawnSparkBurst(cx, cy, 0, 14, 35, 130, ['#ffd400', '#ffffff', '#a3a3a3'], 0.25);
-              addFloorDecal(cx, cy, '#262012');
-              maybeSpawnPickup(cx, cy);
-              soundSys.playHitEffect(true);
-            } else {
-              soundSys.playHitEffect(false);
-            }
-            break;
-          }
+        const g = worldToGrid(b.x, b.y);
+        if (!isTileWalkable(g.c, g.r)) {
+          hitSomething = true;
+          spawnSparkBurst(b.x, b.y, Math.atan2(-b.vy, -b.vx), 4, 25, 85, ['#ffffff', '#ffd400'], 0.12);
         }
         if (hitSomething) {
           game.bullets.splice(i, 1);
@@ -5652,9 +5748,11 @@
         cs.vy *= Math.pow(0.05, dt);
       }
 
-      const targetCamX = Math.max(0, Math.min(Math.max(0, worldW - INTERNAL_W), p.x - INTERNAL_W * 0.5 + Math.cos(p.aimAngle) * 28));
-      const targetCamY = Math.max(0, Math.min(Math.max(0, worldH - INTERNAL_H), p.y - INTERNAL_H * 0.5 + Math.sin(p.aimAngle) * 20));
-      const camLerp = 1 - Math.pow(0.0008, dt);
+      const leadX = Math.cos(p.aimAngle) * 34 + p.vx * 0.14;
+      const leadY = Math.sin(p.aimAngle) * 24 + p.vy * 0.14;
+      const targetCamX = Math.max(0, Math.min(Math.max(0, worldW - INTERNAL_W), p.x + leadX - INTERNAL_W * 0.5));
+      const targetCamY = Math.max(0, Math.min(Math.max(0, worldH - INTERNAL_H), p.y + leadY - INTERNAL_H * 0.5));
+      const camLerp = 1 - Math.pow(0.00025, dt);
       game.camX += (targetCamX - game.camX) * camLerp;
       game.camY += (targetCamY - game.camY) * camLerp;
     }
@@ -5693,6 +5791,9 @@
     }
 
     function drawHandmadeGround(camX, camY) {
+      if (!Array.isArray(floorTiles) || floorTiles.length === 0) {
+        generateHandmadeMapForLevel(Math.max(1, game.wave || 1));
+      }
       const c0 = Math.max(0, Math.floor(camX / TILE_SIZE));
       const c1 = Math.min(gridCols - 1, Math.ceil((camX + INTERNAL_W) / TILE_SIZE));
       const r0 = Math.max(0, Math.floor(camY / TILE_SIZE));
@@ -5702,10 +5803,13 @@
       if (themeKey === 'rainbow') {
         const hueBase = (game.time * 65) % 360;
         for (let r = r0; r <= r1; r++) {
+          const row = floorTiles[r];
+          if (!row) continue;
           for (let c = c0; c <= c1; c++) {
+            const td = row[c];
+            if (!td) continue;
             const sx = Math.round(c * TILE_SIZE - camX);
             const sy = Math.round(r * TILE_SIZE - camY);
-            const td = floorTiles[r][c];
             const h = (hueBase + c * 14 + r * 11 + td.variant * 8) % 360;
 
             ctx.fillStyle = `hsl(${h}, 72%, 13%)`;
@@ -5770,10 +5874,13 @@
       const pal = themePalettes[themeKey] || themePalettes.dirt;
 
       for (let r = r0; r <= r1; r++) {
+        const row = floorTiles[r];
+        if (!row) continue;
         for (let c = c0; c <= c1; c++) {
+          const td = row[c];
+          if (!td) continue;
           const sx = Math.round(c * TILE_SIZE - camX);
           const sy = Math.round(r * TILE_SIZE - camY);
-          const td = floorTiles[r][c];
 
           ctx.fillStyle = pal.shades[td.variant];
           ctx.fillRect(sx, sy, TILE_SIZE, TILE_SIZE);
@@ -6671,8 +6778,8 @@
     }
 
     function renderFrame() {
-      const shakeX = game.shakeMag > 0 ? Math.round((Math.random() - 0.5) * game.shakeMag * 2) : 0;
-      const shakeY = game.shakeMag > 0 ? Math.round((Math.random() - 0.5) * game.shakeMag * 2) : 0;
+      const shakeX = Math.round(game.shakeOffsetX);
+      const shakeY = Math.round(game.shakeOffsetY);
       const camX = game.camX + shakeX;
       const camY = game.camY + shakeY;
 
@@ -6749,57 +6856,6 @@
       }
 
       for (const e of game.enemies) {
-        if (e.type === 'final_boss') {
-          const esx = Math.round(e.x - camX);
-          const esy = Math.round(e.y - camY);
-          if (e.beamChargeTimer > 0) {
-            const prog = 1 - e.beamChargeTimer / 0.28;
-            const beamAngles = [e.beamAngle, e.beamAngle + Math.PI];
-            ctx.save();
-            for (const bAng of beamAngles) {
-              const endX = esx + Math.cos(bAng) * 390;
-              const endY = esy + Math.sin(bAng) * 390;
-              ctx.strokeStyle = prog > 0.6 ? 'rgba(255, 212, 0, 0.92)' : 'rgba(255, 255, 255, 0.65)';
-              ctx.lineWidth = 1.5 + prog * 3.5;
-              ctx.setLineDash([6, 4]);
-              ctx.beginPath();
-              ctx.moveTo(esx, esy);
-              ctx.lineTo(endX, endY);
-              ctx.stroke();
-            }
-            ctx.restore();
-          } else if (e.beamTimer > 0) {
-            const beamAngles = [e.beamAngle, e.beamAngle + Math.PI];
-            ctx.save();
-            ctx.lineCap = 'square';
-            for (const bAng of beamAngles) {
-              const endX = esx + Math.cos(bAng) * 390;
-              const endY = esy + Math.sin(bAng) * 390;
-
-              ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
-              ctx.lineWidth = 18;
-              ctx.beginPath();
-              ctx.moveTo(esx, esy);
-              ctx.lineTo(endX, endY);
-              ctx.stroke();
-
-              ctx.strokeStyle = '#ffd400';
-              ctx.lineWidth = 10;
-              ctx.beginPath();
-              ctx.moveTo(esx, esy);
-              ctx.lineTo(endX, endY);
-              ctx.stroke();
-
-              ctx.strokeStyle = '#ffffff';
-              ctx.lineWidth = 6;
-              ctx.beginPath();
-              ctx.moveTo(esx, esy);
-              ctx.lineTo(endX, endY);
-              ctx.stroke();
-            }
-            ctx.restore();
-          }
-        }
         drawEnemyModel(e, camX, camY);
       }
 
@@ -6809,12 +6865,27 @@
       for (const b of game.bullets) {
         const bx = Math.round(b.x - camX);
         const by = Math.round(b.y - camY);
-        if (bx < -8 || bx > INTERNAL_W + 8 || by < -8 || by > INTERNAL_H + 8) continue;
+        if (bx < -16 || bx > INTERNAL_W + 16 || by < -16 || by > INTERNAL_H + 16) continue;
+
+        if (typeof b.prevX === 'number' && typeof b.prevY === 'number') {
+          const pbx = Math.round(b.prevX - camX);
+          const pby = Math.round(b.prevY - camY);
+          ctx.save();
+          ctx.strokeStyle = b.fromPlayer ? 'rgba(255, 245, 190, 0.52)' : b.color;
+          ctx.globalAlpha = b.fromPlayer ? 1 : 0.45;
+          ctx.lineWidth = b.radius > 2.2 ? 2.2 : 1.4;
+          ctx.beginPath();
+          ctx.moveTo(pbx, pby);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+          ctx.restore();
+        }
+
         ctx.fillStyle = b.color;
         const sz = b.radius > 2.2 ? 3 : 2;
         ctx.fillRect(bx - 1, by - 1, sz, sz);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-        ctx.fillRect(Math.round(bx - b.vx * 0.015), Math.round(by - b.vy * 0.015), 1, 1);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bx, by, 1, 1);
       }
 
       for (const pt of game.particles) {
@@ -7002,19 +7073,31 @@
       }
     });
 
-    window.addEventListener('wheel', (e) => {
-      if (game.mode !== 'playing') return;
-      const dir = e.deltaY > 0 ? 1 : -1;
-      const next = (game.player.weaponIdx + dir + WEAPONS.length) % WEAPONS.length;
-      switchWeapon(next);
-    }, { passive: true });
+    window.addEventListener('blur', () => {
+      clearInputFlags();
+    });
 
-    if (dom.btnMuteMusic) {
-      dom.btnMuteMusic.addEventListener('click', () => {
-        soundSys.unlock();
-        soundSys.toggleMusicMute();
-      });
-    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearInputFlags();
+        if (!backgroundTickTimer) {
+          backgroundTickTimer = setInterval(() => {
+            if (document.hidden && (game.mode === 'playing' || game.mode === 'dying')) {
+              const bgDt = 0.05;
+              game.time += bgDt;
+              try {
+                mpSyncFrame(bgDt);
+                updateSimulation(bgDt);
+              } catch (_) {}
+            }
+          }, 50);
+        }
+      } else if (backgroundTickTimer) {
+        clearInterval(backgroundTickTimer);
+        backgroundTickTimer = null;
+        lastFrameTime = performance.now();
+      }
+    });
 
     dom.btnUpgrades.addEventListener('click', () => {
       if (game.mode === 'playing') openUpgradeMenu();
@@ -7072,6 +7155,7 @@
     const googleSignInBtn = document.getElementById('btn-google-signin');
     const googleLogOutBtn = document.getElementById('btn-google-logout');
     const googleSignOutBtn = document.getElementById('btn-google-signout');
+    const cancelTurnstileBtn = document.getElementById('btn-cancel-turnstile');
 
     function syncPlayButtonGate(isSignedIn) {
       if (!dom.btnPrimary) return;
@@ -7101,10 +7185,23 @@
             dom.modalDesc.textContent = `Signed in privately as ${window.deadGroundPrivateProfile.username}. Press PLAY to enter Dead Ground.`;
           }
         } catch (err) {
+          const rawMsg = (err && err.message) || '';
+          const isAdBlockOrPopupErr =
+            /popup|blocked|ad\s*block|turnstile|bot check|network-request-failed/i.test(rawMsg) ||
+            /popup/i.test(String((err && err.code) || ''));
+          const displayMsg = isAdBlockOrPopupErr
+            ? 'Please dont use any ad blockers so we can verify your human'
+            : (rawMsg || 'Please dont use any ad blockers so we can verify your human');
           if (dom.modalDesc) {
-            dom.modalDesc.textContent = `Google sign-in failed: ${(err && err.message) || 'Check authorized domain'}`;
+            dom.modalDesc.textContent = displayMsg;
           }
         }
+      });
+    }
+
+    if (cancelTurnstileBtn) {
+      cancelTurnstileBtn.addEventListener('click', () => {
+        closeTurnstileGate(null);
       });
     }
 
@@ -7122,7 +7219,7 @@
             if (dom.modOverlay) dom.modOverlay.classList.add('hidden');
             if (dom.modalKicker) dom.modalKicker.textContent = 'DIRT YARD • EXPANDING MAP';
             if (dom.modalTitle) dom.modalTitle.innerHTML = 'DEAD GROUND <span class="px-blink-block text-[#ffd400]">_</span>';
-            if (dom.modalDesc) dom.modalDesc.textContent = 'Signed out. Sign in with Google to play.';
+            if (dom.modalDesc) dom.modalDesc.textContent = 'Account and all Firebase data deleted. You can create a new account now.';
             if (dom.btnPrimary) dom.btnPrimary.textContent = 'PLAY';
             if (dom.btnSecondary) dom.btnSecondary.classList.add('hidden');
             if (dom.modalOverlay) dom.modalOverlay.classList.remove('hidden');
@@ -7168,7 +7265,7 @@
 
     if (dom.btnModSkipLvl) {
       dom.btnModSkipLvl.addEventListener('click', () => {
-        applyModLevelChange(game.wave + 1, `SKIPPED TO LEVEL ${String(Math.min(50, game.wave + 1)).padStart(2, '0')}`);
+        applyModLevelChange(game.wave + 1, `SKIPPED TO LEVEL ${String(Math.min(100, game.wave + 1)).padStart(2, '0')}`);
       });
     }
 
@@ -7291,6 +7388,7 @@
     let backgroundTickTimer = null;
 
     function stepFrame(now) {
+      if (document.hidden) return;
       const ts = typeof now === 'number' ? now : performance.now();
       const rawDt = (ts - lastFrameTime) / 1000;
       const dt = Math.min(0.05, Math.max(0.001, Number.isFinite(rawDt) ? rawDt : 0.016));
@@ -7317,9 +7415,7 @@
           updateBestScoreCountUp(dt);
         }
 
-        if (!document.hidden) {
-          renderFrame();
-        }
+        renderFrame();
       } catch (err) {
         console.error('[DEAD GROUND] Frame error recovered:', err);
         game.deathFlashTimer = 0;
@@ -7335,23 +7431,23 @@
       requestAnimationFrame(mainLoop);
     }
 
-    // Background interval keeps single-player runs advancing even when browser tabs throttle requestAnimationFrame
-    if (!backgroundTickTimer) {
-      backgroundTickTimer = setInterval(() => {
-        if (document.hidden && (game.mode === 'playing' || game.mode === 'dying' || game.mode === 'dead')) {
-          stepFrame(performance.now());
+    // Smoothly update UI parallax even while paused or on menus
+    setInterval(() => {
+      if (game.mode !== 'playing' && game.mode !== 'dying') {
+        const normMouseX = Math.max(-1, Math.min(1, (game.mouseScreenX / INTERNAL_W) * 2 - 1));
+        const normMouseY = Math.max(-1, Math.min(1, (game.mouseScreenY / INTERNAL_H) * 2 - 1));
+        const targetParallaxX = -normMouseX * 8;
+        const targetParallaxY = -normMouseY * 6;
+        game.uiParallaxX += (targetParallaxX - game.uiParallaxX) * 0.22;
+        game.uiParallaxY += (targetParallaxY - game.uiParallaxY) * 0.22;
+        if (dom.hudTop) {
+          dom.hudTop.style.transform = `translate3d(${game.uiParallaxX.toFixed(2)}px, ${game.uiParallaxY.toFixed(2)}px, 0)`;
         }
-      }, 33);
-    }
-
-    generateHandmadeMapForLevel(1);
-    game.camX = Math.max(0, Math.min(worldW - INTERNAL_W, worldW * 0.5 - INTERNAL_W * 0.5));
-    game.camY = Math.max(0, Math.min(worldH - INTERNAL_H, worldH * 0.5 - INTERNAL_H * 0.5));
-    configurePlayerState(worldW * 0.5, worldH * 0.5, false);
-    syncReticleVisibility();
-    syncMusicMuteButton();
-    syncPlayButtonGate(false);
-    syncOwnerModAccess(false);
+        if (dom.hudBottom) {
+          dom.hudBottom.style.transform = `translate3d(${(-game.uiParallaxX * 0.85).toFixed(2)}px, ${(-game.uiParallaxY * 0.85).toFixed(2)}px, 0)`;
+        }
+      }
+    }, 16);
     updateHud();
     if (window.deadGroundOnlineSync) {
       window.deadGroundOnlineSync.then((online) => {
