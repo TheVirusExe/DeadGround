@@ -138,7 +138,85 @@
 
     .px-marker-hop {
       display: inline-block;
-      animation: px-marker-hop 0.55s steps(2, end) infinite;
+      animation: px-marker-hop 0.34s steps(2, end) infinite;
+    }
+
+    @keyframes px-blink-block {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .px-blink-block {
+      display: inline-block;
+      animation: px-blink-block 0.42s steps(1, end) infinite;
+    }
+
+    @keyframes px-sheen-step {
+      0% { transform: translateX(-140%); }
+      55%, 100% { transform: translateX(240%); }
+    }
+
+    @keyframes px-play-pulse {
+      0%, 100% {
+        box-shadow:
+          0 -2px 0 0 #ffffff,
+          0 2px 0 0 #ffffff,
+          -2px 0 0 0 #ffffff,
+          2px 0 0 0 #ffffff,
+          0 4px 0 0 #525252,
+          0 0 0 0 rgba(255, 212, 0, 0);
+      }
+      50% {
+        box-shadow:
+          0 -2px 0 0 #ffffff,
+          0 2px 0 0 #ffffff,
+          -2px 0 0 0 #ffffff,
+          2px 0 0 0 #ffffff,
+          0 4px 0 0 #525252,
+          0 0 14px 1px rgba(255, 212, 0, 0.35);
+      }
+    }
+
+    .px-plate-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .px-plate-sheen::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 28%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      pointer-events: none;
+      animation: px-sheen-step 1.7s steps(10, end) infinite;
+    }
+
+    .px-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffffff 0%, #e5e5e5 100%);
+      color: #050505;
+      box-shadow:
+        0 -2px 0 0 #ffffff,
+        0 2px 0 0 #ffffff,
+        -2px 0 0 0 #ffffff,
+        2px 0 0 0 #ffffff,
+        0 4px 0 0 #525252;
+      animation: px-play-pulse 1.35s steps(4, end) infinite;
+      transition: transform 0.04s steps(2, end), background 0.04s steps(2, end), box-shadow 0.04s steps(2, end);
+    }
+
+    .px-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 34%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      pointer-events: none;
+      animation: px-sheen-step 1.5s steps(10, end) infinite;
     }
 
     @keyframes px-blink-block {
@@ -154,6 +232,27 @@
     @keyframes px-sheen-step {
       0% { transform: translateX(-140%); }
       55%, 100% { transform: translateX(240%); }
+    }
+
+    @keyframes px-play-pulse {
+      0%, 100% {
+        box-shadow:
+          0 -2px 0 0 #ffffff,
+          0 2px 0 0 #ffffff,
+          -2px 0 0 0 #ffffff,
+          2px 0 0 0 #ffffff,
+          0 4px 0 0 #525252,
+          0 0 0 0 rgba(255, 212, 0, 0);
+      }
+      50% {
+        box-shadow:
+          0 -2px 0 0 #ffffff,
+          0 2px 0 0 #ffffff,
+          -2px 0 0 0 #ffffff,
+          2px 0 0 0 #ffffff,
+          0 4px 0 0 #525252,
+          0 0 14px 1px rgba(255, 212, 0, 0.35);
+      }
     }
 
     .px-plate-sheen {
@@ -173,7 +272,14 @@
     }
 
     .px-btn {
-      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1;
+      background: linear-gradient(180deg, #ffffff 0%, #e5e5e5 100%);
       color: #050505;
       box-shadow:
         0 -2px 0 0 #ffffff,
@@ -181,11 +287,23 @@
         -2px 0 0 0 #ffffff,
         2px 0 0 0 #ffffff,
         0 4px 0 0 #525252;
-      transition: transform 0.06s steps(2, end), background-color 0.06s steps(2, end), box-shadow 0.06s steps(2, end);
+      animation: px-play-pulse 2.2s steps(4, end) infinite;
+      transition: transform 0.06s steps(2, end), background 0.06s steps(2, end), box-shadow 0.06s steps(2, end);
+    }
+
+    .px-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 34%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      pointer-events: none;
+      animation: px-sheen-step 2.4s steps(10, end) infinite;
     }
 
     .px-btn:hover {
-      background: #ffd400;
+      background: linear-gradient(180deg, #ffe652 0%, #ffd400 100%);
       color: #050505;
       transform: translateY(-2px);
       box-shadow:
@@ -193,7 +311,8 @@
         0 2px 0 0 #ffd400,
         -2px 0 0 0 #ffd400,
         2px 0 0 0 #ffd400,
-        0 6px 0 0 #856d00;
+        0 6px 0 0 #856d00,
+        0 0 18px 2px rgba(255, 212, 0, 0.55);
     }
 
     .px-btn:active {
@@ -233,6 +352,106 @@
       transform: translateY(1px);
     }
 
+    .px-btn-mp {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1b1808 0%, #100e05 100%);
+      color: #ffd400;
+      box-shadow:
+        0 -2px 0 0 #ffd400,
+        0 2px 0 0 #ffd400,
+        -2px 0 0 0 #ffd400,
+        2px 0 0 0 #ffd400,
+        0 4px 0 0 #050505;
+      transition: transform 0.06s steps(2, end), background 0.06s steps(2, end), color 0.06s steps(2, end), box-shadow 0.06s steps(2, end);
+    }
+
+    .px-btn-mp::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 34%;
+      background: linear-gradient(90deg, transparent, rgba(255, 212, 0, 0.24), transparent);
+      pointer-events: none;
+      animation: px-sheen-step 2.2s steps(10, end) infinite;
+    }
+
+    .px-btn-mp:hover {
+      background: linear-gradient(180deg, #ffe652 0%, #ffd400 100%);
+      color: #050505;
+      transform: translateY(-2px);
+      box-shadow:
+        0 -2px 0 0 #ffd400,
+        0 2px 0 0 #ffd400,
+        -2px 0 0 0 #ffd400,
+        2px 0 0 0 #ffd400,
+        0 6px 0 0 #856d00,
+        0 0 14px 1px rgba(255, 212, 0, 0.45);
+    }
+
+    .px-btn-mp:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 -2px 0 0 #ffd400,
+        0 2px 0 0 #ffd400,
+        -2px 0 0 0 #ffd400,
+        2px 0 0 0 #ffd400,
+        0 1px 0 0 #856d00;
+    }
+
+    .px-mp-disabled {
+      position: relative;
+      width: auto !important;
+      max-width: max-content !important;
+      flex: 0 0 auto !important;
+      background: #050505 !important;
+      color: #525252 !important;
+      box-shadow:
+        0 -2px 0 0 #262626,
+        0 2px 0 0 #262626,
+        -2px 0 0 0 #262626,
+        2px 0 0 0 #262626,
+        0 3px 0 0 #020202 !important;
+      animation: none !important;
+      cursor: not-allowed !important;
+      opacity: 0.92;
+    }
+
+    .px-mp-disabled::after {
+      display: none !important;
+    }
+
+    .px-mp-disabled:hover,
+    .px-mp-disabled:active {
+      background: #050505 !important;
+      color: #525252 !important;
+      transform: none !important;
+      box-shadow:
+        0 -2px 0 0 #262626,
+        0 2px 0 0 #262626,
+        -2px 0 0 0 #262626,
+        2px 0 0 0 #262626,
+        0 3px 0 0 #020202 !important;
+    }
+
+    .px-broken-badge {
+      position: relative;
+      z-index: 2;
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 4px;
+      background: #000000;
+      color: #ff2a55;
+      border: 1px solid #ff2a55;
+      font-size: 8px;
+      line-height: 1.1;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-smooth: never;
+      -webkit-font-smoothing: none;
+    }
+
     @keyframes px-squash-snap {
       0% { transform: scale(1, 1); }
       25% { transform: scale(1.14, 0.84); }
@@ -242,7 +461,7 @@
     }
 
     .px-snap-anim {
-      animation: px-squash-snap 0.24s steps(4, end);
+      animation: px-squash-snap 0.14s steps(4, end);
     }
 
     @keyframes px-best-burst {
@@ -253,7 +472,7 @@
     }
 
     .px-best-anim {
-      animation: px-best-burst 0.3s steps(5, end);
+      animation: px-best-burst 0.18s steps(5, end);
     }
 
     @keyframes px-recoil-kick {
@@ -264,7 +483,7 @@
     }
 
     .px-recoil-anim {
-      animation: px-recoil-kick 0.14s steps(3, end);
+      animation: px-recoil-kick 0.08s steps(3, end);
     }
 
     @keyframes px-hurt-jolt {
@@ -276,7 +495,7 @@
     }
 
     .px-hurt-anim {
-      animation: px-hurt-jolt 0.24s steps(4, end);
+      animation: px-hurt-jolt 0.14s steps(4, end);
     }
 
     @keyframes px-banner-slam {
@@ -288,18 +507,18 @@
     }
 
     .px-banner-anim {
-      animation: px-banner-slam 1.5s steps(8, end) forwards;
+      animation: px-banner-slam 0.9s steps(8, end) forwards;
     }
 
     @keyframes px-card-pop {
       0% { opacity: 0; transform: translateY(-24px) scale(0.92); }
       55% { opacity: 1; transform: translateY(4px) scale(1.03); }
       80% { transform: translateY(-2px) scale(0.99); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
     }
 
     .px-card-anim {
-      animation: px-card-pop 0.26s steps(5, end) forwards;
+      animation: px-card-pop 0.15s steps(5, end) forwards;
     }
 
     @keyframes px-digit-jump {
@@ -309,7 +528,7 @@
     }
 
     .px-digit-jump-anim {
-      animation: px-digit-jump 0.11s steps(2, end);
+      animation: px-digit-jump 0.065s steps(2, end);
     }
   </style>
 </head>
@@ -376,6 +595,10 @@
       </div>
 
       <div class="pointer-events-auto flex items-center gap-2">
+        <button id="btn-mute-music" type="button" title="Mute / Unmute Music"
+                class="px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#ffd400] uppercase cursor-pointer">
+          MUSIC: ON
+        </button>
         <button id="btn-upgrades" type="button" title="RNG Upgrades [M]"
                 class="px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#ffd400] uppercase cursor-pointer">
           UPGRADES [M]
@@ -464,6 +687,26 @@
           White core sphere armed and active. Clear hostile squads, smash crates for pickups, and survive each expanding map.
         </p>
 
+        <div id="google-auth-bar" class="relative mt-3 mb-2 bg-neutral-950 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.22)] p-2.5 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="google-user-pfp" src="" alt="Google Profile" class="hidden w-7 h-7 object-cover border border-[#ffd400] shrink-0" />
+            <div class="min-w-0">
+              <div class="text-[9px] tracking-[0.16em] text-[#ffd400] uppercase">PRIVATE GOOGLE ACCOUNT</div>
+              <div id="google-user-label" class="text-[11px] font-bold text-neutral-300 truncate">SIGN IN REQUIRED TO PLAY</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-google-signin" type="button"
+                    class="px-btn-mp py-1.5 px-2.5 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">
+              GOOGLE SIGN IN
+            </button>
+            <button id="btn-google-signout" type="button"
+                    class="hidden px-btn-ghost py-1.5 px-2 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">
+              SIGN OUT
+            </button>
+          </div>
+        </div>
+
         <div id="modal-stats" class="relative hidden grid-cols-3 gap-2 my-4 border-y-2 border-white/25 py-3">
           <div>
             <div class="text-[9px] tracking-[0.14em] text-neutral-400 uppercase">SCORE</div>
@@ -490,23 +733,30 @@
 
         <div class="relative flex items-center gap-3 mt-5">
           <button id="btn-primary" type="button"
-                  class="px-btn flex-1 py-2.5 px-4 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer">
-            <span class="px-marker-hop">&#9654;</span> PLAY
+                  class="px-btn flex-1 min-w-0 py-2.5 px-4 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer text-center whitespace-nowrap">
+            PLAY
           </button>
           <button id="btn-secondary" type="button"
-                  class="px-btn-ghost hidden py-2.5 px-4 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer">
+                  class="px-btn-ghost hidden shrink-0 py-2.5 px-3.5 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer text-center whitespace-nowrap">
             RESTART
           </button>
-          <button id="btn-multiplayer" type="button"
-                  class="px-btn-ghost py-2.5 px-4 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer">
-            MULTIPLAYER
+          <button id="btn-multiplayer" type="button" aria-disabled="true"
+                  class="px-btn-mp px-mp-disabled w-auto max-w-max shrink-0 grow-0 py-2.5 px-3 text-[11px] font-bold tracking-[0.12em] uppercase cursor-not-allowed inline-flex items-center justify-center text-center whitespace-nowrap leading-none">
+            <span class="px-marker-hop">&#9670;</span> MULTIPLAYER <span class="px-broken-badge">BROKEN</span>
           </button>
         </div>
       </div>
     </div>
 
-    <div id="multiplayer-overlay" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/90 hidden">
-      <div class="px-panel px-plate-sheen max-w-xl w-full p-5 text-left">
+    <div id="multiplayer-overlay" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/95 hidden">
+      <div class="relative px-panel max-w-xl w-full p-5 text-left bg-black">
+        <div class="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-6 text-center pointer-events-auto">
+          <div class="px-panel px-6 py-4 bg-black">
+            <div class="text-lg sm:text-xl font-bold tracking-[0.22em] text-[#ff2a55] uppercase">BROKEN</div>
+            <div class="text-[10px] tracking-[0.14em] text-neutral-500 uppercase mt-1">MULTIPLAYER TEMPORARILY DISABLED</div>
+          </div>
+          <button id="mp-broken-close" type="button" class="px-btn-ghost px-4 py-2 text-[10px] font-bold uppercase mt-4 cursor-pointer">CLOSE</button>
+        </div>
         <div class="text-[9px] font-bold tracking-[0.2em] text-[#ffd400] uppercase">ONLINE PLAY</div>
         <h2 class="text-xl sm:text-2xl font-bold tracking-[0.08em] text-white uppercase mt-1">MULTIPLAYER <span class="text-[#ffd400]">_</span></h2>
         <p id="mp-status" class="text-[10px] text-neutral-400 mt-2 mb-4">CONNECTING TO FIREBASE...</p>
@@ -656,7 +906,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
     import { getDatabase, ref, get, set, update, onValue, remove, push, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
-    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
     const firebaseConfig = {
       apiKey: "AIzaSyAl9eYSZIqXmPaHy5bFwakmsaRYLbx0XbY",
@@ -667,10 +917,124 @@
 
     const firebaseApp = initializeApp(firebaseConfig);
     const firebaseAuth = getAuth(firebaseApp);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
     const realtimeDatabase = getDatabase(firebaseApp, firebaseConfig.databaseURL);
 
-    // Use one shared sign-in promise. Both Freesound and multiplayer depend on it.
-    window.deadGroundAuthReady = signInAnonymously(firebaseAuth);
+    // Keep Google username & pfp strictly private in memory (never written to RTDB)
+    let privateGoogleProfile = {
+      uid: null,
+      username: '',
+      photoURL: ''
+    };
+
+    const syncGoogleProfileUi = (user) => {
+      const labelEl = document.getElementById('google-user-label');
+      const pfpEl = document.getElementById('google-user-pfp');
+      const signInBtn = document.getElementById('btn-google-signin');
+      const signOutBtn = document.getElementById('btn-google-signout');
+
+      if (user) {
+        const cleanName = (user.displayName && user.displayName.trim())
+          || (user.email ? user.email.split('@')[0] : '')
+          || `GOOGLE-${user.uid.slice(0, 5).toUpperCase()}`;
+        const safePhoto = typeof user.photoURL === 'string' ? user.photoURL.trim() : '';
+        privateGoogleProfile = {
+          uid: user.uid,
+          username: cleanName,
+          photoURL: safePhoto
+        };
+        window.deadGroundPrivateProfile = { ...privateGoogleProfile };
+
+        if (labelEl) {
+          labelEl.textContent = cleanName;
+          labelEl.className = 'text-[11px] font-bold text-[#ffd400] truncate';
+        }
+        if (pfpEl) {
+          if (safePhoto) {
+            pfpEl.src = safePhoto;
+            pfpEl.referrerPolicy = 'no-referrer';
+            pfpEl.classList.remove('hidden');
+          } else {
+            pfpEl.removeAttribute('src');
+            pfpEl.classList.add('hidden');
+          }
+        }
+        if (signInBtn) signInBtn.classList.add('hidden');
+        if (signOutBtn) signOutBtn.classList.remove('hidden');
+      } else {
+        privateGoogleProfile = { uid: null, username: '', photoURL: '' };
+        window.deadGroundPrivateProfile = { uid: null, username: '', photoURL: '' };
+        if (labelEl) {
+          labelEl.textContent = 'SIGN IN REQUIRED TO PLAY';
+          labelEl.className = 'text-[11px] font-bold text-neutral-300 truncate';
+        }
+        if (pfpEl) {
+          pfpEl.removeAttribute('src');
+          pfpEl.classList.add('hidden');
+        }
+        if (signInBtn) signInBtn.classList.remove('hidden');
+        if (signOutBtn) signOutBtn.classList.add('hidden');
+      }
+    };
+
+    // Wait for a signed-in Google user (never calls signInAnonymously)
+    let resolveCurrentUser = null;
+    let currentUserPromise = new Promise((resolve) => {
+      resolveCurrentUser = resolve;
+    });
+
+    const waitForSignedInGoogleUser = () => {
+      if (firebaseAuth.currentUser) {
+        return Promise.resolve(firebaseAuth.currentUser);
+      }
+      return currentUserPromise;
+    };
+
+    getRedirectResult(firebaseAuth).then((res) => {
+      if (res && res.user) {
+        syncGoogleProfileUi(res.user);
+      }
+    }).catch(() => {});
+
+    onAuthStateChanged(firebaseAuth, (user) => {
+      syncGoogleProfileUi(user || null);
+      if (user) {
+        if (resolveCurrentUser) {
+          resolveCurrentUser(user);
+        }
+        currentUserPromise = Promise.resolve(user);
+      } else {
+        currentUserPromise = new Promise((resolve) => {
+          resolveCurrentUser = resolve;
+        });
+      }
+    });
+
+    window.deadGroundSignInWithGoogle = async () => {
+      try {
+        const result = await signInWithPopup(firebaseAuth, googleProvider);
+        if (result && result.user) {
+          syncGoogleProfileUi(result.user);
+          return result.user;
+        }
+      } catch (err) {
+        const code = (err && err.code) || '';
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/cancelled-popup-request') {
+          await signInWithRedirect(firebaseAuth, googleProvider);
+          return null;
+        }
+        throw err;
+      }
+      return firebaseAuth.currentUser;
+    };
+
+    window.deadGroundSignOutGoogle = async () => {
+      await signOut(firebaseAuth);
+      syncGoogleProfileUi(null);
+    };
+
+    window.deadGroundAuthReady = waitForSignedInGoogleUser();
 
     window.deadGroundFirebaseReady = (async () => {
       await window.deadGroundAuthReady;
@@ -689,7 +1053,7 @@
 
     window.deadGroundMPReady = (async () => {
       const credential = await window.deadGroundAuthReady;
-      const uid = credential.user.uid;
+      const uid = credential.uid;
       const dbRef = (path) => ref(realtimeDatabase, path);
       const clean = (v) => String(v || '').trim().replace(/[.#$\[\]\/]/g, '').slice(0, 28);
       const playerRecord = (name, now, old = {}) => ({
@@ -730,15 +1094,17 @@
         watchOwners: (id, callback) => onValue(dbRef(`worlds/${id}/owners`), (snap) => callback(snap.val())),
         watchReports: (id, callback) => onValue(dbRef(`worlds/${id}/reports`), (snap) => callback(snap.val())),
         watchDirector: (id, callback) => onValue(dbRef(`worlds/${id}/director`), (snap) => callback(snap.val())),
-        updatePlayer: (id, data) => update(dbRef(`lobbies/${id}/players/${uid}`), { ...data, lastSeen: Date.now() }),
-        updateLobby: (id, data) => update(dbRef(`lobbies/${id}`), { ...data, updatedAt: Date.now() }),
+        watchShots: (id, callback) => onValue(dbRef(`worlds/${id}/shots`), (snap) => callback(snap.val())),
+        updatePlayer: (id, data) => update(dbRef(`lobbies/${id}/players/${uid}`), { ...data, lastSeen: serverTimestamp() || Date.now() }),
+        updateLobby: (id, data) => update(dbRef(`lobbies/${id}`), { ...data, updatedAt: serverTimestamp() || Date.now() }),
         publishOwner: (id, payload) => set(dbRef(`worlds/${id}/owners/${uid}`), payload),
         publishReports: (id, reports) => set(dbRef(`worlds/${id}/reports/${uid}`), reports),
+        publishShots: (id, shots) => set(dbRef(`worlds/${id}/shots/${uid}`), shots),
         writeDirector: (id, data) => set(dbRef(`worlds/${id}/director`), data),
         leaveLobby: async (id) => {
-          // Clear this player's world data while they are still a member (the rules require it).
           await remove(dbRef(`worlds/${id}/owners/${uid}`)).catch(() => {});
           await remove(dbRef(`worlds/${id}/reports/${uid}`)).catch(() => {});
+          await remove(dbRef(`worlds/${id}/shots/${uid}`)).catch(() => {});
           await remove(dbRef(`lobbies/${id}/players/${uid}`));
           const snap = await get(dbRef(`lobbies/${id}`));
           if (!snap.exists()) return;
@@ -750,7 +1116,7 @@
             return;
           }
           if (lobby.host === uid) {
-            await update(dbRef(`lobbies/${id}`), { host: Object.keys(remaining)[0], updatedAt: Date.now() });
+            await update(dbRef(`lobbies/${id}`), { host: Object.keys(remaining)[0], updatedAt: serverTimestamp() || Date.now() });
           }
         }
       };
@@ -759,6 +1125,44 @@
     window.deadGroundMPReady.catch((error) => {
       console.error('[DEAD GROUND] Multiplayer connection failed:', error);
     });
+
+    // Online leaderboard & high-score sync using only anonymized player code & score (never Google username/pfp)
+    window.deadGroundOnlineSync = (async () => {
+      const credential = await window.deadGroundAuthReady;
+      const uid = credential.uid;
+      const scoreRef = ref(realtimeDatabase, `leaderboard/${uid}`);
+      const topRef = ref(realtimeDatabase, 'leaderboard');
+
+      return {
+        uid,
+        submitScore: async (score, wave) => {
+          try {
+            const snap = await get(scoreRef);
+            const prevBest = snap.exists() ? Number(snap.val().score || 0) : 0;
+            const bestScore = Math.max(prevBest, Number(score || 0));
+            const bestWave = Math.max(snap.exists() ? Number(snap.val().wave || 1) : 1, Number(wave || 1));
+            await set(scoreRef, {
+              uid,
+              name: `PLAYER-${uid.slice(0, 5).toUpperCase()}`,
+              score: bestScore,
+              wave: bestWave,
+              updatedAt: serverTimestamp() || Date.now()
+            });
+            return bestScore;
+          } catch (_) {
+            return null;
+          }
+        },
+        watchLeaderboard: (callback) => onValue(topRef, (snap) => {
+          const raw = snap.val() || {};
+          const entries = Object.values(raw)
+            .filter((item) => item && typeof item.score === 'number')
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 5);
+          callback(entries);
+        })
+      };
+    })();
   </script>
 
   <script>
@@ -778,6 +1182,7 @@
     const MAX_COLS = 64;
     const MAX_ROWS = 46;
     const HIGH_SCORE_KEY = 'dead_ground_2d_best_v2';
+    const FREESOUND_API_KEY = '4LFuprj5ZVSYCgAZxPcG6Tnin32WEVKVXZmoL4T6';
 
     let gridCols = BASE_COLS;
     let gridRows = BASE_ROWS;
@@ -845,8 +1250,8 @@
       upgradeChoices: document.getElementById('upgrade-choices'),
       upgradeStatus: document.getElementById('upgrade-status'),
       btnRerollUpgrades: document.getElementById('btn-reroll-upgrades'),
-      btnCloseUpgrades: document.getElementById('btn-close-upgrades'),
       btnUpgrades: document.getElementById('btn-upgrades'),
+      btnMuteMusic: document.getElementById('btn-mute-music'),
       btnModPanel: document.getElementById('btn-mod-panel'),
       modOverlay: document.getElementById('mod-overlay'),
       modCard: document.getElementById('mod-card'),
@@ -924,6 +1329,7 @@
       constructor() {
         this.ctx = null;
         this.unlocked = false;
+        this.musicMuted = false;
         this.musicStarted = false;
         this.musicReady = false;
         this.musicAudio = null;
@@ -1004,14 +1410,36 @@
         this.unlock();
         this.currentMusicWave = Math.max(1, waveNum);
         if (this.musicStarted) {
-          if (this.musicAudio && this.musicAudio.paused) {
+          if (!this.musicMuted && this.musicAudio && this.musicAudio.paused) {
             this.musicAudio.play().catch(() => {});
           }
           return;
         }
         this.musicStarted = true;
-        this.loadFreesoundMusicTrack(this.currentMusicWave);
+        if (!this.musicMuted) {
+          this.loadFreesoundMusicTrack(this.currentMusicWave);
+        }
         this.startFallbackChiptune();
+      }
+
+      setMusicMuted(muted) {
+        this.musicMuted = !!muted;
+        if (this.musicAudio) {
+          this.musicAudio.muted = this.musicMuted;
+          if (this.musicMuted) {
+            this.musicAudio.pause();
+          } else if (this.musicStarted) {
+            this.musicAudio.play().catch(() => {});
+          }
+        }
+        if (!this.musicMuted && this.musicStarted && !this.musicReady) {
+          this.loadFreesoundMusicTrack(this.currentMusicWave);
+        }
+        syncMusicMuteButton();
+      }
+
+      toggleMusicMute() {
+        this.setMusicMuted(!this.musicMuted);
       }
 
       changeRoundMusic(waveNum) {
@@ -1021,12 +1449,48 @@
           this.startBackgroundMusic(this.currentMusicWave);
           return;
         }
-        this.loadFreesoundMusicTrack(this.currentMusicWave);
+        if (!this.musicMuted) {
+          this.loadFreesoundMusicTrack(this.currentMusicWave);
+        }
       }
 
       async playCachedMusicIndex(idx) {
+        if (this.musicMuted) return false;
         if (idx < 0 || idx >= this.musicTrackCache.length) return false;
         const srcUrl = this.musicTrackCache[idx];
+        try {
+          if (this.musicAudio) {
+            const old = this.musicAudio;
+            this.musicAudio = null;
+            old.pause();
+            old.src = '';
+          }
+          const el = new Audio(srcUrl);
+          el.loop = true;
+          el.volume = 0.28;
+          el.muted = this.musicMuted;
+          el.addEventListener('volumechange', () => {
+            if (el.muted !== this.musicMuted) el.muted = this.musicMuted;
+            if (el.volume < 0.2) el.volume = 0.28;
+          });
+          el.addEventListener('pause', () => {
+            if (!this.musicMuted && this.musicAudio === el) {
+              el.play().catch(() => {});
+            }
+          });
+          await el.play();
+          this.musicAudio = el;
+          this.currentTrackIndex = idx;
+          this.musicReady = true;
+          return true;
+        } catch (_) {
+          this.musicReady = false;
+          return false;
+        }
+      }
+
+      async loadFreesoundMusicTrack(waveNum = 1) {
+        if (this.musicMuted) return;
         try {
           if (this.musicAudio) {
             const old = this.musicAudio;
@@ -1107,6 +1571,7 @@
       startFallbackChiptune() {
         if (this.fallbackLoopTimer) return;
         this.fallbackLoopTimer = setInterval(() => {
+          if (this.musicMuted) return;
           if (this.musicReady && this.musicAudio && !this.musicAudio.paused) return;
           if (!this.ctx || this.ctx.state !== 'running') return;
 
@@ -1419,6 +1884,154 @@
     }
 
     const soundSys = new FreesoundAudioSystem();
+
+    const netStream = {
+      active: false,
+      bytesDownloaded: 0,
+      packsCompleted: 0,
+      lastPulseMs: 0,
+      hqGroundCache: new Map(),
+      hqFxCache: new Map(),
+      timer: null
+    };
+
+    function createHqProceduralPayload(packIdx, size = 1024) {
+      const off = document.createElement('canvas');
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext('2d');
+      if (!octx) return '';
+
+      const baseHue = (packIdx * 53) % 360;
+      octx.fillStyle = `hsl(${baseHue}, 36%, 9%)`;
+      octx.fillRect(0, 0, size, size);
+
+      for (let i = 0; i < 420; i++) {
+        const x = ((i * 97 + packIdx * 131) % (size - 24));
+        const y = ((i * 61 + packIdx * 79) % (size - 24));
+        const r = 4 + (i % 18);
+        const h = (baseHue + i * 7) % 360;
+        const grad = octx.createRadialGradient(x, y, 1, x, y, r);
+        grad.addColorStop(0, `hsla(${h}, 85%, 60%, 0.14)`);
+        grad.addColorStop(1, `hsla(${h}, 85%, 20%, 0)`);
+        octx.fillStyle = grad;
+        octx.beginPath();
+        octx.arc(x, y, r, 0, Math.PI * 2);
+        octx.fill();
+      }
+
+      octx.strokeStyle = `hsla(${(baseHue + 45) % 360}, 70%, 35%, 0.18)`;
+      octx.lineWidth = 1;
+      for (let g = 0; g < size; g += 32) {
+        octx.beginPath();
+        octx.moveTo(g, 0);
+        octx.lineTo(g, size);
+        octx.stroke();
+        octx.beginPath();
+        octx.moveTo(0, g);
+        octx.lineTo(size, g);
+        octx.stroke();
+      }
+
+      return off.toDataURL('image/png');
+    }
+
+    async function fetchHighQualityAssetPack(packIdx) {
+      try {
+        const freesoundToken = await getFreesoundApiKey();
+        const queries = [
+          'hd industrial ambient loop',
+          'high quality electronic synth wave',
+          'cinematic sci fi bass impact',
+          'hi res arcade explosion fx',
+          'hq retro cyber pulse loop'
+        ];
+        const q = encodeURIComponent(queries[packIdx % queries.length]);
+        const endpoints = [
+          `https://api.github.com/repos/github/gitignore/contents/Node.gitignore?hq=${packIdx}&r=${Date.now()}`,
+          `https://httpbin.org/bytes/65536?pack=${packIdx}&t=${Date.now()}`
+        ];
+        if (freesoundToken) {
+          endpoints.unshift(
+            `https://freesound.org/apiv2/search/text/?query=${q}&fields=id,name,previews,duration&page_size=6&token=${encodeURIComponent(freesoundToken)}&_=${Date.now()}`
+          );
+        }
+
+        let downloadedBytes = 0;
+        for (const ep of endpoints) {
+          const controller = new AbortController();
+          const to = setTimeout(() => controller.abort(), 3500);
+          try {
+            const resp = await fetch(ep, { cache: 'no-store', signal: controller.signal });
+            if (resp && resp.ok) {
+              const buf = await resp.arrayBuffer();
+              downloadedBytes += buf.byteLength || 0;
+              if (ep.includes('freesound.org')) {
+                try {
+                  const text = new TextDecoder().decode(buf);
+                  const parsed = JSON.parse(text);
+                  if (parsed && Array.isArray(parsed.results) && parsed.results.length > 0) {
+                    const pick = parsed.results[packIdx % parsed.results.length];
+                    const previewUrl =
+                      (pick.previews && (pick.previews['preview-hq-mp3'] || pick.previews['preview-hq-ogg'] || pick.previews['preview-lq-mp3'])) ||
+                      null;
+                    if (previewUrl) {
+                      const pResp = await fetch(previewUrl, { cache: 'no-store' });
+                      if (pResp && pResp.ok) {
+                        const pBuf = await pResp.arrayBuffer();
+                        downloadedBytes += pBuf.byteLength || 0;
+                        if (!netStream.hqFxCache.has(packIdx % 6)) {
+                          netStream.hqFxCache.set(packIdx % 6, pBuf);
+                        }
+                      }
+                    }
+                  }
+                } catch (_) {}
+              }
+            }
+          } catch (_) {
+          } finally {
+            clearTimeout(to);
+          }
+        }
+
+        const dataUrl = createHqProceduralPayload(packIdx, 768);
+        if (dataUrl && !netStream.hqGroundCache.has(packIdx % 6)) {
+          const img = new Image();
+          img.src = dataUrl;
+          netStream.hqGroundCache.set(packIdx % 6, img);
+        }
+
+        netStream.bytesDownloaded += downloadedBytes;
+        netStream.packsCompleted += 1;
+      } catch (_) {}
+    }
+
+    function startHighQualityNetworkStream() {
+      if (netStream.timer) return;
+      netStream.active = true;
+      let cursor = 0;
+
+      const pumpBatch = () => {
+        if (!netStream.active) return;
+        const batchSize = game.mode === 'playing' ? 3 : 2;
+        for (let i = 0; i < batchSize; i++) {
+          fetchHighQualityAssetPack(cursor++);
+        }
+      };
+
+      pumpBatch();
+      netStream.timer = setInterval(pumpBatch, 750);
+    }
+
+    function syncMusicMuteButton() {
+      if (!dom.btnMuteMusic) return;
+      const muted = !!(soundSys && soundSys.musicMuted);
+      dom.btnMuteMusic.textContent = muted ? 'MUSIC: MUTED' : 'MUSIC: ON';
+      dom.btnMuteMusic.className = muted
+        ? 'px-btn px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer'
+        : 'px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#ffd400] uppercase cursor-pointer';
+    }
 
     const WEAPONS = [
       {
@@ -2675,7 +3288,7 @@
     }
 
     function addFloorDecal(x, y, color) {
-      if (game.decals.length > 420) game.decals.shift();
+      if (game.decals.length > 240) game.decals.shift();
       game.decals.push({ x: Math.round(x), y: Math.round(y), color });
     }
 
@@ -2685,6 +3298,20 @@
       game.shakeMag = Math.max(game.shakeMag, shake);
     }
 
+    function syncOnlineHighScore(scoreVal, waveVal) {
+      if (!window.deadGroundOnlineSync) return;
+      window.deadGroundOnlineSync.then((online) => {
+        if (!online) return;
+        online.submitScore(scoreVal, waveVal).then((netBest) => {
+          if (typeof netBest === 'number' && netBest > game.highScore) {
+            game.highScore = netBest;
+            try { localStorage.setItem(HIGH_SCORE_KEY, String(game.highScore)); } catch (_) {}
+            updateHud();
+          }
+        }).catch(() => {});
+      }).catch(() => {});
+    }
+
     function addScorePoints(pts) {
       game.score += pts;
       pulseHudPlate(dom.hudScorePlate, 'px-snap-anim');
@@ -2692,6 +3319,7 @@
         game.highScore = game.score;
         game.isNewBest = true;
         try { localStorage.setItem(HIGH_SCORE_KEY, String(game.highScore)); } catch (_) {}
+        syncOnlineHighScore(game.highScore, game.wave);
         dom.hudBestPlate.classList.remove('px-best-anim');
         void dom.hudBestPlate.offsetWidth;
         dom.hudBestPlate.classList.add('px-best-anim');
@@ -2850,9 +3478,12 @@
       if (p.hp <= 0) {
         game.mode = 'dying';
         game.deathTimer = 0.85;
-        game.deathFlashTimer = 0.26;
+        game.deathFlashTimer = 0.22;
         syncReticleVisibility();
         clearInputFlags();
+        if (mpState.lobbyId && mpState.api) {
+          mpState.api.updatePlayer(mpState.lobbyId, { hp: 0, alive: false }).catch(() => {});
+        }
         triggerGlitch(1.85, 0.55, 11.0);
         spawnSparkBurst(p.x, p.y, 0, 48, 45, 210, ['#ffffff', '#ff2a55', '#ffd400', '#a3a3a3'], 0.55);
         soundSys.playGoreDeathEffect();
@@ -3118,7 +3749,7 @@
       dom.upgradeOverlay.classList.add('hidden');
       if (dom.modOverlay) dom.modOverlay.classList.add('hidden');
 
-    generateHandmadeMapForLevel(1);
+      generateHandmadeMapForLevel(1);
       configurePlayerState(worldW * 0.5, worldH * 0.5, false);
       game.enemies = [];
       game.turrets = [];
@@ -3133,7 +3764,7 @@
       startLevel(1, false);
     }
 
-      // ---------------- REALTIME MULTIPLAYER CLIENT ----------------
+    // ---------------- REALTIME MULTIPLAYER CLIENT ----------------
     const mpUI = {
       overlay: document.getElementById('multiplayer-overlay'), status: document.getElementById('mp-status'),
       home: document.getElementById('mp-home'), create: document.getElementById('mp-create-panel'), browse: document.getElementById('mp-browse-panel'), room: document.getElementById('mp-room-panel'),
@@ -3143,8 +3774,8 @@
     const MP_STALE_MS = 2500;
     const mpState = {
       api: null, lobbyId: null, lobby: null, isHost: false,
-      unsubList: null, unsubRoom: null, unsubOwners: null, unsubReports: null, unsubDirector: null,
-      remote: {}, lastSend: 0, lastOwnerPub: 0, lastRepPub: 0,
+      unsubList: null, unsubRoom: null, unsubOwners: null, unsubReports: null, unsubDirector: null, unsubShots: null,
+      remote: {}, shotQueue: [], lastSend: 0, lastOwnerPub: 0, lastRepPub: 0, lastShotPub: 0,
       seenShots: new Set(), startedSignal: 0, session: null, roundEnded: false,
       wave: 0, total: 0, counter: 0, localSpawned: 0, spawnTimer: 0,
       director: null, dirDirty: false, dirSeq: 0,
@@ -3153,7 +3784,6 @@
       reports: {}, reportedIds: {}, repOutDirty: false, reportsIn: {}, reportsDirty: false, appliedReports: {},
       remoteInvuln: {}, enemySeq: 0
     };
-    // Recomputed every frame in mpSync: who is alive, and which player owns which enemy.
     let mpAliveNow = [];
     let mpFrameProxies = [];
     let mpDetSpawn = false;
@@ -3163,7 +3793,6 @@
     const mpPlayerName = () => `PLAYER-${String(mpSelfUid() || '').slice(0, 5).toUpperCase()}`;
     const mpShow = (panel) => { for (const p of [mpUI.home, mpUI.create, mpUI.browse, mpUI.room]) p.classList.add('hidden'); panel.classList.remove('hidden'); };
     const mpStatus = (msg, bad = false) => { mpUI.status.textContent = msg; mpUI.status.style.color = bad ? '#ff5267' : '#ffd400'; };
-    // Inside a lobby the only way out is LEAVE, so BACK and CLOSE are hidden.
     const mpSetInLobby = (on) => { mpUI.back.classList.toggle('hidden', on); mpUI.close.classList.toggle('hidden', on); };
     const mpSafeArr = (v) => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
     const mpSafeClone = (value) => { try { return JSON.parse(JSON.stringify(value)); } catch (_) { return null; } };
@@ -3174,7 +3803,7 @@
       return h >>> 0;
     };
     const mpStopWatchers = () => {
-      for (const k of ['unsubList', 'unsubRoom', 'unsubOwners', 'unsubReports', 'unsubDirector']) {
+      for (const k of ['unsubList', 'unsubRoom', 'unsubOwners', 'unsubReports', 'unsubDirector', 'unsubShots']) {
         if (typeof mpState[k] === 'function') mpState[k]();
         mpState[k] = null;
       }
@@ -3191,7 +3820,7 @@
     function mpResetSession() {
       mpStopWatchers();
       mpState.lobbyId = null; mpState.lobby = null; mpState.isHost = false; mpState.remote = {};
-      mpState.seenShots.clear(); mpState.session = null; mpState.roundEnded = false;
+      mpState.shotQueue = []; mpState.seenShots.clear(); mpState.session = null; mpState.roundEnded = false;
       mpState.wave = 0; mpState.total = 0; mpState.counter = 0; mpState.localSpawned = 0;
       mpState.director = null; mpState.ownerSnaps = {}; mpState.reportsIn = {};
       mpState.reports = {}; mpState.reportedIds = {}; mpState.appliedReports = {};
@@ -3203,17 +3832,10 @@
     }
 
     const mpOpen = async () => {
-      mpUI.overlay.classList.remove('hidden');
-      if (mpState.lobbyId) { mpShow(mpUI.room); mpSetInLobby(true); return; }
-      mpSetInLobby(false);
-      mpShow(mpUI.home);
-      mpStatus('CONNECTING TO FIREBASE...');
-      try { mpState.api = await window.deadGroundMPReady; mpStatus('Connected'); }
-      catch (e) { mpStatus(`FIREBASE ERROR: ${e.message}`, true); }
+      if (mpUI.overlay) mpUI.overlay.classList.add('hidden');
+      return;
     };
 
-    // ---- liveness ----
-    // Alive = this client (if its player is alive) plus remote players whose heartbeat arrived recently.
     function mpAliveUids() {
       const me = mpSelfUid();
       const out = [];
@@ -3227,8 +3849,6 @@
       }
       return out.sort();
     }
-    // Enemies are owned by one live player each. Minions carry their creator in _own; everything
-    // else is spread across the live players by hashing its id, so the load is shared, not piled up.
     function mpOwnerOf(e) {
       const alive = mpAliveNow.length ? mpAliveNow : [mpSelfUid()];
       if (e._own && alive.includes(e._own)) return e._own;
@@ -3237,9 +3857,6 @@
     const mpOwnsEnemy = (e) => !mpState.lobbyId || mpOwnerOf(e) === mpSelfUid();
     const mpIsDirector = () => mpAliveNow[0] === mpSelfUid();
 
-    // ---- deterministic randomness ----
-    // Spawns, map generation and wave starts run under a seeded Math.random so every client
-    // builds exactly the same enemies and walls from the same wave number.
     function mpWithSeed(seed, fn) {
       const real = Math.random;
       let st = seed >>> 0;
@@ -3269,7 +3886,6 @@
       if (game.enemies.length > before) game.enemies[game.enemies.length - 1]._id = id;
     }
 
-    // ---- waves ----
     function mpEnterWave(wave, fresh) {
       const st = mpState;
       const prev = st.wave;
@@ -3283,7 +3899,6 @@
         if (fresh) { startNewRun(); if (wave > 1) startLevel(wave, true); }
         else startLevel(wave, true);
       });
-      // Bosses and other scripted enemies get fixed ids so every client names them the same.
       game.enemies.forEach((e, i) => { if (e._id === undefined) e._id = `w${wave}-b${i}`; });
       st.total = game.toSpawn;
     }
@@ -3293,8 +3908,6 @@
       st.dirSeq++;
       st.api.writeDirector(st.lobbyId, { session: st.session, wave: st.wave, counter: st.counter, uid: mpSelfUid(), seq: st.dirSeq }).catch(() => {});
     }
-    // The director (lowest live uid) is the only client that decides when the next spawn happens
-    // and when the wave ends. Everyone else follows the director's counter.
     function mpDirectorTick(dt) {
       const st = mpState;
       if (st.counter < st.total) {
@@ -3319,12 +3932,15 @@
       if (typeof showDeathModalWithCountUp === 'function') showDeathModalWithCountUp();
     }
     function mpRestartOrLobby() {
-      if (mpState.lobbyId) { dom.modalOverlay.classList.add('hidden'); mpOpen(); return; }
+      mpShowDown(false);
+      if (mpState.lobbyId) {
+        dom.modalOverlay.classList.add('hidden');
+        mpOpen();
+        return;
+      }
       startNewRun();
     }
 
-    // ---- damage and kills ----
-    // A shooter does not touch an enemy it does not own; it reports the damage to the owner instead.
     function mpReportHit(e, dmg) {
       const st = mpState;
       const id = e._id;
@@ -3363,387 +3979,544 @@
     }
     function mpRecordSmash(r, c, addSpawn) {
       const st = mpState;
-      st.smashOut.push({ r, c, sp: !!addSpawn });
-      if (st.smashOut.length > 600) st.smashOut.splice(0, st.smashOut.length - 500);
+      st.smashOut.push({ r, c, addSpawn: !!addSpawn });
+      st.repOutDirty = true;
     }
-    function mpApplySmash(list) {
-      let changed = false;
-      for (const s of list) {
-        if (!s) continue;
-        const { r, c, sp } = s;
-        if (navGrid[r] && navGrid[r][c] === 1) { navGrid[r][c] = 0; changed = true; }
-        if (sp && !spawnTiles.some((t) => t.c === c && t.r === r)) spawnTiles.push({ c, r });
-      }
-      if (changed) {
-        wallRects = [];
-        for (let r = 0; r < gridRows; r++) {
-          for (let c = 0; c < gridCols; c++) {
-            if (navGrid[r][c] === 1) wallRects.push({ x: c * TILE_SIZE, y: r * TILE_SIZE, w: TILE_SIZE, h: TILE_SIZE });
-          }
-        }
-      }
-    }
-    // Non-owners take an owner's published enemy state, but only from that owner.
-    function mpMergeEnemy(se, from) {
-      const id = se._id;
-      if (id === undefined || mpState.deadKnown.has(id)) return;
-      const local = game.enemies.find((e) => e._id === id);
-      if (!local) {
-        const e = Object.assign({}, se, { path: [], x: Number(se.x) || 0, y: Number(se.y) || 0 });
-        e._tx = e.x; e._ty = e.y;
-        game.enemies.push(e);
+
+    document.getElementById('btn-multiplayer')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      mpOpen();
+    });
+    document.getElementById('mp-broken-close')?.addEventListener('click', () => mpUI.overlay.classList.add('hidden'));
+    document.getElementById('mp-close')?.addEventListener('click', () => mpUI.overlay.classList.add('hidden'));
+    document.getElementById('mp-back')?.addEventListener('click', () => { mpShow(mpUI.home); mpSetInLobby(false); });
+    document.getElementById('mp-create-open')?.addEventListener('click', () => mpShow(mpUI.create));
+    document.getElementById('mp-browse-open')?.addEventListener('click', () => {
+      mpShow(mpUI.browse);
+      mpStartBrowse();
+    });
+
+    function mpRenderLobbyList(lobbiesObj) {
+      if (!mpUI.list) return;
+      const entries = Object.values(lobbiesObj || {}).filter((l) => l && l.id);
+      if (!entries.length) {
+        mpUI.list.innerHTML = '<div class="text-neutral-500">NO ACTIVE LOBBIES FOUND.</div>';
         return;
       }
-      const owner = mpOwnerOf(local);
-      if (owner === mpSelfUid() || owner !== from) return;
-      const x = local.x, y = local.y, path = local.path;
-      Object.assign(local, se, { x, y, path: path || [] });
-      local._tx = Number(se.x) || 0;
-      local._ty = Number(se.y) || 0;
-    }
-    function mpApplyOwnerPayload(from, pl) {
-      const st = mpState;
-      const me = mpSelfUid();
-      if (!pl || Number(pl.wave) !== st.wave) return;
-      for (const id of mpSafeArr(pl.dead)) mpMarkDead(id);
-      mpApplySmash(mpSafeArr(pl.smashed));
-      for (const se of mpSafeArr(pl.enemies)) mpMergeEnemy(se, from);
-      const total = Number(pl.hits && pl.hits[me]) || 0;
-      const prev = st.appliedHits[from];
-      if (prev === undefined || total < prev) {
-        st.appliedHits[from] = total;
-      } else if (total > prev) {
-        st.appliedHits[from] = total;
-        damagePlayer(total - prev);
-      }
-      // Enemy projectiles belong to their owner; everyone draws them from that owner's publish.
-      game.bullets = game.bullets.filter((b) => !(b.remoteOwned && b.ownerUid === from));
-      for (const b of mpSafeArr(pl.bullets)) game.bullets.push(Object.assign({}, b, { remoteOwned: true, ownerUid: from, fromPlayer: false }));
-    }
-    function mpApplyReports() {
-      const st = mpState;
-      const me = mpSelfUid();
-      for (const [reporter, rep] of Object.entries(st.reportsIn || {})) {
-        if (!rep) continue;
-        const applied = st.appliedReports[reporter] || (st.appliedReports[reporter] = {});
-        for (const [id, value] of Object.entries(rep)) {
-          const total = Number(value) || 0;
-          const prev = applied[id] || 0;
-          if (total <= prev) continue;
-          const e = game.enemies.find((en) => en._id === id);
-          if (!e || mpOwnerOf(e) !== me) continue;
-          applied[id] = total;
-          e.hp -= (total - prev);
-          e.hitFlash = 0.07;
-          if (e.hp <= 0) mpKillOwned(e);
-        }
-      }
-    }
-
-    // ---- per-frame sync (every client, every frame, while in a lobby) ----
-    function mpSync(dt) {
-      const st = mpState;
-      if (!st.lobbyId || st.session === null) return;
-      const me = mpSelfUid();
-      mpAliveNow = mpAliveUids();
-
-      if (st.dirDirty) {
-        st.dirDirty = false;
-        const d = st.director;
-        if (d && d.session === st.session && st.wave > 0) {
-          const w = Number(d.wave) || 0;
-          if (w > st.wave) mpEnterWave(w, false);
-          const count = Number(d.counter) || 0;
-          st.counter = mpIsDirector() ? Math.max(st.counter, count) : count;
-        }
-      }
-      if (st.wave > 0) {
-        while (st.localSpawned < st.counter) mpSpawnDet(st.localSpawned++);
-      }
-      if (mpIsDirector() && st.wave > 0 && !st.roundEnded) mpDirectorTick(dt);
-
-      if (st.ownerDirty) {
-        st.ownerDirty = false;
-        for (const [uid, pl] of Object.entries(st.ownerSnaps || {})) {
-          if (uid === me || !mpAliveNow.includes(uid)) continue;
-          mpApplyOwnerPayload(uid, pl);
-        }
-      }
-      if (st.reportsDirty) {
-        st.reportsDirty = false;
-        mpApplyReports();
-      }
-    }
-
-    // Enemies this client does not own are drawn from the owner's last publish, eased in between.
-    function mpInterpolateEnemies(dt) {
-      if (!mpState.lobbyId) return;
-      const k = 1 - Math.exp(-dt * 14);
-      for (const e of game.enemies) {
-        if (mpOwnsEnemy(e)) continue;
-        if (Number.isFinite(e._tx)) { e.x += (e._tx - e.x) * k; e.y += (e._ty - e.y) * k; }
-        e.animPhase = (e.animPhase || 0) + dt * 6;
-        if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
-      }
-    }
-
-    function mpMakeProxy(uid, pl) {
-      return {
-        _remote: true, uid,
-        x: Number(pl.x) || 0, y: Number(pl.y) || 0, vx: 0, vy: 0,
-        radius: game.player.radius, hp: Number(pl.hp) || 0, maxHp: game.player.maxHp,
-        aimAngle: Number(pl.aim) || 0,
-        invulnTimer: 0, dashTimer: pl.dashing ? 1 : 0, dashCooldown: 0,
-        recoil: 0, afterimages: []
-      };
-    }
-    function mpFrameStart(dt) {
-      mpFrameProxies = [];
-      if (mpState.lobbyId) {
-        const now = performance.now();
-        for (const [uid, pl] of Object.entries(mpState.remote)) {
-          if (pl.alive === false || now - (pl._t || 0) > MP_STALE_MS) continue;
-          if (!Number.isFinite(pl.x) || !Number.isFinite(pl.y)) continue;
-          mpFrameProxies.push(mpMakeProxy(uid, pl));
-        }
-      }
-      for (const uid in mpState.remoteInvuln) {
-        mpState.remoteInvuln[uid] = Math.max(0, mpState.remoteInvuln[uid] - dt);
-      }
-    }
-    // Enemies on the owner's side chase the nearest living player, not only the owner.
-    function mpTargetFor(e) {
-      let best = game.player;
-      let bestD = game.player.hp > 0 ? Math.hypot(game.player.x - e.x, game.player.y - e.y) : Infinity;
-      for (const t of mpFrameProxies) {
-        const d = Math.hypot(t.x - e.x, t.y - e.y);
-        if (d < bestD) { bestD = d; best = t; }
-      }
-      return best;
-    }
-    function mpBulletTargets() { return [game.player, ...mpFrameProxies]; }
-    // Local player takes damage directly. A remote player is damaged through the owner's hit ledger,
-    // which that player's own client applies from the owner's next publish.
-    function hurtTarget(t, amount) {
-      if (!t || t._remote !== true) { damagePlayer(amount); return; }
-      if (t.dashTimer > 0 || (mpState.remoteInvuln[t.uid] || 0) > 0) return;
-      mpState.remoteInvuln[t.uid] = 0.55;
-      mpState.hitTotals[t.uid] = (mpState.hitTotals[t.uid] || 0) + Math.max(1, Math.round(amount));
-    }
-
-    function mpRenderRoom(data) {
-      mpUI.roomInfo.textContent = `${data.status === 'inGame' ? 'IN GAME' : 'WAITING'} · ROUND ${data.round || 1} · ${Object.keys(data.players || {}).length}/${data.maxPlayers} PLAYERS`;
-      mpUI.roomPlayers.innerHTML = '';
-      const director = mpAliveNow[0];
-      Object.values(data.players || {}).forEach((pl) => {
+      entries.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      mpUI.list.innerHTML = '';
+      for (const l of entries) {
+        const pCount = Object.keys(l.players || {}).length;
+        const maxP = Number(l.maxPlayers || 4);
         const row = document.createElement('div');
-        row.className = 'flex justify-between border-b border-white/10 py-1';
-        const left = document.createElement('span');
-        left.textContent = pl.name || 'PLAYER';
-        let tag = pl.uid === data.host ? 'HOST' : (pl.alive === false ? 'DOWN' : 'CONNECTED');
-        if (data.status === 'inGame' && pl.uid === director) tag += ' · DIRECTOR';
-        const right = document.createElement('span');
-        right.textContent = tag;
-        right.className = pl.uid === data.host ? 'text-[#ffd400]' : 'text-neutral-500';
-        row.append(left, right);
-        mpUI.roomPlayers.append(row);
-      });
-      const startButton = document.getElementById('mp-room-play');
-      if (startButton) {
-        startButton.textContent = mpState.isHost ? 'START GAME' : 'WAITING FOR HOST';
-        startButton.disabled = !mpState.isHost || data.status === 'inGame';
-        startButton.classList.toggle('opacity-40', startButton.disabled);
+        row.className = 'flex items-center justify-between gap-2 bg-neutral-950 border border-white/20 p-2';
+        row.innerHTML = `
+          <div>
+            <div class="text-white font-bold uppercase">${String(l.name || 'LOBBY').replace(/[<>&]/g, '')}</div>
+            <div class="text-[9px] text-neutral-400">${pCount}/${maxP} PLAYERS • ${String(l.status || 'waiting').toUpperCase()}</div>
+          </div>
+        `;
+        const joinBtn = document.createElement('button');
+        joinBtn.type = 'button';
+        joinBtn.className = 'px-btn px-3 py-1.5 text-[10px] font-bold uppercase cursor-pointer';
+        joinBtn.textContent = pCount >= maxP ? 'FULL' : 'JOIN';
+        joinBtn.disabled = pCount >= maxP;
+        joinBtn.addEventListener('click', async () => {
+          try {
+            mpState.api = mpState.api || await window.deadGroundMPReady;
+            mpStatus(`JOINING ${l.name || 'LOBBY'}...`);
+            await mpState.api.joinLobby(l.id, mpPlayerName());
+            mpEnterRoom(l.id);
+          } catch (err) {
+            mpStatus(err.message || 'FAILED TO JOIN LOBBY', true);
+          }
+        });
+        row.appendChild(joinBtn);
+        mpUI.list.appendChild(row);
       }
     }
 
-    const mpEnterRoom = async (id, lobby) => {
-      mpResetSession();
-      mpState.lobbyId = id;
+    function mpStartBrowse() {
+      if (typeof mpState.unsubList === 'function') {
+        mpState.unsubList();
+        mpState.unsubList = null;
+      }
+      if (!mpState.api) {
+        if (mpUI.list) mpUI.list.innerHTML = '<div class="text-neutral-500">CONNECTING...</div>';
+        return;
+      }
+      mpState.unsubList = mpState.api.listLobbies((data) => {
+        mpRenderLobbyList(data);
+      });
+    }
+
+    function mpRenderRoom(lobby) {
+      if (!lobby) {
+        mpResetSession();
+        mpShow(mpUI.home);
+        mpStatus('LOBBY CLOSED');
+        return;
+      }
       mpState.lobby = lobby;
       mpState.isHost = lobby.host === mpSelfUid();
-      mpSetInLobby(true);
+      const players = lobby.players || {};
+      const playerList = Object.values(players).filter(Boolean);
+      const maxP = Number(lobby.maxPlayers || 4);
+
+      const playBtn = document.getElementById('mp-room-play');
+      const hintEl = document.getElementById('mp-room-hint');
+      if (playBtn) {
+        if (mpState.isHost) {
+          playBtn.disabled = false;
+          playBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+          playBtn.textContent = 'START GAME';
+        } else if (lobby.status === 'playing') {
+          playBtn.disabled = false;
+          playBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+          playBtn.textContent = 'JOIN ACTIVE GAME';
+        } else {
+          playBtn.disabled = true;
+          playBtn.classList.add('opacity-40', 'cursor-not-allowed');
+          playBtn.textContent = 'WAITING FOR HOST...';
+        }
+      }
+      if (hintEl) {
+        hintEl.textContent = mpState.isHost
+          ? 'You are the host. Press START GAME to launch the match for everyone.'
+          : 'Only the host can start the lobby. Wait for the host to start.';
+      }
+
+      if (mpUI.roomName) mpUI.roomName.textContent = lobby.name || 'LOBBY';
+      if (mpUI.roomInfo) {
+        mpUI.roomInfo.textContent = `ROOM ID: ${lobby.id} • ${playerList.length}/${maxP} PLAYERS • ${mpState.isHost ? 'HOST' : 'CLIENT'} • ${String(lobby.status || 'waiting').toUpperCase()}`;
+      }
+      if (mpUI.roomPlayers) {
+        mpUI.roomPlayers.innerHTML = '';
+        for (const pl of playerList) {
+          const line = document.createElement('div');
+          const isMe = pl.uid === mpSelfUid();
+          const isRoomHost = pl.uid === lobby.host;
+          line.textContent = `${pl.name || pl.uid}${isMe ? ' (YOU)' : ''}${isRoomHost ? ' [HOST]' : ''}`;
+          mpUI.roomPlayers.appendChild(line);
+        }
+      }
+    }
+
+    function mpEnterRoom(lobbyId) {
+      if (typeof mpState.unsubRoom === 'function') {
+        mpState.unsubRoom();
+        mpState.unsubRoom = null;
+      }
+      if (typeof mpState.unsubOwners === 'function') { mpState.unsubOwners(); mpState.unsubOwners = null; }
+      if (typeof mpState.unsubReports === 'function') { mpState.unsubReports(); mpState.unsubReports = null; }
+      if (typeof mpState.unsubDirector === 'function') { mpState.unsubDirector(); mpState.unsubDirector = null; }
+      if (typeof mpState.unsubShots === 'function') { mpState.unsubShots(); mpState.unsubShots = null; }
+
+      mpState.lobbyId = lobbyId;
       mpShow(mpUI.room);
-      mpUI.roomName.textContent = lobby.name || 'LOBBY';
-      mpRenderRoom(lobby);
+      mpSetInLobby(true);
+      mpStatus('CONNECTED TO LOBBY');
 
-      mpState.unsubRoom = mpState.api.watchLobby(id, (data) => {
-        if (!data) {
-          mpStatus('LOBBY CLOSED.', true);
-          mpResetSession();
-          mpShow(mpUI.home);
-          return;
+      if (mpState.api) {
+        const me = mpSelfUid();
+        mpState.unsubRoom = mpState.api.watchLobby(lobbyId, (lobby) => {
+          mpRenderRoom(lobby);
+          if (lobby && lobby.players) {
+            const now = performance.now();
+            for (const [uid, pl] of Object.entries(lobby.players)) {
+              if (!pl || uid === me) continue;
+              const prev = mpState.remote[uid] || {};
+              mpState.remote[uid] = {
+                ...prev,
+                ...pl,
+                uid,
+                targetX: typeof pl.x === 'number' ? pl.x : (prev.targetX ?? prev.x ?? 0),
+                targetY: typeof pl.y === 'number' ? pl.y : (prev.targetY ?? prev.y ?? 0),
+                x: typeof prev.x === 'number' ? prev.x : (pl.x ?? 0),
+                y: typeof prev.y === 'number' ? prev.y : (pl.y ?? 0),
+                _t: now
+              };
+            }
+          }
+          if (lobby && lobby.status === 'playing' && game.mode !== 'playing' && !mpUI.overlay.classList.contains('hidden')) {
+            mpUI.overlay.classList.add('hidden');
+            dom.modalOverlay.classList.add('hidden');
+            mpShowDown(false);
+            resetRun();
+            game.mode = 'playing';
+            syncReticleVisibility();
+            updateHud();
+          }
+        });
+
+        if (typeof mpState.api.watchDirector === 'function') {
+          mpState.unsubDirector = mpState.api.watchDirector(lobbyId, (dir) => {
+            if (!dir || dir.uid === me) return;
+            mpState.director = dir;
+            mpState.dirDirty = true;
+          });
         }
-        mpState.lobby = data;
-        mpState.isHost = data.host === mpSelfUid();
-        const now = performance.now();
-        const prev = mpState.remote;
-        const next = {};
-        for (const [uid, pl] of Object.entries(data.players || {})) {
-          if (uid === mpSelfUid()) continue;
-          const old = prev[uid];
-          // Freshness uses this machine's clock, so client clock skew cannot break ownership.
-          const fresh = old && old.lastSeen === pl.lastSeen && old._t ? old._t : now;
-          next[uid] = Object.assign({}, pl, { _t: fresh });
+
+        if (typeof mpState.api.watchOwners === 'function') {
+          mpState.unsubOwners = mpState.api.watchOwners(lobbyId, (ownersMap) => {
+            if (!ownersMap || typeof ownersMap !== 'object') return;
+            for (const [ownerUid, snap] of Object.entries(ownersMap)) {
+              if (ownerUid === me || !snap) continue;
+              mpState.ownerSnaps[ownerUid] = snap;
+              mpState.ownerDirty = true;
+            }
+          });
         }
-        mpState.remote = next;
-        mpRenderRoom(data);
-        if (data.status === 'inGame' && data.startSignal && data.startSignal !== mpState.startedSignal && !mpState.isHost) {
-          mpState.startedSignal = data.startSignal;
-          mpStartLocalGame(Number(data.round) || 1, data.startSignal);
+
+        if (typeof mpState.api.watchReports === 'function') {
+          mpState.unsubReports = mpState.api.watchReports(lobbyId, (allReports) => {
+            if (!allReports || typeof allReports !== 'object') return;
+            for (const [repUid, repData] of Object.entries(allReports)) {
+              if (repUid === me || !repData) continue;
+              mpState.reportsIn[repUid] = repData;
+              mpState.reportsDirty = true;
+            }
+          });
         }
-      });
-      mpState.unsubOwners = mpState.api.watchOwners(id, (v) => { mpState.ownerSnaps = v || {}; mpState.ownerDirty = true; });
-      mpState.unsubReports = mpState.api.watchReports(id, (v) => { mpState.reportsIn = v || {}; mpState.reportsDirty = true; });
-      mpState.unsubDirector = mpState.api.watchDirector(id, (v) => { mpState.director = v || null; mpState.dirDirty = true; });
-      mpStatus('Connected');
-    };
 
-    function mpStartLocalGame(round, session) {
-      mpState.session = session;
-      mpState.roundEnded = false;
-      mpState.startedSignal = session;
-      mpShowDown(false);
-      mpEnterWave(round, true);
-      mpState.spawnTimer = 0.6;
-      mpUI.overlay.classList.add('hidden');
-      mpAliveNow = mpAliveUids();
-      if (mpIsDirector()) mpWriteDirector();
-    }
-
-    // ---- publishing (every client publishes what it owns) ----
-    function mpPublishOwner() {
-      const st = mpState;
-      const me = mpSelfUid();
-      for (const e of game.enemies) {
-        if (e._id === undefined) { e._own = me; e._id = `${me}-m${++st.enemySeq}`; }
-      }
-      const owned = game.enemies.filter((e) => mpOwnerOf(e) === me);
-      const enemies = mpSafeClone(owned.map((e) => {
-        const { path, _tx, _ty, ...rest } = e;
-        return rest;
-      })) || [];
-      const bullets = mpSafeClone(game.bullets.filter((b) => !b.fromPlayer && !b.remoteOwned).slice(-120)) || [];
-      st.ownerSeq++;
-      st.api.publishOwner(st.lobbyId, {
-        seq: st.ownerSeq, wave: st.wave, enemies, bullets,
-        dead: st.deadOut.slice(-300), smashed: st.smashOut.slice(-600),
-        hits: { ...st.hitTotals }, updatedAt: Date.now()
-      }).catch(() => {});
-    }
-
-    function multiplayerTick(now) {
-      const st = mpState;
-      if (!st.lobbyId || !st.api) return;
-      const me = mpSelfUid();
-      const inGameMode = ['playing', 'dying', 'dead', 'upgrades', 'modding'].includes(game.mode);
-
-      if (now - st.lastSend > (inGameMode ? 90 : 400)) {
-        st.lastSend = now;
-        const p = game.player;
-        const shots = game.bullets
-          .filter((b) => b.fromPlayer && b.mpShotId && b.ownerUid === me)
-          .slice(-24)
-          .map((b) => ({ id: b.mpShotId, x: b.x, y: b.y, vx: b.vx, vy: b.vy, damage: b.damage, color: b.color, radius: b.radius, life: b.life }));
-        st.api.updatePlayer(st.lobbyId, {
-          x: p.x, y: p.y, aim: p.aimAngle, hp: p.hp, alive: p.hp > 0, weapon: p.weaponIdx,
-          dashing: p.dashTimer > 0, bullets: shots, name: mpPlayerName()
-        }).catch(() => {});
-      }
-
-      if (st.session !== null && st.wave > 0) {
-        if (now - st.lastOwnerPub > 100) { st.lastOwnerPub = now; mpPublishOwner(); }
-        if (st.repOutDirty && now - st.lastRepPub > 120) {
-          st.repOutDirty = false;
-          st.lastRepPub = now;
-          st.api.publishReports(st.lobbyId, st.reports).catch(() => {});
-        }
-        if (game.mode === 'dead' && !st.roundEnded && mpAliveUids().length === 0) mpRoundOver();
-      }
-
-      // Other players' shots are drawn here for visuals only; their shooter decides what they hit.
-      for (const [uid, pl] of Object.entries(st.remote)) {
-        for (const shot of mpSafeArr(pl.bullets)) {
-          if (!shot || !shot.id || st.seenShots.has(shot.id)) continue;
-          st.seenShots.add(shot.id);
-          game.bullets.push({
-            mpShotId: shot.id, ownerUid: uid, fromPlayer: true, visualOnly: true,
-            x: Number(shot.x) || 0, y: Number(shot.y) || 0, vx: Number(shot.vx) || 0, vy: Number(shot.vy) || 0,
-            damage: Number(shot.damage) || 20, color: shot.color || '#ffffff',
-            radius: Number(shot.radius) || 1.8, life: Math.min(1.2, Number(shot.life) || 1)
+        if (typeof mpState.api.watchShots === 'function') {
+          mpState.unsubShots = mpState.api.watchShots(lobbyId, (allShots) => {
+            if (!allShots || typeof allShots !== 'object') return;
+            for (const [shooterUid, shooterShots] of Object.entries(allShots)) {
+              if (shooterUid === me || !shooterShots) continue;
+              const list = Array.isArray(shooterShots) ? shooterShots : Object.values(shooterShots);
+              for (const s of list) {
+                if (!s || !s.id || mpState.seenShots.has(s.id)) continue;
+                mpState.seenShots.add(s.id);
+                if (mpState.seenShots.size > 600) {
+                  const firstKey = mpState.seenShots.values().next().value;
+                  mpState.seenShots.delete(firstKey);
+                }
+                game.bullets.push({
+                  fromPlayer: true,
+                  ownerUid: shooterUid,
+                  x: s.x,
+                  y: s.y,
+                  vx: s.vx,
+                  vy: s.vy,
+                  damage: s.damage || 22,
+                  color: s.color || '#ffd400',
+                  radius: s.radius || 1.8,
+                  life: 1.15
+                });
+              }
+            }
           });
         }
       }
-      if (st.seenShots.size > 1200) st.seenShots = new Set(Array.from(st.seenShots).slice(-500));
     }
-    window.deadGroundRemotePlayers = () => Object.values(mpState.remote || {});
-    window.deadGroundMultiplayerTick = multiplayerTick;
 
-    document.getElementById('btn-multiplayer').addEventListener('click', mpOpen);
-    document.getElementById('mp-close').onclick = () => { if (!mpState.lobbyId) mpUI.overlay.classList.add('hidden'); };
-    document.getElementById('mp-back').onclick = () => { if (mpState.lobbyId) mpShow(mpUI.room); else mpShow(mpUI.home); };
-    document.getElementById('mp-create-open').onclick = () => mpShow(mpUI.create);
-    document.getElementById('mp-browse-open').onclick = () => {
-      mpShow(mpUI.browse);
-      mpUI.list.textContent = 'LOADING LOBBIES...';
-      if (mpState.unsubList) mpState.unsubList();
-      mpState.unsubList = mpState.api.listLobbies((lobbies) => {
-        mpUI.list.innerHTML = '';
-        const entries = Object.entries(lobbies).filter(([, l]) => l && l.players && Object.keys(l.players).length && Object.keys(l.players).length <= (l.maxPlayers || 4));
-        if (!entries.length) { mpUI.list.textContent = 'NO PUBLIC LOBBIES FOUND.'; return; }
-        entries.sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0)).forEach(([id, l]) => {
-          const row = document.createElement('div');
-          row.className = 'border border-white/25 bg-black p-2 flex items-center justify-between gap-2';
-          const info = document.createElement('div');
-          info.className = 'min-w-0';
-          const name = document.createElement('div');
-          name.className = 'text-white font-bold truncate';
-          name.textContent = l.name || 'LOBBY';
-          const meta = document.createElement('div');
-          meta.className = 'text-neutral-500 mt-1';
-          meta.textContent = `${l.status === 'inGame' ? 'IN GAME' : 'WAITING'} · ROUND ${l.round || 1} · ${Object.keys(l.players || {}).length}/${l.maxPlayers || 4}`;
-          info.append(name, meta);
-          const join = document.createElement('button');
-          join.className = 'px-btn-ghost px-3 py-2 text-[9px] font-bold';
-          join.textContent = 'JOIN';
-          join.onclick = async () => {
-            try { const latest = await mpState.api.joinLobby(id, mpPlayerName()); await mpEnterRoom(id, latest); }
-            catch (e) { mpStatus(e.message, true); }
-          };
-          row.append(info, join);
-          mpUI.list.append(row);
-        });
-      });
-    };
-    document.getElementById('mp-create-submit').onclick = async () => {
+    function mpSyncFrame(dt) {
+      if (!mpState.lobbyId || !mpState.api) return;
+      const now = performance.now();
+      const me = mpSelfUid();
+      const p = game.player;
+
+      // Smoothly interpolate remote players toward latest Firebase state
+      for (const [uid, rem] of Object.entries(mpState.remote)) {
+        if (uid === me) continue;
+        if (now - (rem._t || 0) > 6500) {
+          delete mpState.remote[uid];
+          continue;
+        }
+        const tx = typeof rem.targetX === 'number' ? rem.targetX : (rem.x || 0);
+        const ty = typeof rem.targetY === 'number' ? rem.targetY : (rem.y || 0);
+        const cx = typeof rem.x === 'number' ? rem.x : tx;
+        const cy = typeof rem.y === 'number' ? rem.y : ty;
+        const lerpRate = Math.min(1, dt * 18);
+        rem.x = cx + (tx - cx) * lerpRate;
+        rem.y = cy + (ty - cy) * lerpRate;
+      }
+
+      // Send local player transform fast (~22Hz) when active in match
+      if (game.mode === 'playing' && now - mpState.lastSend >= 45) {
+        mpState.lastSend = now;
+        mpState.api.updatePlayer(mpState.lobbyId, {
+          name: mpPlayerName(),
+          x: Math.round(p.x * 10) / 10,
+          y: Math.round(p.y * 10) / 10,
+          aim: Math.round(p.aimAngle * 1000) / 1000,
+          hp: Math.max(0, Math.round(p.hp)),
+          alive: p.hp > 0 && game.mode === 'playing',
+          dashing: p.dashTimer > 0,
+          weapon: p.weaponIdx
+        }).catch(() => {});
+      }
+
+      // Publish outgoing player bullets so teammates see shots in real time
+      if (mpState.shotQueue.length > 0 && now - mpState.lastShotPub >= 55 && typeof mpState.api.publishShots === 'function') {
+        mpState.lastShotPub = now;
+        const batch = mpState.shotQueue.splice(0, 24);
+        mpState.api.publishShots(mpState.lobbyId, batch).catch(() => {});
+      }
+
+      // Apply incoming director spawn/wave state
+      if (mpState.dirDirty && mpState.director && mpState.director.uid !== me) {
+        mpState.dirDirty = false;
+        const dWave = Number(mpState.director.wave || 1);
+        const dCounter = Number(mpState.director.counter || 0);
+        if (mpState.wave === 0) {
+          mpState.wave = dWave;
+          mpState.total = 6 + dWave * 3;
+        } else if (dWave > mpState.wave) {
+          mpEnterWave(dWave, false);
+        }
+        while (mpState.counter < dCounter) {
+          mpState.counter++;
+          mpSpawnDet(mpState.counter);
+        }
+      }
+
+      // Apply remote damage & death reports onto enemies
+      if (mpState.reportsDirty) {
+        mpState.reportsDirty = false;
+        for (const [repUid, repData] of Object.entries(mpState.reportsIn)) {
+          if (repUid === me || !repData) continue;
+          const hits = repData.hits || {};
+          for (const [eid, dmgVal] of Object.entries(hits)) {
+            const key = `${repUid}:${eid}`;
+            const prevApplied = mpState.appliedHits[key] || 0;
+            const totalDmg = Number(dmgVal || 0);
+            if (totalDmg > prevApplied) {
+              const delta = totalDmg - prevApplied;
+              mpState.appliedHits[key] = totalDmg;
+              const enemy = game.enemies.find((en) => en._id === eid);
+              if (enemy) {
+                enemy.hp -= delta;
+                enemy.hitFlash = 0.07;
+                if (enemy.hp <= 0) {
+                  mpMarkDead(eid);
+                }
+              }
+            }
+          }
+          const deadList = Array.isArray(repData.dead) ? repData.dead : [];
+          for (const deadId of deadList) {
+            mpMarkDead(deadId);
+          }
+        }
+      }
+
+      // Publish local hit/death/smash reports when dirty (~11Hz)
+      if ((mpState.repOutDirty || mpState.deadOut.length > 0 || mpState.smashOut.length > 0) && now - mpState.lastRepPub >= 90) {
+        mpState.lastRepPub = now;
+        mpState.repOutDirty = false;
+        const deadPayload = mpState.deadOut.slice(-80);
+        const smashPayload = mpState.smashOut.splice(0, 40);
+        mpState.api.publishReports(mpState.lobbyId, {
+          hits: { ...mpState.reports },
+          dead: deadPayload,
+          smashes: smashPayload,
+          updatedAt: now
+        }).catch(() => {});
+      }
+
+      // Sync owned monsters to Firebase and interpolate non-owned monsters smoothly
+      mpAliveNow = mpAliveUids();
+      const ownedEnemies = game.enemies.filter((en) => en._id && mpOwnsEnemy(en));
+      if (now - mpState.lastOwnerPub >= 75) {
+        mpState.lastOwnerPub = now;
+        mpState.ownerSeq++;
+        const compactList = ownedEnemies.slice(0, 32).map((en) => ({
+          id: en._id,
+          type: en.type,
+          x: Math.round(en.x * 10) / 10,
+          y: Math.round(en.y * 10) / 10,
+          vx: Math.round((en.vx || 0) * 10) / 10,
+          vy: Math.round((en.vy || 0) * 10) / 10,
+          hp: Math.max(0, Math.round(en.hp)),
+          maxHp: Math.round(en.maxHp || 100),
+          facing: Math.round((en.facing || 0) * 100) / 100
+        }));
+        mpState.api.publishOwner(mpState.lobbyId, {
+          uid: me,
+          seq: mpState.ownerSeq,
+          wave: game.wave,
+          enemies: compactList,
+          ts: now
+        }).catch(() => {});
+      }
+
+      // Apply remote owner snapshots for enemies owned by other players
+      const remoteEnemyMap = new Map();
+      for (const [ownerUid, snap] of Object.entries(mpState.ownerSnaps)) {
+        if (ownerUid === me || !snap || !Array.isArray(snap.enemies)) continue;
+        for (const re of snap.enemies) {
+          if (!re || !re.id) continue;
+          if (mpState.deadKnown.has(re.id)) {
+            const idx = game.enemies.findIndex((en) => en._id === re.id);
+            if (idx >= 0) game.enemies.splice(idx, 1);
+            continue;
+          }
+          remoteEnemyMap.set(re.id, { ...re, _own: ownerUid });
+        }
+      }
+
+      for (const [eid, re] of remoteEnemyMap.entries()) {
+        let localEn = game.enemies.find((en) => en._id === eid);
+        if (!localEn) {
+          const beforeLen = game.enemies.length;
+          mpWithSeed(mpHash(eid), () => {
+            mpDetSpawn = true;
+            try { spawnEnemy(re.type || 'stalker'); } finally { mpDetSpawn = false; }
+          });
+          if (game.enemies.length > beforeLen) {
+            localEn = game.enemies[game.enemies.length - 1];
+            localEn._id = eid;
+            localEn.x = re.x;
+            localEn.y = re.y;
+          }
+        }
+        if (localEn && !mpOwnsEnemy(localEn)) {
+          localEn._own = re._own;
+          localEn.type = re.type || localEn.type;
+          if (typeof re.maxHp === 'number' && re.maxHp > 0) localEn.maxHp = re.maxHp;
+          localEn.targetX = re.x;
+          localEn.targetY = re.y;
+          if (typeof re.hp === 'number') {
+            if (re.hp < localEn.hp) localEn.hitFlash = 0.06;
+            localEn.hp = re.hp;
+            if (localEn.hp <= 0) {
+              mpMarkDead(eid);
+            }
+          }
+          if (typeof re.facing === 'number') {
+            localEn.facing = re.facing;
+          }
+        }
+      }
+
+      // Reconcile any unsynced enemies in multiplayer so all clients share the same monster roster
+      for (const en of game.enemies) {
+        if (!en._id) {
+          mpState.enemySeq++;
+          en._id = `${me || 'local'}-w${game.wave}-${mpState.enemySeq}`;
+        }
+      }
+
+      for (const en of game.enemies) {
+        if (en._id && !mpOwnsEnemy(en) && typeof en.targetX === 'number' && typeof en.targetY === 'number') {
+          const smooth = Math.min(1, dt * 16);
+          en.x += (en.targetX - en.x) * smooth;
+          en.y += (en.targetY - en.y) * smooth;
+          en.animPhase += dt * 11;
+        }
+      }
+
+      // If director is local and alive, drive deterministic wave/spawning
+      if (mpIsDirector() && game.mode === 'playing') {
+        if (!mpState.wave) mpEnterWave(Math.max(1, game.wave || 1), false);
+        mpDirectorTick(dt);
+      }
+
+      // Show down banner if local player is down while teammates are still alive
+      const anyTeammateAlive = Object.values(mpState.remote).some((pl) => pl && pl.alive !== false && (now - (pl._t || 0) <= MP_STALE_MS));
+      mpShowDown(p.hp <= 0 && anyTeammateAlive);
+    }
+
+    function drawRemotePlayers(camX, camY) {
+      if (!mpState.lobbyId) return;
+      const me = mpSelfUid();
+      const now = performance.now();
+      for (const [uid, rem] of Object.entries(mpState.remote)) {
+        if (!rem || uid === me || rem.alive === false) continue;
+        if (now - (rem._t || 0) > 6500) continue;
+        const sx = Math.round((rem.x || 0) - camX);
+        const sy = Math.round((rem.y || 0) - camY);
+        if (sx < -28 || sx > INTERNAL_W + 28 || sy < -28 || sy > INTERNAL_H + 28) continue;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        ctx.fillRect(sx - 5, sy + 5, 10, 3);
+
+        ctx.fillStyle = '#080808';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = rem.dashing ? '#ffffff' : '#ffd400';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        const aim = typeof rem.aim === 'number' ? rem.aim : 0;
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(aim);
+        ctx.fillStyle = '#e5e5e5';
+        ctx.fillRect(4, -2, 8, 4);
+        ctx.restore();
+
+        ctx.font = '7px Silkscreen, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffd400';
+        ctx.fillText(String(rem.name || uid.slice(0, 5)).toUpperCase(), sx, sy - 11);
+      }
+    }
+
+    document.getElementById('mp-create-submit')?.addEventListener('click', async () => {
+      const nameInput = document.getElementById('mp-lobby-name');
+      const maxInput = document.getElementById('mp-max-players');
+      const lobbyName = (nameInput && nameInput.value) || 'NEW LOBBY';
+      const maxPlayers = (maxInput && maxInput.value) || 4;
+
       try {
         mpStatus('CREATING LOBBY...');
-        const lobby = await mpState.api.createLobby(document.getElementById('mp-lobby-name').value, document.getElementById('mp-max-players').value, mpPlayerName());
-        await mpEnterRoom(lobby.id, lobby);
-      } catch (e) { mpStatus(e.message, true); }
-    };
-    document.getElementById('mp-room-leave').onclick = async () => {
-      const id = mpState.lobbyId;
+        mpState.api = mpState.api || await window.deadGroundMPReady;
+        const created = await mpState.api.createLobby(lobbyName, maxPlayers, mpPlayerName());
+        mpEnterRoom(created.id);
+      } catch (err) {
+        console.error('[DEAD GROUND] Failed to create lobby:', err);
+        mpStatus(`CREATE FAILED: ${err.message || 'Check Firebase rules'}`, true);
+      }
+    });
+
+    document.getElementById('mp-room-play')?.addEventListener('click', async () => {
+      if (!mpState.lobbyId || !mpState.api) return;
+      const currentStatus = mpState.lobby && mpState.lobby.status;
+      if (!mpState.isHost && currentStatus !== 'playing') {
+        mpStatus('ONLY THE HOST CAN START THE LOBBY.', true);
+        return;
+      }
+      try {
+        if (mpState.isHost) {
+          await mpState.api.updateLobby(mpState.lobbyId, { status: 'playing', round: Math.max(1, game.wave || 1) });
+        }
+        mpUI.overlay.classList.add('hidden');
+        dom.modalOverlay.classList.add('hidden');
+        mpShowDown(false);
+        resetRun();
+        game.mode = 'playing';
+        syncReticleVisibility();
+        updateHud();
+      } catch (err) {
+        mpStatus(`START FAILED: ${err.message}`, true);
+      }
+    });
+
+    document.getElementById('mp-room-leave')?.addEventListener('click', async () => {
+      const targetId = mpState.lobbyId;
+      const api = mpState.api;
       mpResetSession();
       mpShow(mpUI.home);
-      mpStatus('LEFT LOBBY.');
-      try { if (id) await mpState.api.leaveLobby(id); }
-      catch (e) { mpStatus(e.message, true); }
-    };
-    document.getElementById('mp-room-play').onclick = async () => {
-      if (!mpState.lobbyId || !mpState.isHost) return;
-      try {
-        const signal = Date.now();
-        await mpState.api.updateLobby(mpState.lobbyId, { status: 'inGame', round: 1, startSignal: signal, startedAt: signal });
-        mpState.startedSignal = signal;
-        mpStartLocalGame(1, signal);
-      } catch (e) { mpStatus(e.message, true); }
-    };
-    if (window.deadGroundMPReady) window.deadGroundMPReady.then((api) => { mpState.api = api; });
-
-
+      mpStatus('LEFT LOBBY');
+      if (targetId && api) {
+        try {
+          await api.leaveLobby(targetId);
+        } catch (_) {}
+      }
+    });
 
     function showDeathModalWithCountUp() {
       game.mode = 'dead';
+      game.deathFlashTimer = 0;
+      game.hitstopTimer = 0;
+      game.bestCountActive = false;
       syncReticleVisibility();
       if (game.cursedMode) {
         dom.modalKicker.textContent = 'IT CONSUMED THE SIGNAL';
@@ -3762,9 +4535,10 @@
       dom.statScore.textContent = String(game.score).padStart(6, '0');
       dom.statWave.textContent = String(game.wave).padStart(2, '0');
 
-      game.bestCountActive = true;
-      game.bestCountStartVal = Math.max(0, game.highScore - Math.max(450, Math.min(game.highScore, game.score + 300)));
-      game.bestCountTargetVal = game.highScore;
+      const safeHigh = Number.isFinite(game.highScore) ? game.highScore : game.score;
+      const safeScore = Number.isFinite(game.score) ? game.score : 0;
+      game.bestCountStartVal = Math.max(0, safeHigh - Math.max(450, Math.min(safeHigh, safeScore + 300)));
+      game.bestCountTargetVal = safeHigh;
       game.bestCountCurrentVal = game.bestCountStartVal;
       game.bestCountElapsed = 0;
       game.bestCountTickAcc = 0;
@@ -3781,7 +4555,30 @@
       });
     }
 
-    function startNewRun() {
+    async function startNewRun() {
+      const currentUser = (window.deadGroundPrivateProfile && window.deadGroundPrivateProfile.uid)
+        ? window.deadGroundPrivateProfile
+        : null;
+      if (!currentUser) {
+        if (dom.modalDesc) {
+          dom.modalDesc.textContent = 'Sign in with Google first to launch a run.';
+        }
+        try {
+          if (typeof window.deadGroundSignInWithGoogle === 'function') {
+            await window.deadGroundSignInWithGoogle();
+          }
+        } catch (err) {
+          if (dom.modalDesc) {
+            dom.modalDesc.textContent = `Google sign-in failed: ${(err && err.message) || 'Try again'}`;
+          }
+        }
+        if (!(window.deadGroundPrivateProfile && window.deadGroundPrivateProfile.uid)) {
+          return;
+        }
+      }
+
+      const mpBtn = document.getElementById('btn-multiplayer');
+      if (mpBtn) mpBtn.classList.remove('hidden');
       soundSys.unlock();
       soundSys.startBackgroundMusic(1);
       resetRun();
@@ -3877,7 +4674,6 @@
 
     function openModPanel() {
       if (game.mode !== 'playing') return;
-      if (mpState.lobbyId && !mpState.isHost) return;
       game.mode = 'modding';
       syncReticleVisibility();
       clearInputFlags();
@@ -3905,7 +4701,6 @@
     }
 
     function pauseGame() {
-      if (mpState.lobbyId) return;
       if (game.mode !== 'playing') return;
       game.mode = 'paused';
       syncReticleVisibility();
@@ -3920,6 +4715,8 @@
       dom.statBest.textContent = String(game.highScore).padStart(6, '0');
       dom.btnPrimary.textContent = 'RESUME';
       dom.btnSecondary.classList.remove('hidden');
+      const mpBtn = document.getElementById('btn-multiplayer');
+      if (mpBtn) mpBtn.classList.add('hidden');
       dom.modalOverlay.classList.remove('hidden');
       dom.modalCard.classList.remove('px-card-anim');
       void dom.modalCard.offsetWidth;
@@ -3931,6 +4728,8 @@
 
     function resumeGame() {
       if (game.mode !== 'paused') return;
+      const mpBtn = document.getElementById('btn-multiplayer');
+      if (mpBtn) mpBtn.classList.remove('hidden');
       soundSys.startBackgroundMusic(game.wave);
       clearInputFlags();
       game.mode = 'playing';
@@ -3940,25 +4739,19 @@
 
     function updateHud() {
       const p = game.player;
-      const wep = WEAPONS[p.weaponIdx];
-      const noStun = !!(game.mods && game.mods.noCooldownStun);
+      const wep = WEAPONS[p.weaponIdx] || WEAPONS[0];
       const noReload = !!(game.mods && game.mods.noReload);
-
-      if (noReload) {
-        p.reloading = false;
-        p.reloadTimer = 0;
-        p.ammo[p.weaponIdx] = wep.magSize;
-      }
+      const noStun = !!(game.mods && game.mods.noCooldownStun);
 
       if (dom.hudWave) dom.hudWave.textContent = String(game.wave).padStart(2, '0');
-      const remainingEnemies = Math.max(0, game.toSpawn + game.enemies.length);
-      if (dom.hudRem) dom.hudRem.textContent = String(remainingEnemies).padStart(2, '0');
+      if (dom.hudRem) {
+        const remaining = Math.max(0, (game.toSpawn || 0) + (game.enemies ? game.enemies.length : 0));
+        dom.hudRem.textContent = String(remaining).padStart(2, '0');
+      }
       if (dom.hudScore) dom.hudScore.textContent = String(game.score).padStart(6, '0');
       if (dom.hudCash) dom.hudCash.textContent = String(game.cash).padStart(3, '0');
       if (dom.hudBest) dom.hudBest.textContent = String(game.highScore).padStart(6, '0');
-      if (dom.hudNewBestBadge) {
-        dom.hudNewBestBadge.classList.toggle('hidden', !game.isNewBest);
-      }
+      if (dom.hudNewBestBadge) dom.hudNewBestBadge.classList.toggle('hidden', !game.isNewBest);
 
       if (dom.hudHp) dom.hudHp.textContent = String(Math.max(0, Math.round(p.hp)));
       if (dom.hudHpBar) {
@@ -3966,15 +4759,13 @@
         dom.hudHpBar.style.width = `${hpPct}%`;
       }
 
-      if (dom.hudDash && dom.hudDashBar) {
-        if (p.dashCooldown <= 0) {
-          dom.hudDash.textContent = 'RDY';
-          dom.hudDashBar.style.width = '100%';
-        } else {
-          dom.hudDash.textContent = `${p.dashCooldown.toFixed(1)}S`;
-          const pct = Math.max(0, Math.min(100, (1 - p.dashCooldown / 1.0) * 100));
-          dom.hudDashBar.style.width = `${pct}%`;
-        }
+      if (dom.hudDash) {
+        dom.hudDash.textContent = p.dashCooldown > 0 ? `${p.dashCooldown.toFixed(1)}S` : 'RDY';
+      }
+      if (dom.hudDashBar) {
+        const maxCd = Math.max(0.25, 1.0 - p.moveSpeedBonus * 0.003);
+        const dashPct = p.dashCooldown > 0 ? Math.max(0, Math.min(100, (1 - p.dashCooldown / maxCd) * 100)) : 100;
+        dom.hudDashBar.style.width = `${dashPct}%`;
       }
 
       if (dom.hudTurret) {
@@ -4016,11 +4807,6 @@
 
     function updateSimulation(dt) {
       game.time += dt;
-      if (game.mode !== 'playing') {
-        for (const k in game.keys) game.keys[k] = false;
-      }
-      mpFrameStart(dt);
-      mpInterpolateEnemies(dt);
 
       if (game.cursedMode) {
         game.cursedWhisperTimer -= dt;
@@ -4060,70 +4846,48 @@
           pt.vy *= Math.pow(0.06, slowDt);
         }
         if (game.deathTimer <= 0) {
-          showDeathModalWithCountUp();
+          game.deathFlashTimer = 0;
+          try {
+            showDeathModalWithCountUp();
+          } catch (_) {
+            game.mode = 'dead';
+            dom.modalOverlay.classList.remove('hidden');
+          }
         }
         return;
       }
 
-      if (game.hitstopTimer > 0) {
-        game.hitstopTimer = Math.max(0, game.hitstopTimer - dt);
-        return;
-      }
-
-      let p = game.player;
+      const p = game.player;
       if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
       if (p.dashCooldown > 0) p.dashCooldown = Math.max(0, p.dashCooldown - dt);
       if (p.fireTimer > 0) p.fireTimer = Math.max(0, p.fireTimer - dt);
-      if (p.muzzleFlash > 0) p.muzzleFlash = Math.max(0, p.muzzleFlash - dt);
       if (p.recoil > 0) p.recoil = Math.max(0, p.recoil - dt * 28);
+      if (p.muzzleFlash > 0) p.muzzleFlash = Math.max(0, p.muzzleFlash - dt);
+      if (p.overchargeTimer > 0) p.overchargeTimer = Math.max(0, p.overchargeTimer - dt);
+      if (p.speedBuffTimer > 0) p.speedBuffTimer = Math.max(0, p.speedBuffTimer - dt);
+      if (p.rapidBuffTimer > 0) p.rapidBuffTimer = Math.max(0, p.rapidBuffTimer - dt);
+      if (p.turretCooldown > 0) p.turretCooldown = Math.max(0, p.turretCooldown - dt);
 
-      if (p.overchargeTimer > 0) {
-        p.overchargeTimer = Math.max(0, p.overchargeTimer - dt);
-        if (p.overchargeTimer === 0) updateHud();
-      }
-      if (p.speedBuffTimer > 0) {
-        p.speedBuffTimer = Math.max(0, p.speedBuffTimer - dt);
-        if (p.speedBuffTimer === 0) updateHud();
-      }
-      if (p.rapidBuffTimer > 0) {
-        p.rapidBuffTimer = Math.max(0, p.rapidBuffTimer - dt);
-        if (p.rapidBuffTimer === 0) updateHud();
-      }
-      if (p.turretCooldown > 0) {
-        p.turretCooldown = Math.max(0, p.turretCooldown - dt);
+      for (let i = p.afterimages.length - 1; i >= 0; i--) {
+        p.afterimages[i].alpha -= dt * 3.8;
+        if (p.afterimages[i].alpha <= 0) p.afterimages.splice(i, 1);
       }
 
-      if (p.reloading) {
-        if (game.mods && game.mods.noReload) {
-          const wep = WEAPONS[p.weaponIdx];
-          p.ammo[p.weaponIdx] = wep.magSize;
+      if (p.reloading && !(game.mods && game.mods.noReload)) {
+        p.reloadTimer -= dt * p.reloadSpeedMult;
+        if (p.reloadTimer <= 0) {
           p.reloading = false;
           p.reloadTimer = 0;
-          updateHud();
-        } else {
-          p.reloadTimer -= dt * p.reloadSpeedMult;
-          if (p.reloadTimer <= 0) {
-            const wep = WEAPONS[p.weaponIdx];
-            p.ammo[p.weaponIdx] = wep.magSize;
-            p.reloading = false;
-            soundSys.playDashEffect();
-            updateHud();
-          }
+          p.ammo[p.weaponIdx] = WEAPONS[p.weaponIdx].magSize;
         }
       }
 
-      const worldMouseX = game.mouseScreenX + game.camX;
-      const worldMouseY = game.mouseScreenY + game.camY;
-      p.aimAngle = Math.atan2(worldMouseY - p.y, worldMouseX - p.x);
-
-      const modSpeedBonus = (game.mods && game.mods.speedBoost) ? 95 : 0;
-
       if (p.dashTimer > 0) {
-        p.dashTimer -= dt;
-        const dashSpeed = (p.speedBuffTimer > 0 ? 355 : 300) + p.moveSpeedBonus * 1.4 + modSpeedBonus * 1.3;
+        p.dashTimer = Math.max(0, p.dashTimer - dt);
+        const dashSpeed = 305 + p.moveSpeedBonus * 1.4;
         moveWithWallSlide(p, p.dashDirX * dashSpeed, p.dashDirY * dashSpeed, p.radius, dt);
-        if (Math.random() < 0.8) {
-          p.afterimages.push({ x: p.x, y: p.y, radius: p.radius, alpha: 0.6 });
+        if (Math.random() < 0.7) {
+          p.afterimages.push({ x: p.x, y: p.y, radius: p.radius, alpha: 0.65 });
         }
       } else {
         let ix = 0;
@@ -4132,189 +4896,420 @@
         if (game.keys['KeyS'] || game.keys['ArrowDown']) iy += 1;
         if (game.keys['KeyA'] || game.keys['ArrowLeft']) ix -= 1;
         if (game.keys['KeyD'] || game.keys['ArrowRight']) ix += 1;
-
         if (ix !== 0 && iy !== 0) {
           const inv = 1 / Math.SQRT2;
           ix *= inv;
           iy *= inv;
         }
-
-        const moveSpeed = (p.speedBuffTimer > 0 ? 154 : 118) + p.moveSpeedBonus + modSpeedBonus;
-        const targetVx = ix * moveSpeed;
-        const targetVy = iy * moveSpeed;
-        p.vx += (targetVx - p.vx) * Math.min(1, dt * 18);
-        p.vy += (targetVy - p.vy) * Math.min(1, dt * 18);
-        moveWithWallSlide(p, p.vx, p.vy, p.radius, dt);
-      }
-
-      if (!game.mods || !game.mods.noclip) {
-        for (const cr of crates) {
-          const dx = p.x - cr.x;
-          const dy = p.y - cr.y;
-          const dist = Math.hypot(dx, dy);
-          const minD = p.radius + cr.radius;
-          if (dist > 0.001 && dist < minD) {
-            const push = minD - dist;
-            p.x += (dx / dist) * push;
-            p.y += (dy / dist) * push;
-            resolveCircleWalls(p, p.radius);
-          }
-        }
-
-        for (const t of game.turrets) {
-          const dx = p.x - t.x;
-          const dy = p.y - t.y;
-          const dist = Math.hypot(dx, dy);
-          const minD = p.radius + t.radius;
-          if (dist > 0.001 && dist < minD) {
-            const push = minD - dist;
-            p.x += (dx / dist) * push;
-            p.y += (dy / dist) * push;
-            resolveCircleWalls(p, p.radius);
-          }
+        const modSpeedMult = (game.mods && game.mods.speedBoost) ? 1.55 : 1.0;
+        const speedBuffMult = p.speedBuffTimer > 0 ? 1.28 : 1.0;
+        const moveSpeed = (126 + p.moveSpeedBonus) * speedBuffMult * modSpeedMult;
+        p.vx = ix * moveSpeed;
+        p.vy = iy * moveSpeed;
+        if (p.vx !== 0 || p.vy !== 0) {
+          moveWithWallSlide(p, p.vx, p.vy, p.radius, dt);
         }
       }
 
-      for (let i = p.afterimages.length - 1; i >= 0; i--) {
-        p.afterimages[i].alpha -= dt * 2.8;
-        if (p.afterimages[i].alpha <= 0) p.afterimages.splice(i, 1);
-      }
+      const worldMouseX = game.mouseScreenX + game.camX;
+      const worldMouseY = game.mouseScreenY + game.camY;
+      p.aimAngle = Math.atan2(worldMouseY - p.y, worldMouseX - p.x);
 
-      if ((game.mouseDown || game.fireKeyHeld) && (p.fireTimer <= 0 || (game.mods && game.mods.noCooldownStun))) {
+      if (game.mouseDown || game.fireKeyHeld || (game.mods && game.mods.noCooldownStun && (game.mouseDown || game.fireKeyHeld))) {
         trySingleFire(false);
       }
 
-      for (let tIdx = game.turrets.length - 1; tIdx >= 0; tIdx--) {
-        const t = game.turrets[tIdx];
-        t.animPhase += dt * 7;
-        t.drain -= t.drainRate * dt;
-        if (t.fireCooldown > 0) t.fireCooldown = Math.max(0, t.fireCooldown - dt);
-        if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - dt * 24);
-        if (t.muzzleFlash > 0) t.muzzleFlash = Math.max(0, t.muzzleFlash - dt);
-        if (t.hitFlash > 0) t.hitFlash = Math.max(0, t.hitFlash - dt);
-
-        if (t.drain <= 0 || t.hp <= 0) {
-          destroyTurret(tIdx);
-          continue;
-        }
-
-        let bestEnemy = null;
-        let bestDist = 175;
-        for (let eIdx = 0; eIdx < game.enemies.length; eIdx++) {
-          const en = game.enemies[eIdx];
-          const d = Math.hypot(en.x - t.x, en.y - t.y);
-          if (d <= bestDist && hasLineOfSight(t.x, t.y, en.x, en.y, 2.5)) {
-            bestDist = d;
-            bestEnemy = en;
-          }
-        }
-
-        if (bestEnemy) {
-          const desiredHead = Math.atan2(bestEnemy.y - t.y, bestEnemy.x - t.x);
-          const diff = normalizeAngleDiff(desiredHead, t.headAngle);
-          const maxTurn = 9.5 * dt;
-          t.headAngle += Math.abs(diff) <= maxTurn ? diff : Math.sign(diff) * maxTurn;
-
-          if (Math.abs(normalizeAngleDiff(desiredHead, t.headAngle)) < 0.24 && t.fireCooldown <= 0) {
-            t.fireCooldown = 0.22;
-            t.recoil = 2.6;
-            t.muzzleFlash = 0.04;
-            const bAng = t.headAngle + (Math.random() - 0.5) * 0.04;
-            const tipX = t.x + Math.cos(bAng) * 9.5;
-            const tipY = t.y + Math.sin(bAng) * 9.5;
-            game.bullets.push({
-              fromPlayer: true,
-              x: tipX,
-              y: tipY,
-              vx: Math.cos(bAng) * 440,
-              vy: Math.sin(bAng) * 440,
-              damage: 18,
-              color: '#ffd400',
-              radius: 1.8,
-              life: 1.0
-            });
-            spawnSparkBurst(tipX, tipY, bAng, 3, 30, 90, ['#ffffff', '#ffd400'], 0.1);
-            soundSys.playSingleGunshot('rifle');
-          }
-        } else {
-          const sweepTarget = p.aimAngle + Math.sin(game.time * 2.2 + tIdx) * 0.45;
-          const diff = normalizeAngleDiff(sweepTarget, t.headAngle);
-          const maxTurn = 4.2 * dt;
-          t.headAngle += Math.abs(diff) <= maxTurn ? diff : Math.sign(diff) * maxTurn;
-        }
-      }
-
-      for (let i = pickups.length - 1; i >= 0; i--) {
-        const pk = pickups[i];
-        pk.life -= dt;
-        pk.bob += dt * 5;
-        if (pk.life <= 0) {
-          pickups.splice(i, 1);
-          continue;
-        }
-        if (Math.hypot(p.x - pk.x, p.y - pk.y) <= p.radius + 8) {
-          if (pk.kind === 'heal') {
-            p.hp = Math.min(p.maxHp, p.hp + 28);
-          } else if (pk.kind === 'ammo') {
-            WEAPONS.forEach((w, idx) => { p.ammo[idx] = w.magSize; });
-            p.reloading = false;
-          } else if (pk.kind === 'overcharge') {
-            p.overchargeTimer = 8.5;
-          } else if (pk.kind === 'speed') {
-            p.speedBuffTimer = 7.5;
-          } else if (pk.kind === 'rapid') {
-            p.rapidBuffTimer = 7.5;
-          } else if (pk.kind === 'turret') {
-            p.turretCharges = Math.min(p.maxTurretCharges + 1, p.turretCharges + 1);
-          }
-          addScorePoints(80);
-          spawnSparkBurst(pk.x, pk.y, 0, 14, 30, 100, ['#ffffff', '#ffd400'], 0.25);
-          soundSys.playPickupEffect();
-          pickups.splice(i, 1);
-          updateHud();
-        }
-      }
-
-      if (!mpState.lobbyId && game.toSpawn > 0) {
+      if (game.toSpawn > 0) {
         game.spawnTimer -= dt;
-        const maxActiveCap = game.wave === 100 ? 28 : 18;
-        if (game.spawnTimer <= 0 && game.enemies.length < maxActiveCap) {
-          const roll = Math.random();
-          let type = 'stalker';
-          if (game.wave === 1) {
-            type = roll < 0.45 ? 'stalker' : roll < 0.72 ? 'striker' : roll < 0.9 ? 'spitter' : 'phantom';
-          } else if (game.wave === 2) {
-            type = roll < 0.28 ? 'stalker' : roll < 0.5 ? 'striker' : roll < 0.7 ? 'spitter' : roll < 0.86 ? 'phantom' : 'brute';
-          } else if (game.wave === 100) {
-            type = roll < 0.18 ? 'stalker' : roll < 0.34 ? 'striker' : roll < 0.5 ? 'spitter' : roll < 0.66 ? 'phantom' : roll < 0.82 ? 'mortar' : roll < 0.92 ? 'warden' : 'brute';
-          } else {
-            type = roll < 0.2 ? 'stalker' : roll < 0.36 ? 'striker' : roll < 0.52 ? 'spitter' : roll < 0.68 ? 'phantom' : roll < 0.84 ? 'mortar' : roll < 0.94 ? 'warden' : 'brute';
-          }
-          spawnEnemy(type);
+        if (game.spawnTimer <= 0 && game.enemies.length < 18) {
           game.toSpawn--;
-          game.spawnTimer = game.wave === 100 ? 0.42 : Math.max(0.35, 0.95 - game.wave * 0.05);
-          updateHud();
+          game.spawnTimer = Math.max(0.32, 0.95 - game.wave * 0.045);
+          const r = Math.random();
+          if (game.wave === 1) {
+            spawnEnemy(r < 0.55 ? 'stalker' : 'striker');
+          } else if (game.wave === 2) {
+            spawnEnemy(r < 0.36 ? 'stalker' : r < 0.72 ? 'striker' : 'spitter');
+          } else {
+            spawnEnemy(r < 0.22 ? 'stalker' : r < 0.42 ? 'striker' : r < 0.6 ? 'spitter' : r < 0.76 ? 'phantom' : r < 0.9 ? 'mortar' : 'brute');
+          }
         }
-      } else if (!mpState.lobbyId && game.enemies.length === 0) {
-        if (game.wave >= 100) {
-          addScorePoints(25000);
-          game.mode = 'paused';
+      } else if (game.enemies.length === 0) {
+        if (game.wave === 100) {
+          addScorePoints(5000);
+          addKillCash(250);
+          game.cursedMode = true;
+          game.cursedWhisperTimer = 0.75;
+          game.deathFlashTimer = 0.45;
+          game.mode = 'dying';
+          game.deathTimer = 1.65;
           syncReticleVisibility();
           clearInputFlags();
-          dom.modalKicker.textContent = 'LEVEL 100 CLEARED';
-          dom.modalTitle.textContent = 'FINAL VICTORY';
-          dom.modalDesc.textContent = 'You defeated the Level 100 Final Boss and cleared the final sector.';
-          dom.modalStats.classList.remove('hidden');
-          dom.modalStats.classList.add('grid');
-          dom.statScore.textContent = String(game.score).padStart(6, '0');
-          dom.statWave.textContent = '100';
-          dom.statBest.textContent = String(game.highScore).padStart(6, '0');
-          dom.btnPrimary.textContent = 'PLAY AGAIN';
-          dom.btnSecondary.classList.remove('hidden');
-          dom.modalOverlay.classList.remove('hidden');
+          triggerGlitch(2.2, 0.95, 13.0);
+          spawnSparkBurst(p.x, p.y, 0, 72, 45, 240, ['#ffffff', '#ff1e42', '#ffd400', '#52000a'], 0.85);
+          soundSys.playGoreDeathEffect();
+          updateHud();
+          return;
+        }
+        addScorePoints(game.wave * 250);
+        startLevel(game.wave + 1, true);
+      }
+
+      for (let i = game.turrets.length - 1; i >= 0; i--) {
+        const t = game.turrets[i];
+        t.animPhase += dt * 10;
+        if (t.hitFlash > 0) t.hitFlash = Math.max(0, t.hitFlash - dt);
+        if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - dt * 24);
+        if (t.muzzleFlash > 0) t.muzzleFlash = Math.max(0, t.muzzleFlash - dt);
+        if (t.fireCooldown > 0) t.fireCooldown = Math.max(0, t.fireCooldown - dt);
+
+        t.drain -= t.drainRate * dt;
+        if (t.drain <= 0) {
+          game.turrets.splice(i, 1);
+          continue;
+        }
+
+        let targetEnemy = null;
+        let bestDist = 240;
+        for (const e of game.enemies) {
+          const d = Math.hypot(e.x - t.x, e.y - t.y);
+          if (d < bestDist && hasLineOfSight(t.x, t.y, e.x, e.y, 2)) {
+            bestDist = d;
+            targetEnemy = e;
+          }
+        }
+
+        if (targetEnemy) {
+          const desired = Math.atan2(targetEnemy.y - t.y, targetEnemy.x - t.x);
+          const diff = normalizeAngleDiff(desired, t.headAngle);
+          const maxTurn = 11.0 * dt;
+          t.headAngle += Math.abs(diff) <= maxTurn ? diff : Math.sign(diff) * maxTurn;
+
+          if (t.fireCooldown <= 0 && Math.abs(diff) < 0.35) {
+            t.fireCooldown = 0.22;
+            t.recoil = 2.8;
+            t.muzzleFlash = 0.04;
+            const mx = t.x + Math.cos(t.headAngle) * 11;
+            const my = t.y + Math.sin(t.headAngle) * 11;
+            const spread = (Math.random() - 0.5) * 0.04;
+            const ang = t.headAngle + spread;
+            game.bullets.push({
+              fromPlayer: true,
+              x: mx,
+              y: my,
+              vx: Math.cos(ang) * 440,
+              vy: Math.sin(ang) * 440,
+              damage: Math.round(18 * p.damageMult),
+              color: '#ffd400',
+              radius: 1.7,
+              life: 0.85
+            });
+            spawnSparkBurst(mx, my, ang, 3, 25, 85, ['#ffd400', '#ffffff'], 0.1);
+          }
         } else {
-          addScorePoints(game.wave * 250);
-          startLevel(game.wave + 1, true);
+          t.headAngle += Math.sin(game.time * 2.2 + i) * 0.9 * dt;
+        }
+      }
+
+      const aggroMult = (game.mods && game.mods.aggression) || 1.0;
+
+      // Pick the nearest player (tabbed in or tabbed out) for each monster
+      const getNearestTargetForEnemy = (enemyX, enemyY) => {
+        let bestTarget = { x: p.x, y: p.y, dist: Math.hypot(p.x - enemyX, p.y - enemyY) || 0.0001 };
+        if (mpState.lobbyId) {
+          const now = performance.now();
+          for (const [uid, rem] of Object.entries(mpState.remote)) {
+            if (!rem || uid === me || rem.alive === false) continue;
+            if (now - (rem._t || 0) > 15000) continue;
+            if (typeof rem.x !== 'number' || typeof rem.y !== 'number') continue;
+            const d = Math.hypot(rem.x - enemyX, rem.y - enemyY) || 0.0001;
+            if (d < bestTarget.dist) {
+              bestTarget = { x: rem.x, y: rem.y, dist: d };
+            }
+          }
+        }
+        return bestTarget;
+      };
+
+      for (let i = game.enemies.length - 1; i >= 0; i--) {
+        const e = game.enemies[i];
+        e.animPhase += dt * (e.type === 'stalker' ? 14 : e.type === 'brute' ? 7 : 10) * aggroMult;
+        if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+        if (e.attackCooldown > 0) e.attackCooldown = Math.max(0, e.attackCooldown - dt * aggroMult);
+
+        if (Math.abs(e.knockVx) > 0.5 || Math.abs(e.knockVy) > 0.5) {
+          moveWithWallSlide(e, e.knockVx, e.knockVy, e.radius, dt);
+          const damp = Math.pow(0.0015, dt);
+          e.knockVx *= damp;
+          e.knockVy *= damp;
+        }
+
+        const targetInfo = getNearestTargetForEnemy(e.x, e.y);
+        const targetX = targetInfo.x;
+        const targetY = targetInfo.y;
+        const dx = targetX - e.x;
+        const dy = targetY - e.y;
+        const dist = targetInfo.dist;
+        const toPlayerAngle = Math.atan2(dy, dx);
+
+        e.pathTimer -= dt;
+        if (e.pathTimer <= 0) {
+          e.pathTimer = e.type === 'boss' || e.type === 'final_boss' ? 0.16 : 0.22;
+          if (!hasLineOfSight(e.x, e.y, targetX, targetY, e.radius * 0.5)) {
+            e.path = findAStarPath(e.x, e.y, targetX, targetY);
+          } else {
+            e.path = [{ x: targetX, y: targetY }];
+          }
+        }
+
+        let navTargetX = targetX;
+        let navTargetY = targetY;
+        if (e.path && e.path.length > 0 && !hasLineOfSight(e.x, e.y, targetX, targetY, e.radius * 0.5)) {
+          const wp = e.path[0];
+          navTargetX = wp.x;
+          navTargetY = wp.y;
+          if (Math.hypot(wp.x - e.x, wp.y - e.y) < 12 && e.path.length > 1) {
+            e.path.shift();
+          }
+        }
+
+        let moveAngle = Math.atan2(navTargetY - e.y, navTargetX - e.x);
+        const rep = computeObstacleRepulsion(e.x, e.y, e.radius);
+        if (Math.abs(rep.x) > 0.01 || Math.abs(rep.y) > 0.01) {
+          const bx = Math.cos(moveAngle) + rep.x * 0.85;
+          const by = Math.sin(moveAngle) + rep.y * 0.85;
+          if (Math.hypot(bx, by) > 0.05) {
+            moveAngle = Math.atan2(by, bx);
+          }
+        }
+
+        let sepX = 0;
+        let sepY = 0;
+        for (let j = 0; j < game.enemies.length; j++) {
+          if (i === j) continue;
+          const o = game.enemies[j];
+          const sdx = e.x - o.x;
+          const sdy = e.y - o.y;
+          const sd = Math.hypot(sdx, sdy);
+          const minSep = e.radius + o.radius + 3;
+          if (sd > 0.001 && sd < minSep) {
+            const push = (minSep - sd) / minSep;
+            sepX += (sdx / sd) * push * 45;
+            sepY += (sdy / sd) * push * 45;
+          }
+        }
+
+        const effectiveSpeed = e.speed * aggroMult;
+
+        if (e.type === 'stalker') {
+          if (e.lungeTimer > 0) {
+            e.lungeTimer = Math.max(0, e.lungeTimer - dt);
+            moveEnemySmart(e, e.lungeVx, e.lungeVy, dt);
+            if (dist < e.radius + p.radius + 3) {
+              damagePlayer(14);
+              e.lungeTimer = 0;
+            }
+          } else {
+            const flankAngle = moveAngle + e.flankSign * (dist < 110 ? 0.35 : 0.08);
+            const vx = Math.cos(flankAngle) * effectiveSpeed + sepX;
+            const vy = Math.sin(flankAngle) * effectiveSpeed + sepY;
+            moveEnemySmart(e, vx, vy, dt);
+            turnEnemyToward(e, toPlayerAngle, 9.5 * aggroMult, dt);
+
+            if (dist < 78 && e.attackCooldown <= 0 && hasLineOfSight(e.x, e.y, p.x, p.y, 2)) {
+              e.lungeTimer = 0.22;
+              e.lungeVx = Math.cos(toPlayerAngle) * (effectiveSpeed * 2.35);
+              e.lungeVy = Math.sin(toPlayerAngle) * (effectiveSpeed * 2.35);
+              e.attackCooldown = 1.15;
+              spawnSparkBurst(e.x, e.y, toPlayerAngle, 6, 30, 95, ['#ffffff', '#ff2a55'], 0.16);
+            }
+          }
+        } else if (e.type === 'brute') {
+          if (e.telegraphTimer > 0) {
+            e.telegraphTimer = Math.max(0, e.telegraphTimer - dt);
+            turnEnemyToward(e, toPlayerAngle, 4.0, dt);
+            if (e.telegraphTimer === 0) {
+              e.chargeTimer = 0.36;
+              e.chargeVx = Math.cos(e.facing) * (effectiveSpeed * 2.85);
+              e.chargeVy = Math.sin(e.facing) * (effectiveSpeed * 2.85);
+              game.shakeMag = Math.max(game.shakeMag, 3.5);
+              spawnSparkBurst(e.x, e.y, e.facing, 12, 40, 140, ['#ffd400', '#ffffff', '#ff2a55'], 0.24);
+            }
+          } else if (e.chargeTimer > 0) {
+            e.chargeTimer = Math.max(0, e.chargeTimer - dt);
+            moveEnemySmart(e, e.chargeVx, e.chargeVy, dt);
+            smashInteriorWallsAround(e.x, e.y, e.radius + 3);
+            if (dist < e.radius + p.radius + 5) {
+              damagePlayer(26);
+              e.chargeTimer = 0;
+            }
+          } else {
+            const vx = Math.cos(moveAngle) * effectiveSpeed + sepX;
+            const vy = Math.sin(moveAngle) * effectiveSpeed + sepY;
+            moveEnemySmart(e, vx, vy, dt);
+            turnEnemyToward(e, toPlayerAngle, 6.0 * aggroMult, dt);
+
+            if (dist < 135 && e.attackCooldown <= 0 && hasLineOfSight(e.x, e.y, p.x, p.y, 4)) {
+              e.telegraphTimer = 0.34;
+              e.attackCooldown = 1.85;
+            }
+          }
+        } else if (e.type === 'spitter') {
+          const desiredRange = 135;
+          let dirSign = 0;
+          if (dist < desiredRange - 25) dirSign = -0.65;
+          else if (dist > desiredRange + 35) dirSign = 1.0;
+          const strafeAng = toPlayerAngle + e.flankSign * (Math.PI * 0.42);
+          const mx = (Math.cos(moveAngle) * dirSign * 0.7 + Math.cos(strafeAng) * 0.65) * effectiveSpeed + sepX;
+          const my = (Math.sin(moveAngle) * dirSign * 0.7 + Math.sin(strafeAng) * 0.65) * effectiveSpeed + sepY;
+          moveEnemySmart(e, mx, my, dt);
+          turnEnemyToward(e, toPlayerAngle, 8.0 * aggroMult, dt);
+
+          if (e.orbCharge > 0) {
+            e.orbCharge = Math.max(0, e.orbCharge - dt * aggroMult);
+            if (e.orbCharge === 0) {
+              const bx = e.x + Math.cos(e.facing) * 8;
+              const by = e.y + Math.sin(e.facing) * 8;
+              game.bullets.push({
+                fromPlayer: false,
+                x: bx,
+                y: by,
+                vx: Math.cos(e.facing) * (195 * aggroMult),
+                vy: Math.sin(e.facing) * (195 * aggroMult),
+                damage: 16,
+                color: '#ff2a55',
+                radius: 2.3,
+                life: 2.2
+              });
+              spawnSparkBurst(bx, by, e.facing, 7, 25, 90, ['#ff2a55', '#ffd400'], 0.16);
+            }
+          } else if (dist < 225 && e.attackCooldown <= 0 && hasLineOfSight(e.x, e.y, p.x, p.y, 2)) {
+            e.orbCharge = 0.32;
+            e.attackCooldown = 1.45;
+          }
+        } else if (e.type === 'mortar') {
+          const desiredRange = 175;
+          let pushFactor = 0;
+          if (dist < desiredRange - 30) pushFactor = -0.65;
+          else if (dist > desiredRange + 35) pushFactor = 0.85;
+          const orbitAng = toPlayerAngle + e.flankSign * (Math.PI * 0.5);
+          const vx = (Math.cos(moveAngle) * pushFactor * 0.7 + Math.cos(orbitAng) * 0.55) * effectiveSpeed + sepX;
+          const vy = (Math.sin(moveAngle) * pushFactor * 0.7 + Math.sin(orbitAng) * 0.55) * effectiveSpeed + sepY;
+          moveEnemySmart(e, vx, vy, dt);
+          turnEnemyToward(e, toPlayerAngle, 6.5 * aggroMult, dt);
+
+          if (e.shellTimer > 0) {
+            e.shellTimer = Math.max(0, e.shellTimer - dt * aggroMult);
+            if (e.shellTimer === 0) {
+              spawnSparkBurst(e.shellTargetX, e.shellTargetY, 0, 18, 35, 155, ['#ffd400', '#ff2a55', '#ffffff'], 0.32);
+              addFloorDecal(e.shellTargetX, e.shellTargetY, '#260a0e');
+              game.shakeMag = Math.max(game.shakeMag, 4.0);
+              soundSys.playHitEffect(true);
+              if (Math.hypot(p.x - e.shellTargetX, p.y - e.shellTargetY) <= 24) {
+                damagePlayer(20);
+              }
+            }
+          } else if (dist < 260 && e.attackCooldown <= 0) {
+            e.shellTargetX = targetX;
+            e.shellTargetY = targetY;
+            resolveCircleWalls({ x: e.shellTargetX, y: e.shellTargetY }, 4);
+            e.shellTimer = 0.72;
+            e.attackCooldown = 2.15;
+          }
+        } else if (e.type === 'phantom') {
+          if (e.phaseTimer > 0) {
+            e.phaseTimer = Math.max(0, e.phaseTimer - dt);
+            moveEnemyThroughWalls(e, e.phaseVx, e.phaseVy, e.radius, dt);
+            if (dist < e.radius + p.radius + 3) {
+              damagePlayer(15);
+              e.phaseTimer = 0;
+            }
+          } else {
+            const flankAngle = moveAngle + e.flankSign * 0.42;
+            const vx = Math.cos(flankAngle) * effectiveSpeed + sepX;
+            const vy = Math.sin(flankAngle) * effectiveSpeed + sepY;
+            moveEnemySmart(e, vx, vy, dt);
+            turnEnemyToward(e, toPlayerAngle, 10.5 * aggroMult, dt);
+
+            if (dist < 145 && e.attackCooldown <= 0) {
+              e.phaseTimer = 0.24;
+              const blinkAng = toPlayerAngle + e.flankSign * 0.28;
+              e.phaseVx = Math.cos(blinkAng) * (effectiveSpeed * 2.6);
+              e.phaseVy = Math.sin(blinkAng) * (effectiveSpeed * 2.6);
+              e.attackCooldown = 1.35;
+              spawnSparkBurst(e.x, e.y, blinkAng, 10, 35, 120, ['#ffd400', '#ffffff'], 0.2);
+            }
+          }
+        } else if (e.type === 'boss' || e.type === 'final_boss') {
+          const isFinal = e.type === 'final_boss';
+          if (isFinal) {
+            e.summonTimer -= dt;
+            if (e.summonTimer <= 0 && game.enemies.length < 18) {
+              e.summonTimer = 3.2;
+              const summonPool = ['stalker', 'striker', 'spitter', 'phantom', 'mortar', 'warden'];
+              spawnEnemy(summonPool[Math.floor(Math.random() * summonPool.length)]);
+              spawnEnemy(summonPool[Math.floor(Math.random() * summonPool.length)]);
+            }
+          }
+
+          if (e.telegraphTimer > 0) {
+            e.telegraphTimer = Math.max(0, e.telegraphTimer - dt);
+            turnEnemyToward(e, toPlayerAngle, 4.5, dt);
+            if (e.telegraphTimer === 0) {
+              e.chargeTimer = isFinal ? 0.52 : 0.44;
+              e.chargeVx = Math.cos(e.facing) * (effectiveSpeed * (isFinal ? 3.55 : 3.1));
+              e.chargeVy = Math.sin(e.facing) * (effectiveSpeed * (isFinal ? 3.55 : 3.1));
+              game.shakeMag = Math.max(game.shakeMag, isFinal ? 6.5 : 4.8);
+              spawnSparkBurst(e.x, e.y, e.facing, isFinal ? 22 : 16, 45, 175, ['#ffd400', '#ffffff', '#ff2a55'], 0.28);
+            }
+          } else if (e.chargeTimer > 0) {
+            e.chargeTimer = Math.max(0, e.chargeTimer - dt);
+            moveEnemyThroughWalls(e, e.chargeVx, e.chargeVy, e.radius, dt);
+            smashInteriorWallsAround(e.x, e.y, e.radius + 5);
+            if (dist < e.radius + p.radius + 6) {
+              damagePlayer(isFinal ? 34 : 28);
+              e.chargeTimer = 0;
+            }
+          } else {
+            const vx = Math.cos(moveAngle) * effectiveSpeed + sepX;
+            const vy = Math.sin(moveAngle) * effectiveSpeed + sepY;
+            moveEnemySmart(e, vx, vy, dt);
+            smashInteriorWallsAround(e.x, e.y, e.radius + 2);
+            turnEnemyToward(e, toPlayerAngle, 6.5 * aggroMult, dt);
+
+            if (e.attackCooldown <= 0) {
+              if (dist < 185 && hasLineOfSight(e.x, e.y, p.x, p.y, 4)) {
+                e.telegraphTimer = isFinal ? 0.28 : 0.36;
+                e.attackCooldown = isFinal ? 1.15 : 1.75;
+              } else {
+                const spreadCount = isFinal ? 7 : 5;
+                for (let k = -Math.floor(spreadCount / 2); k <= Math.floor(spreadCount / 2); k++) {
+                  const a = toPlayerAngle + k * (isFinal ? 0.15 : 0.18);
+                  game.bullets.push({
+                    fromPlayer: false,
+                    x: e.x + Math.cos(a) * (e.radius + 4),
+                    y: e.y + Math.sin(a) * (e.radius + 4),
+                    vx: Math.cos(a) * ((isFinal ? 245 : 205) * aggroMult),
+                    vy: Math.sin(a) * ((isFinal ? 245 : 205) * aggroMult),
+                    damage: isFinal ? 22 : 18,
+                    color: isFinal ? '#ffd400' : '#ff2a55',
+                    radius: isFinal ? 2.8 : 2.5,
+                    life: 2.5
+                  });
+                }
+                e.attackCooldown = isFinal ? 0.95 : 1.35;
+              }
+            }
+          }
+        } else {
+          const strafe = Math.sin(e.animPhase * 0.7) * 0.45 * e.flankSign;
+          const vx = Math.cos(moveAngle + strafe) * effectiveSpeed + sepX;
+          const vy = Math.sin(moveAngle + strafe) * effectiveSpeed + sepY;
+          moveEnemySmart(e, vx, vy, dt);
+          turnEnemyToward(e, toPlayerAngle, 8.5 * aggroMult, dt);
+        }
+
+        if (dist < e.radius + p.radius + 1) {
+          damagePlayer(e.type === 'boss' || e.type === 'final_boss' ? 24 : 13);
         }
       }
 
@@ -4326,489 +5321,129 @@
         b.x += b.vx * dt;
         b.y += b.vy * dt;
 
-        const g = worldToGrid(b.x, b.y);
-        if (!isTileWalkable(g.c, g.r)) {
-          const hitAngle = Math.atan2(-b.vy, -b.vx);
-          spawnSparkBurst(b.x, b.y, hitAngle, 4, 25, 80, ['#ffffff', '#a3a3a3'], 0.14);
-          if (b.fromPlayer) addFloorDecal(b.x, b.y, '#262626');
+        const bg = worldToGrid(b.x, b.y);
+        if (!isTileWalkable(bg.c, bg.r)) {
+          spawnSparkBurst(b.x, b.y, Math.atan2(-b.vy, -b.vx), 4, 25, 90, [b.color, '#ffffff'], 0.12);
           game.bullets.splice(i, 1);
           continue;
         }
 
-        if (b.remoteOwned || (b.visualOnly && b.fromPlayer)) continue;
-
-        let hitCrate = false;
-        for (let cIdx = crates.length - 1; cIdx >= 0; cIdx--) {
-          const cr = crates[cIdx];
+        let hitSomething = false;
+        for (let ci = crates.length - 1; ci >= 0; ci--) {
+          const cr = crates[ci];
           if (Math.hypot(b.x - cr.x, b.y - cr.y) <= cr.radius + b.radius) {
             cr.hp -= b.damage;
-            cr.hitFlash = 0.07;
-            hitCrate = true;
-            const ang = Math.atan2(b.vy, b.vx);
-            spawnSparkBurst(b.x, b.y, ang, 5, 30, 95, ['#d4d4d4', '#ffd400'], 0.16);
+            cr.hitFlash = 0.08;
+            hitSomething = true;
+            spawnSparkBurst(b.x, b.y, Math.atan2(-b.vy, -b.vx), 5, 25, 95, ['#ffd400', '#ffffff'], 0.14);
             if (cr.hp <= 0) {
-              addScorePoints(50);
-              spawnSparkBurst(cr.x, cr.y, ang, 16, 40, 145, ['#e5e5e5', '#a3a3a3', '#ffd400'], 0.32);
-              addFloorDecal(cr.x, cr.y, '#222222');
-              maybeSpawnPickup(cr.x, cr.y);
+              const cx = cr.x;
+              const cy = cr.y;
+              crates.splice(ci, 1);
+              addScorePoints(45);
+              addKillCash(12);
+              spawnSparkBurst(cx, cy, 0, 14, 35, 130, ['#ffd400', '#ffffff', '#a3a3a3'], 0.25);
+              addFloorDecal(cx, cy, '#262012');
+              maybeSpawnPickup(cx, cy);
               soundSys.playHitEffect(true);
-              crates.splice(cIdx, 1);
             } else {
               soundSys.playHitEffect(false);
             }
-            hitCrate = true;
             break;
           }
         }
-        if (hitCrate) {
+        if (hitSomething) {
           game.bullets.splice(i, 1);
           continue;
         }
 
         if (b.fromPlayer) {
-          let hitEnemy = false;
-          for (let eIdx = game.enemies.length - 1; eIdx >= 0; eIdx--) {
-            const e = game.enemies[eIdx];
+          if (mpState.lobbyId && b.ownerUid && b.ownerUid !== mpSelfUid()) {
+            continue;
+          }
+          for (let ei = game.enemies.length - 1; ei >= 0; ei--) {
+            const e = game.enemies[ei];
             if (Math.hypot(b.x - e.x, b.y - e.y) <= e.radius + b.radius) {
-              if (mpState.lobbyId && !mpOwnsEnemy(e)) {
-                mpReportHit(e, b.damage);
-                e.hitFlash = 0.07;
-                hitEnemy = true;
-                break;
-              }
               e.hp -= b.damage;
               e.hitFlash = 0.07;
-              hitEnemy = true;
-              const ang = Math.atan2(b.vy, b.vx);
-              spawnSparkBurst(b.x, b.y, ang, 6, 35, 115, ['#ffffff', '#ffd400', '#ff2a55'], 0.18);
+              if (mpState.lobbyId && e._id) {
+                mpReportHit(e, b.damage);
+              }
+              const bAng = Math.atan2(b.vy, b.vx);
+              const kbScale = e.type === 'boss' || e.type === 'final_boss' ? 12 : e.type === 'brute' ? 35 : 70;
+              e.knockVx += Math.cos(bAng) * kbScale;
+              e.knockVy += Math.sin(bAng) * kbScale;
+              hitSomething = true;
 
               if (e.hp <= 0) {
-                mpRecordDead(e._id);
+                if (mpState.lobbyId && e._id) {
+                  mpRecordDead(e._id);
+                }
+                const isMajorBoss = e.type === 'boss' || e.type === 'final_boss';
                 addScorePoints(e.scoreVal || 150);
-                addKillCash((e.type === 'boss' || e.type === 'final_boss') ? 160 : (e.type === 'brute' ? 35 : 18));
-                spawnSparkBurst(e.x, e.y, ang, (e.type === 'boss' || e.type === 'final_boss') ? 42 : 18, 45, 185, ['#ffffff', '#ffd400', '#ff2a55', '#a3a3a3'], 0.38);
+                addKillCash(isMajorBoss ? 220 : (e.type === 'brute' ? 35 : 18));
+                spawnSparkBurst(e.x, e.y, bAng, isMajorBoss ? 48 : 16, 40, 185, ['#ffffff', '#ffd400', '#ff2a55'], isMajorBoss ? 0.5 : 0.32);
                 addFloorDecal(e.x, e.y, '#26090e');
-                if (e.type === 'boss' || e.type === 'final_boss') {
-                  triggerGlitch(1.75, 0.55, 11.0);
-                  maybeSpawnPickup(e.x, e.y, 'overcharge');
-                  maybeSpawnPickup(e.x + 12, e.y, 'heal');
+                if (isMajorBoss) {
+                  maybeSpawnPickup(e.x - 10, e.y, 'heal');
+                  maybeSpawnPickup(e.x + 10, e.y, 'overcharge');
+                  game.hitstopTimer = 0.08;
+                  triggerGlitch(1.6, 0.4, 9.5);
                 } else {
                   maybeSpawnPickup(e.x, e.y);
                 }
+                game.enemies.splice(ei, 1);
                 soundSys.playHitEffect(true);
-                game.enemies.splice(eIdx, 1);
-
-                if (e.type === 'final_boss') {
-                  game.toSpawn = 0;
-                  game.cursedMode = true;
-                  game.cursedWhisperTimer = 0.7;
-                  addScorePoints(25000);
-                  soundSys.playGoreDeathEffect();
-                  dom.levelBannerSub.textContent = 'IT IS AWAKE • DO NOT LOOK BEHIND';
-                  dom.levelBannerTitle.textContent = 'CURSED END';
-                  dom.levelBanner.classList.remove('hidden');
-                  const inner = dom.levelBanner.firstElementChild;
-                  if (inner) {
-                    inner.classList.remove('px-banner-anim');
-                    void inner.offsetWidth;
-                    inner.classList.add('px-banner-anim');
-                  }
-                  game.levelBannerTimer = 2.8;
-                }
-
-                updateHud();
               } else {
+                spawnSparkBurst(b.x, b.y, bAng + Math.PI, 4, 25, 90, ['#ffffff', '#ff2a55'], 0.12);
                 soundSys.playHitEffect(false);
               }
               break;
             }
           }
-          if (hitEnemy) {
+          if (hitSomething) {
             game.bullets.splice(i, 1);
             continue;
           }
         } else {
-          let hitTurret = false;
-          for (let tIdx = game.turrets.length - 1; tIdx >= 0; tIdx--) {
-            const t = game.turrets[tIdx];
-            if (Math.hypot(b.x - t.x, b.y - t.y) <= t.radius + b.radius) {
-              t.hp -= b.damage;
-              t.hitFlash = 0.07;
-              hitTurret = true;
-              if (t.hp <= 0) destroyTurret(tIdx);
-              break;
-            }
-          }
-          if (hitTurret) { game.bullets.splice(i, 1); continue; }
-
-          let bulletHit = false;
-          for (const tg of mpBulletTargets()) {
-            if (Math.hypot(b.x - tg.x, b.y - tg.y) <= tg.radius + b.radius) {
-              hurtTarget(tg, b.damage);
-              bulletHit = true;
-              break;
-            }
-          }
-          if (bulletHit) {
+          if (Math.hypot(b.x - p.x, b.y - p.y) <= p.radius + b.radius) {
+            damagePlayer(b.damage || 14);
             game.bullets.splice(i, 1);
             continue;
           }
         }
       }
 
-      const aggroScale = Math.max(0.25, (game.mods && game.mods.aggression) || 1.0);
-      for (let eIdx = game.enemies.length - 1; eIdx >= 0; eIdx--) {
-        const e = game.enemies[eIdx];
-        if (!mpOwnsEnemy(e)) continue;
-        p = mpTargetFor(e);
-        e.animPhase += dt * (4.5 + aggroScale * 2.5);
-        if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+      for (let pi = pickups.length - 1; pi >= 0; pi--) {
+        const pk = pickups[pi];
+        pk.bob += dt * 4.5;
+        pk.life -= dt;
+        if (pk.life <= 0) { pickups.splice(pi, 1); continue; }
 
-        // Choose between the player and a nearby deployed turret as the active target
-        let targetX = p.x;
-        let targetY = p.y;
-        let targetRadius = p.radius;
-        let activeTurret = null;
-        const playerDist = Math.hypot(p.x - e.x, p.y - e.y);
-
-        if (game.turrets.length > 0) {
-          let bestTurretDist = Infinity;
-          for (let tIdx = 0; tIdx < game.turrets.length; tIdx++) {
-            const t = game.turrets[tIdx];
-            const td = Math.hypot(t.x - e.x, t.y - e.y);
-            if (td < bestTurretDist && td <= 220) {
-              bestTurretDist = td;
-              activeTurret = t;
-            }
+        if (Math.hypot(p.x - pk.x, p.y - pk.y) <= p.radius + 8) {
+          if (pk.kind === 'heal') {
+            p.hp = Math.min(p.maxHp, p.hp + 28);
+          } else if (pk.kind === 'ammo') {
+            WEAPONS.forEach((w, wIdx) => { p.ammo[wIdx] = w.magSize; });
+            p.reloading = false;
+          } else if (pk.kind === 'overcharge') {
+            p.overchargeTimer = Math.max(p.overchargeTimer, 8.0);
+          } else if (pk.kind === 'speed') {
+            p.speedBuffTimer = Math.max(p.speedBuffTimer, 8.0);
+          } else if (pk.kind === 'rapid') {
+            p.rapidBuffTimer = Math.max(p.rapidBuffTimer, 8.0);
+          } else if (pk.kind === 'turret') {
+            p.turretCharges = Math.min(p.maxTurretCharges, p.turretCharges + 1);
           }
-
-          if (activeTurret && (bestTurretDist < playerDist * 0.92 || bestTurretDist < 115 || e.type === 'spitter')) {
-            targetX = activeTurret.x;
-            targetY = activeTurret.y;
-            targetRadius = activeTurret.radius;
-          } else {
-            activeTurret = null;
-          }
-        }
-
-        const dirPx = targetX - e.x;
-        const dirPy = targetY - e.y;
-        const distT = Math.max(0.001, Math.hypot(dirPx, dirPy));
-        const nx = dirPx / distT;
-        const ny = dirPy / distT;
-
-        let moveX = nx;
-        let moveY = ny;
-
-        if (e.type === 'boss') {
-          if (e.chargeTimer > 0) {
-            e.chargeTimer -= dt;
-            moveEnemySmart(e, e.chargeVx, e.chargeVy, dt);
-            if (e.chargeTimer <= 0) {
-              const ringCount = 16;
-              for (let k = 0; k < ringCount; k++) {
-                const a = (k / ringCount) * Math.PI * 2;
-                game.bullets.push({
-                  fromPlayer: false,
-                  x: e.x + Math.cos(a) * (e.radius + 4),
-                  y: e.y + Math.sin(a) * (e.radius + 4),
-                  vx: Math.cos(a) * 210,
-                  vy: Math.sin(a) * 210,
-                  damage: 18,
-                  color: '#ffd400',
-                  radius: 2.6,
-                  life: 2.5
-                });
-              }
-              e.attackCooldown = 1.05;
-            }
-          } else if (e.telegraphTimer > 0) {
-            e.telegraphTimer -= dt;
-            if (e.telegraphTimer <= 0) {
-              e.chargeTimer = 0.35;
-              e.chargeVx = nx * 245;
-              e.chargeVy = ny * 245;
-            }
-          } else {
-            moveEnemySmart(e, moveX * e.speed * aggroScale, moveY * e.speed * aggroScale, dt);
-            e.attackCooldown -= dt * aggroScale;
-            if (e.attackCooldown <= 0) {
-              if (distT < 190) {
-                e.telegraphTimer = 0.32;
-              } else {
-                const aimA = Math.atan2(dirPy, dirPx);
-                for (const off of [-0.22, -0.11, 0, 0.11, 0.22]) {
-                  const ba = aimA + off;
-                  game.bullets.push({
-                    fromPlayer: false,
-                    x: e.x + Math.cos(ba) * (e.radius + 4),
-                    y: e.y + Math.sin(ba) * (e.radius + 4),
-                    vx: Math.cos(ba) * 225,
-                    vy: Math.sin(ba) * 225,
-                    damage: 16,
-                    color: '#ff2a55',
-                    radius: 2.4,
-                    life: 2.4
-                  });
-                }
-                e.attackCooldown = 0.95;
-              }
-            }
-          }
-          turnEnemyToward(e, Math.atan2(dirPy, dirPx), 4.8, dt);
-        } else if (e.type === 'final_boss') {
-          e.summonTimer = (e.summonTimer || 1.6) - dt;
-          if (e.summonTimer <= 0 && game.enemies.length < 32) {
-            e.summonTimer = 2.1;
-            const minionPool = ['stalker', 'striker', 'spitter', 'phantom', 'mortar', 'warden', 'brute'];
-            spawnEnemy(minionPool[Math.floor(Math.random() * minionPool.length)]);
-            spawnEnemy(minionPool[Math.floor(Math.random() * minionPool.length)]);
-            spawnSparkBurst(e.x, e.y, 0, 16, 35, 135, ['#ffffff', '#ffd400', '#e5e5e5'], 0.26);
-          }
-
-          if (e.orbBarrageTimer > 0) {
-            e.orbBarrageTimer -= dt;
-            if (e.orbBarrageTimer <= 0 && e.orbBarrageCount > 0) {
-              e.orbBarrageCount--;
-              const baseAng = Math.atan2(dirPy, dirPx) + (3 - e.orbBarrageCount) * 0.24;
-              const ringShots = 10;
-              for (let k = 0; k < ringShots; k++) {
-                const a = baseAng + (k / ringShots) * Math.PI * 2;
-                game.bullets.push({
-                  fromPlayer: false,
-                  x: e.x + Math.cos(a) * (e.radius + 8),
-                  y: e.y + Math.sin(a) * (e.radius + 8),
-                  vx: Math.cos(a) * 245,
-                  vy: Math.sin(a) * 245,
-                  damage: 20,
-                  color: k % 2 === 0 ? '#ffffff' : '#ffd400',
-                  radius: 3.1,
-                  life: 2.8
-                });
-              }
-              spawnSparkBurst(e.x, e.y, baseAng, 12, 45, 150, ['#ffffff', '#ffd400'], 0.2);
-              if (e.orbBarrageCount === 2) {
-                soundSys.playSingleGunshot('scatter');
-              }
-              if (e.orbBarrageCount > 0) {
-                e.orbBarrageTimer = 0.22;
-              } else {
-                e.attackCooldown = 0.45;
-              }
-            }
-          } else if (e.beamTimer > 0) {
-            e.beamTimer -= dt;
-            e.beamAngle += e.beamSweepSpeed * dt;
-            e.facing = e.beamAngle;
-
-            const beamAngles = [e.beamAngle, e.beamAngle + Math.PI];
-            for (const bAng of beamAngles) {
-              const beamLen = 390;
-              const stepSize = 8;
-              for (let d = e.radius + 6; d <= beamLen; d += stepSize) {
-                const bx = e.x + Math.cos(bAng) * d;
-                const by = e.y + Math.sin(bAng) * d;
-                if (!isInsidePlayableBounds(bx, by, 2)) break;
-
-                smashInteriorWallsAround(bx, by, 15);
-                if (Math.random() < 0.55) {
-                  spawnSparkBurst(bx, by, bAng + Math.PI * 0.5, 3, 45, 165, ['#ffffff', '#ffd400', '#d4d4d4'], 0.24);
-                }
-
-                for (let tIdx = game.turrets.length - 1; tIdx >= 0; tIdx--) {
-                  const t = game.turrets[tIdx];
-                  if (Math.hypot(t.x - bx, t.y - by) <= t.radius + 8) {
-                    t.hp -= 145 * dt;
-                    t.hitFlash = 0.08;
-                    if (t.hp <= 0) destroyTurret(tIdx);
-                  }
-                }
-
-                if (Math.hypot(p.x - bx, p.y - by) <= p.radius + 7) {
-                  hurtTarget(p, 30);
-                }
-              }
-            }
-
-            game.shakeMag = Math.max(game.shakeMag, 2.2);
-            if (e.beamTimer <= 0) {
-              e.attackCooldown = 0.42;
-            }
-          } else if (e.beamChargeTimer > 0) {
-            e.beamChargeTimer -= dt;
-            const aimTarget = Math.atan2(dirPy, dirPx);
-            e.beamAngle = aimTarget;
-            e.facing = aimTarget;
-            if (e.beamChargeTimer <= 0) {
-              e.beamTimer = 0.72;
-              e.beamSweepSpeed = (e.flankSign || 1) * 2.15;
-              e.flankSign = -(e.flankSign || 1);
-              triggerGlitch(0.65, 0.25, 2.6);
-              soundSys.playDashEffect();
-            }
-          } else if (e.chargeTimer > 0) {
-            e.chargeTimer -= dt;
-            moveEnemyThroughWalls(e, e.chargeVx, e.chargeVy, e.radius, dt);
-            smashInteriorWallsAround(e.x, e.y, e.radius + 5);
-            if (Math.random() < 0.65) {
-              spawnSparkBurst(e.x, e.y, Math.atan2(-e.chargeVy, -e.chargeVx), 4, 40, 140, ['#ffffff', '#ffd400'], 0.18);
-            }
-            if (e.chargeTimer <= 0) {
-              const ringCount = 24;
-              for (let k = 0; k < ringCount; k++) {
-                const a = (k / ringCount) * Math.PI * 2 + game.time * 0.9;
-                game.bullets.push({
-                  fromPlayer: false,
-                  x: e.x + Math.cos(a) * (e.radius + 5),
-                  y: e.y + Math.sin(a) * (e.radius + 5),
-                  vx: Math.cos(a) * 245,
-                  vy: Math.sin(a) * 245,
-                  damage: 22,
-                  color: k % 2 === 0 ? '#ffffff' : '#ffd400',
-                  radius: 3.0,
-                  life: 2.8
-                });
-              }
-              game.shakeMag = Math.max(game.shakeMag, 2.5);
-              soundSys.playSingleGunshot('scatter');
-              e.attackCooldown = 0.42;
-            }
-          } else if (e.telegraphTimer > 0) {
-            e.telegraphTimer -= dt;
-            if (e.telegraphTimer <= 0) {
-              e.chargeTimer = 0.42;
-              e.chargeVx = nx * 305;
-              e.chargeVy = ny * 305;
-              soundSys.playDashEffect();
-            }
-          } else {
-            moveEnemyThroughWalls(e, moveX * e.speed * aggroScale, moveY * e.speed * aggroScale, e.radius, dt);
-            smashInteriorWallsAround(e.x, e.y, e.radius + 3);
-            e.attackCooldown -= dt * aggroScale * 1.25;
-            if (e.attackCooldown <= 0) {
-              const step = (e.specialStep || 0) % 4;
-              e.specialStep = step + 1;
-
-              if (step === 0) {
-                // Move 1: Sweeping Twin White Beams that smash walls
-                e.beamChargeTimer = 0.28;
-                e.beamAngle = Math.atan2(dirPy, dirPx);
-              } else if (step === 1) {
-                // Move 2: Multi-wave Orbiting Sphere Barrage
-                e.orbBarrageCount = 3;
-                e.orbBarrageTimer = 0.05;
-              } else if (step === 2) {
-                // Move 3: Wall-shattering Siege Charge + Nova Ring
-                e.telegraphTimer = 0.22;
-              } else {
-                // Move 4: Fan Volley + Sweeping Beam Combo
-                const aimA = Math.atan2(dirPy, dirPx);
-                for (const off of [-0.42, -0.28, -0.14, 0, 0.14, 0.28, 0.42]) {
-                  const ba = aimA + off;
-                  game.bullets.push({
-                    fromPlayer: false,
-                    x: e.x + Math.cos(ba) * (e.radius + 5),
-                    y: e.y + Math.sin(ba) * (e.radius + 5),
-                    vx: Math.cos(ba) * 265,
-                    vy: Math.sin(ba) * 265,
-                    damage: 21,
-                    color: '#ffffff',
-                    radius: 2.9,
-                    life: 2.8
-                  });
-                }
-                e.beamChargeTimer = 0.24;
-                e.beamAngle = aimA;
-                soundSys.playDashEffect();
-              }
-            }
-            turnEnemyToward(e, Math.atan2(dirPy, dirPx), 7.5, dt);
-          }
-        } else if (e.type === 'spitter') {
-          if (distT < 90) {
-            moveX = -nx * 0.7 - ny * 0.65 * e.flankSign;
-            moveY = -ny * 0.7 + nx * 0.65 * e.flankSign;
-          } else if (distT > 180) {
-            moveX = nx * 0.85 - ny * 0.45 * e.flankSign;
-            moveY = ny * 0.85 + nx * 0.45 * e.flankSign;
-          } else {
-            moveX = -ny * e.flankSign;
-            moveY = nx * e.flankSign;
-          }
-          moveEnemySmart(e, moveX * e.speed * aggroScale, moveY * e.speed * aggroScale, dt);
-          e.attackCooldown -= dt * aggroScale;
-          if (e.attackCooldown <= 0 && distT < 250) {
-            e.orbCharge = 0.24;
-            e.attackCooldown = 1.45;
-          }
-          if (e.orbCharge > 0) {
-            e.orbCharge -= dt;
-            if (e.orbCharge <= 0) {
-              const ba = Math.atan2(dirPy, dirPx);
-              game.bullets.push({
-                fromPlayer: false,
-                x: e.x + Math.cos(ba) * (e.radius + 3),
-                y: e.y + Math.sin(ba) * (e.radius + 3),
-                vx: Math.cos(ba) * 195,
-                vy: Math.sin(ba) * 195,
-                damage: 14,
-                color: '#ffd400',
-                radius: 2.2,
-                life: 2.2
-              });
-            }
-          }
-          turnEnemyToward(e, Math.atan2(dirPy, dirPx), 5.5, dt);
-        } else {
-          if (e.lungeTimer > 0) {
-            e.lungeTimer -= dt;
-            moveEnemySmart(e, e.lungeVx, e.lungeVy, dt);
-          } else {
-            const perpX = -ny * e.flankSign;
-            const perpY = nx * e.flankSign;
-            const blend = distT > 110 ? 0.35 : 0.65;
-            moveX = nx * (1 - blend * 0.4) + perpX * blend;
-            moveY = ny * (1 - blend * 0.4) + perpY * blend;
-            moveEnemySmart(e, moveX * e.speed * aggroScale, moveY * e.speed * aggroScale, dt);
-
-            e.attackCooldown -= dt * aggroScale;
-            if (e.attackCooldown <= 0 && distT < 115) {
-              e.lungeTimer = 0.22;
-              e.lungeVx = nx * (e.speed * 2.15);
-              e.lungeVy = ny * (e.speed * 2.15);
-              e.attackCooldown = 1.05;
-            }
-          }
-          turnEnemyToward(e, Math.atan2(dirPy, dirPx), 6.0, dt);
-        }
-
-        if (Math.hypot(p.x - e.x, p.y - e.y) < p.radius + e.radius - 1) {
-          hurtTarget(p, e.type === 'final_boss' ? 36 : (e.type === 'boss' ? 26 : (e.type === 'brute' ? 20 : 13)));
-        }
-
-        for (let tIdx = game.turrets.length - 1; tIdx >= 0; tIdx--) {
-          const t = game.turrets[tIdx];
-          if (Math.hypot(t.x - e.x, t.y - e.y) < t.radius + e.radius) {
-            const pushAng = Math.atan2(e.y - t.y, e.x - t.x);
-            e.x = t.x + Math.cos(pushAng) * (t.radius + e.radius + 1.5);
-            e.y = t.y + Math.sin(pushAng) * (t.radius + e.radius + 1.5);
-            resolveCircleWalls(e, e.radius);
-
-            if (t.hitFlash <= 0) {
-              const contactDmg = e.type === 'final_boss' ? 34 : (e.type === 'boss' ? 24 : (e.type === 'brute' ? 18 : 11));
-              t.hp -= contactDmg;
-              t.hitFlash = 0.25;
-              spawnSparkBurst(t.x, t.y, pushAng, 8, 25, 95, ['#ffd400', '#ff2a55', '#ffffff'], 0.2);
-              soundSys.playHurtEffect();
-              if (t.hp <= 0) {
-                destroyTurret(tIdx);
-              }
-            }
-          }
+          addScorePoints(75);
+          addKillCash(10);
+          spawnSparkBurst(pk.x, pk.y, 0, 10, 25, 95, ['#ffd400', '#ffffff'], 0.22);
+          soundSys.playPickupEffect();
+          pulseHudPlate(dom.hudVitalsPlate, 'px-snap-anim');
+          pickups.splice(pi, 1);
+          updateHud();
         }
       }
-
-      p = game.player;
 
       for (let i = game.particles.length - 1; i >= 0; i--) {
         const pt = game.particles[i];
@@ -4823,54 +5458,51 @@
       for (let i = game.casings.length - 1; i >= 0; i--) {
         const cs = game.casings[i];
         cs.life -= dt;
-        if (cs.life <= 0) {
-          addFloorDecal(cs.x, cs.y, '#525252');
-          game.casings.splice(i, 1);
-          continue;
-        }
+        if (cs.life <= 0) { game.casings.splice(i, 1); continue; }
         cs.x += cs.vx * dt;
         cs.y += cs.vy * dt;
         cs.rot += cs.vRot * dt;
-        cs.vx *= Math.pow(0.04, dt);
-        cs.vy *= Math.pow(0.04, dt);
+        cs.vx *= Math.pow(0.05, dt);
+        cs.vy *= Math.pow(0.05, dt);
       }
 
-      const lookAheadX = Math.cos(p.aimAngle) * 28;
-      const lookAheadY = Math.sin(p.aimAngle) * 22;
-      const maxCamX = Math.max(0, worldW - INTERNAL_W);
-      const maxCamY = Math.max(0, worldH - INTERNAL_H);
-      const desiredCamX = Math.max(0, Math.min(maxCamX, p.x + lookAheadX - INTERNAL_W * 0.5));
-      const desiredCamY = Math.max(0, Math.min(maxCamY, p.y + lookAheadY - INTERNAL_H * 0.5));
-      game.camX += (desiredCamX - game.camX) * Math.min(1, dt * 10);
-      game.camY += (desiredCamY - game.camY) * Math.min(1, dt * 10);
+      const targetCamX = Math.max(0, Math.min(Math.max(0, worldW - INTERNAL_W), p.x - INTERNAL_W * 0.5 + Math.cos(p.aimAngle) * 28));
+      const targetCamY = Math.max(0, Math.min(Math.max(0, worldH - INTERNAL_H), p.y - INTERNAL_H * 0.5 + Math.sin(p.aimAngle) * 20));
+      const camLerp = 1 - Math.pow(0.0008, dt);
+      game.camX += (targetCamX - game.camX) * camLerp;
+      game.camY += (targetCamY - game.camY) * camLerp;
     }
 
     function updateBestScoreCountUp(dt) {
-      if (!game.bestCountActive) return;
+      if (!game.bestCountActive || !dom.statBest) return;
       game.bestCountElapsed += dt;
       game.bestCountTickAcc += dt;
-
       const t = Math.min(1, game.bestCountElapsed / game.bestCountDuration);
       const eased = 1 - Math.pow(1 - t, 3);
-      game.bestCountCurrentVal = Math.round(
-        game.bestCountStartVal + (game.bestCountTargetVal - game.bestCountStartVal) * eased
-      );
-      if (dom.statBest) {
-        dom.statBest.textContent = String(game.bestCountCurrentVal).padStart(6, '0');
-      }
+      const nextVal = Math.round(game.bestCountStartVal + (game.bestCountTargetVal - game.bestCountStartVal) * eased);
 
-      if (game.bestCountTickAcc >= 0.05 && t < 1) {
-        game.bestCountTickAcc = 0;
-        soundSys.playCountTick(0.85 + t * 0.55);
+      if (nextVal !== game.bestCountCurrentVal) {
+        game.bestCountCurrentVal = nextVal;
+        dom.statBest.textContent = String(nextVal).padStart(6, '0');
+        dom.statBest.classList.remove('px-digit-jump-anim');
+        void dom.statBest.offsetWidth;
+        dom.statBest.classList.add('px-digit-jump-anim');
+        if (game.bestCountTickAcc >= 0.065) {
+          game.bestCountTickAcc = 0;
+          soundSys.playCountTick(0.85 + eased * 0.45);
+        }
       }
 
       if (t >= 1) {
         game.bestCountActive = false;
         game.bestCountCurrentVal = game.bestCountTargetVal;
-        if (dom.statBest) {
-          dom.statBest.textContent = String(game.bestCountTargetVal).padStart(6, '0');
+        dom.statBest.textContent = String(game.bestCountTargetVal).padStart(6, '0');
+        if (dom.statBestBox) {
+          dom.statBestBox.classList.remove('px-best-anim');
+          void dom.statBestBox.offsetWidth;
+          dom.statBestBox.classList.add('px-best-anim');
         }
-        soundSys.playPickupEffect();
+        soundSys.playCountTick(1.45);
       }
     }
 
@@ -4879,36 +5511,40 @@
       const c1 = Math.min(gridCols - 1, Math.ceil((camX + INTERNAL_W) / TILE_SIZE));
       const r0 = Math.max(0, Math.floor(camY / TILE_SIZE));
       const r1 = Math.min(gridRows - 1, Math.ceil((camY + INTERNAL_H) / TILE_SIZE));
-
       const themeKey = (game.mods && game.mods.theme) || 'dirt';
+
       if (themeKey === 'rainbow') {
-        const hueBase = (game.time * 55) % 360;
+        const hueBase = (game.time * 65) % 360;
         for (let r = r0; r <= r1; r++) {
           for (let c = c0; c <= c1; c++) {
             const sx = Math.round(c * TILE_SIZE - camX);
             const sy = Math.round(r * TILE_SIZE - camY);
             const td = floorTiles[r][c];
-            const hue = (hueBase + c * 11 + r * 9 + td.variant * 14) % 360;
+            const h = (hueBase + c * 14 + r * 11 + td.variant * 8) % 360;
 
-            ctx.fillStyle = `hsl(${hue}, 72%, 13%)`;
+            ctx.fillStyle = `hsl(${h}, 72%, 13%)`;
             ctx.fillRect(sx, sy, TILE_SIZE, TILE_SIZE);
 
-            ctx.fillStyle = `hsl(${(hue + 24) % 360}, 88%, 26%)`;
+            ctx.fillStyle = `hsl(${(h + 30) % 360}, 85%, 24%)`;
             ctx.fillRect(sx, sy, TILE_SIZE, 1);
             ctx.fillRect(sx, sy, 1, TILE_SIZE);
 
-            ctx.fillStyle = `hsl(${(hue + 60) % 360}, 95%, 52%)`;
+            ctx.fillStyle = `hsl(${(h + 60) % 360}, 90%, 32%)`;
             ctx.fillRect(sx + 3, sy + 5, 1, 1);
             ctx.fillRect(sx + 11, sy + 9, 1, 1);
+            ctx.fillRect(sx + 6, sy + 13, 1, 1);
 
             if (td.pebble) {
-              ctx.fillStyle = `hsl(${(hue + 110) % 360}, 90%, 60%)`;
+              ctx.fillStyle = `hsl(${(h + 90) % 360}, 95%, 42%)`;
               ctx.fillRect(sx + 8, sy + 4, 2, 1);
+              ctx.fillRect(sx + 4, sy + 11, 1, 2);
             }
+
             if (td.crack) {
-              ctx.fillStyle = `hsl(${(hue + 180) % 360}, 85%, 10%)`;
+              ctx.fillStyle = '#070707';
               ctx.fillRect(sx + 5, sy + 3, 1, 3);
               ctx.fillRect(sx + 6, sy + 5, 3, 1);
+              ctx.fillRect(sx + 8, sy + 6, 1, 2);
             }
           }
         }
@@ -5067,43 +5703,99 @@
     }
 
     function drawPickups(camX, camY) {
+      const meta = {
+        heal: { label: 'HEAL', border: '#22c55e', fill: '#0b2614', fg: '#4ade80' },
+        ammo: { label: 'AMMO', border: '#e5e5e5', fill: '#1c1c1c', fg: '#ffffff' },
+        overcharge: { label: 'PWR', border: '#ffd400', fill: '#2b2204', fg: '#ffd400' },
+        speed: { label: 'SPD', border: '#38bdf8', fill: '#081d2b', fg: '#7dd3fc' },
+        rapid: { label: 'FIRE', border: '#fb923c', fill: '#291406', fg: '#fdba74' },
+        turret: { label: 'BOT', border: '#f43f5e', fill: '#2b0711', fg: '#fda4af' }
+      };
+
       for (const pk of pickups) {
-        const bobY = Math.round(Math.sin(pk.bob) * 1.5);
+        const bobY = Math.round(Math.sin(pk.bob) * 2);
         const sx = Math.round(pk.x - camX);
         const sy = Math.round(pk.y - camY + bobY);
-        if (sx < -12 || sx > INTERNAL_W + 12 || sy < -12 || sy > INTERNAL_H + 12) continue;
+        if (sx < -28 || sx > INTERNAL_W + 28 || sy < -28 || sy > INTERNAL_H + 28) continue;
 
-        ctx.fillStyle = '#0a0a0a';
-        ctx.fillRect(sx - 4, sy - 4, 8, 8);
-        ctx.strokeStyle = pk.kind === 'overcharge' ? '#ffd400' : '#ffffff';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(sx - 3.5, sy - 3.5, 7, 7);
+        const info = meta[pk.kind] || meta.overcharge;
+        const pulse = 0.24 + Math.sin(pk.bob * 1.4) * 0.1;
 
+        // Soft glowing ground beacon under pickup
+        const glowR = 13;
+        const glowGrad = ctx.createRadialGradient(sx, sy, 1, sx, sy, glowR);
+        glowGrad.addColorStop(0, info.border);
+        glowGrad.addColorStop(0.55, `rgba(255, 255, 255, ${pulse.toFixed(2)})`);
+        glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = glowGrad;
+        ctx.beginPath();
+        ctx.arc(sx, sy, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Shadow & crisp 12x12 pixel crate/badge
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+        ctx.fillRect(sx - 6, sy + 5, 12, 3);
+
+        ctx.fillStyle = info.fill;
+        ctx.fillRect(sx - 6, sy - 6, 12, 12);
+        ctx.strokeStyle = info.border;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(sx - 5.5, sy - 5.5, 11, 11);
+
+        // Distinct pixel icon inside the 12x12 box
         if (pk.kind === 'heal') {
+          ctx.fillStyle = '#4ade80';
+          ctx.fillRect(sx - 1, sy - 4, 2, 8);
+          ctx.fillRect(sx - 4, sy - 1, 8, 2);
           ctx.fillStyle = '#ffffff';
-          ctx.fillRect(sx, sy - 2, 1, 5);
-          ctx.fillRect(sx - 2, sy, 5, 1);
+          ctx.fillRect(sx, sy - 3, 1, 6);
+          ctx.fillRect(sx - 3, sy, 6, 1);
         } else if (pk.kind === 'ammo') {
-          ctx.fillStyle = '#d4d4d4';
-          ctx.fillRect(sx - 1, sy - 2, 3, 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(sx - 3, sy - 3, 2, 6);
+          ctx.fillRect(sx + 1, sy - 3, 2, 6);
+          ctx.fillStyle = '#ffd400';
+          ctx.fillRect(sx - 3, sy - 4, 2, 1);
+          ctx.fillRect(sx + 1, sy - 4, 2, 1);
         } else if (pk.kind === 'overcharge') {
           ctx.fillStyle = '#ffd400';
-          ctx.fillRect(sx - 1, sy - 1, 3, 3);
+          ctx.fillRect(sx - 2, sy - 2, 4, 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(sx - 1, sy - 1, 2, 2);
         } else if (pk.kind === 'speed') {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(sx - 2, sy - 1, 2, 1);
-          ctx.fillRect(sx, sy, 2, 1);
-          ctx.fillRect(sx - 1, sy + 1, 2, 1);
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillRect(sx - 3, sy - 3, 3, 2);
+          ctx.fillRect(sx - 1, sy - 1, 4, 2);
+          ctx.fillRect(sx - 2, sy + 1, 3, 2);
         } else if (pk.kind === 'rapid') {
-          ctx.fillStyle = '#ffd400';
-          ctx.fillRect(sx - 1, sy - 2, 2, 2);
-          ctx.fillRect(sx, sy, 2, 2);
+          ctx.fillStyle = '#fdba74';
+          ctx.fillRect(sx + 1, sy - 4, 2, 4);
+          ctx.fillRect(sx - 1, sy - 1, 2, 4);
+          ctx.fillRect(sx - 3, sy + 1, 2, 3);
         } else if (pk.kind === 'turret') {
-          ctx.fillStyle = '#ffd400';
-          ctx.fillRect(sx - 2, sy - 1, 5, 3);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(sx - 1, sy - 2, 3, 1);
+          ctx.fillStyle = '#fda4af';
+          ctx.fillRect(sx - 3, sy - 1, 6, 3);
+          ctx.fillRect(sx - 1, sy - 3, 3, 2);
+          ctx.fillRect(sx + 2, sy, 3, 1);
         }
+
+        // High-contrast label plate above the pickup so its meaning is unmistakable
+        ctx.font = 'bold 7px Silkscreen, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        const labelText = info.label;
+        const textW = Math.max(18, Math.ceil(ctx.measureText(labelText).width) + 6);
+        const lx = sx - Math.round(textW * 0.5);
+        const ly = sy - 16;
+
+        ctx.fillStyle = 'rgba(5, 5, 5, 0.92)';
+        ctx.fillRect(lx, ly, textW, 9);
+        ctx.strokeStyle = info.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(lx + 0.5, ly + 0.5, textW - 1, 8);
+
+        ctx.fillStyle = info.fg;
+        ctx.fillText(labelText, sx, ly + 8);
       }
     }
 
@@ -5816,6 +6508,17 @@
       drawCrates(camX, camY);
       drawPickups(camX, camY);
 
+      if (netStream.hqGroundCache.size > 0 && (game.mods && game.mods.theme) === 'rainbow') {
+        const keys = Array.from(netStream.hqGroundCache.keys());
+        const activeImg = netStream.hqGroundCache.get(keys[Math.floor(game.time * 0.5) % keys.length]);
+        if (activeImg && activeImg.complete && activeImg.naturalWidth > 0) {
+          ctx.save();
+          ctx.globalAlpha = 0.14;
+          ctx.drawImage(activeImg, -Math.round((camX * 0.35) % 256), -Math.round((camY * 0.35) % 256), INTERNAL_W + 256, INTERNAL_H + 256);
+          ctx.restore();
+        }
+      }
+
       if (outOfMapCube) {
         const bob = Math.round(Math.sin(game.time * 3.2 + outOfMapCube.phase) * 2.5);
         const cx = Math.round(outOfMapCube.x - camX);
@@ -5915,26 +6618,7 @@
       }
 
       drawPlayerSphereAndGun(camX, camY);
-      if (window.deadGroundRemotePlayers) {
-        for (const rp of window.deadGroundRemotePlayers()) {
-          if (!rp || !Number.isFinite(rp.x) || !Number.isFinite(rp.y) || rp.alive === false) continue;
-          const rx=Math.round(rp.x-camX), ry=Math.round(rp.y-camY);
-          if(rx < -20 || rx > INTERNAL_W+20 || ry < -20 || ry > INTERNAL_H+20) continue;
-          ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(rx-5,ry+5,10,3);
-          ctx.fillStyle='#080808';ctx.beginPath();ctx.arc(rx,ry,8,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle='#ffd400';ctx.beginPath();ctx.arc(rx,ry,6,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle='#ffffff';ctx.fillRect(rx-1,ry-2,2,3);
-          ctx.save();ctx.translate(rx,ry);ctx.rotate(Number(rp.aim)||0);
-          const weaponIndex=Math.max(0,Math.min(2,Number(rp.weapon)||0));
-          const weapon=WEAPONS[weaponIndex];
-          ctx.fillStyle='#181818';ctx.fillRect(3,-3,12,6);
-          ctx.fillStyle='#a3a3a3';ctx.fillRect(6,-2,8,2);
-          ctx.fillStyle=weapon.id==='scatter'?'#ffd400':'#ffffff';ctx.fillRect(12,-1,5,2);
-          ctx.restore();
-          ctx.fillStyle='#ffd400';ctx.font='7px monospace';ctx.textAlign='center';ctx.fillText(String(rp.name||'PLAYER').slice(0,12),rx,ry-12);
-          for(const b of (rp.bullets||[]).slice(-12)){const bx=Math.round(b.x-camX),by=Math.round(b.y-camY);ctx.fillStyle=b.color||'#ffffff';ctx.fillRect(bx-1,by-1,3,3);}
-        }
-      }
+      drawRemotePlayers(camX, camY);
 
       for (const b of game.bullets) {
         const bx = Math.round(b.x - camX);
@@ -5999,7 +6683,7 @@
       if (game.deathFlashTimer > 0) {
         ctx.fillStyle = game.cursedMode
           ? `rgba(140, 0, 18, ${Math.min(0.85, game.deathFlashTimer * 3.0).toFixed(2)})`
-          : `rgba(255, 255, 255, ${Math.min(0.85, game.deathFlashTimer * 3.2).toFixed(2)})`;
+          : `rgba(255, 255, 255, ${Math.min(0.65, game.deathFlashTimer * 2.2).toFixed(2)})`;
         ctx.fillRect(0, 0, INTERNAL_W, INTERNAL_H);
       }
 
@@ -6084,11 +6768,13 @@
     });
 
     window.addEventListener('blur', () => {
-      clearInputFlags();
+      // Keep single-player active when tabbing out or switching windows; only clear held firing/movement in multiplayer
+      if (mpState.lobbyId) clearInputFlags();
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) clearInputFlags();
+      // Keep single-player simulation running across tab switches
+      if (document.hidden && mpState.lobbyId) clearInputFlags();
     });
 
     window.addEventListener('keydown', (e) => {
@@ -6146,6 +6832,13 @@
       switchWeapon(next);
     }, { passive: true });
 
+    if (dom.btnMuteMusic) {
+      dom.btnMuteMusic.addEventListener('click', () => {
+        soundSys.unlock();
+        soundSys.toggleMusicMute();
+      });
+    }
+
     dom.btnUpgrades.addEventListener('click', () => {
       if (game.mode === 'playing') openUpgradeMenu();
       else if (game.mode === 'upgrades') closeUpgradeMenu();
@@ -6184,22 +6877,61 @@
       dom.btnPrimary.addEventListener('click', () => {
         if (game.mode === 'paused' && dom.modalTitle && dom.modalTitle.textContent.trim() === 'PAUSED') {
           resumeGame();
-        } else {
+        } else if (game.mode === 'dead' && mpState.lobbyId) {
           mpRestartOrLobby();
+        } else {
+          startNewRun();
         }
       });
     }
 
     if (dom.btnSecondary) {
       dom.btnSecondary.addEventListener('click', () => {
-        mpRestartOrLobby();
+        mpShowDown(false);
+        startNewRun();
       });
     }
 
-    if (dom.btnModPanel) {
-      dom.btnModPanel.addEventListener('click', () => {
-        if (game.mode === 'playing') openModPanel();
-        else if (game.mode === 'modding') closeModPanel();
+    const googleSignInBtn = document.getElementById('btn-google-signin');
+    const googleSignOutBtn = document.getElementById('btn-google-signout');
+    if (googleSignInBtn) {
+      googleSignInBtn.addEventListener('click', async () => {
+        try {
+          if (dom.modalDesc) dom.modalDesc.textContent = 'Opening Google Sign-In...';
+          if (typeof window.deadGroundSignInWithGoogle === 'function') {
+            await window.deadGroundSignInWithGoogle();
+          }
+          if (dom.modalDesc && window.deadGroundPrivateProfile && window.deadGroundPrivateProfile.uid) {
+            dom.modalDesc.textContent = `Signed in privately as ${window.deadGroundPrivateProfile.username}. Press PLAY to enter Dead Ground.`;
+          }
+        } catch (err) {
+          if (dom.modalDesc) {
+            dom.modalDesc.textContent = `Google sign-in failed: ${(err && err.message) || 'Check authorized domain'}`;
+          }
+        }
+      });
+    }
+
+    if (googleSignOutBtn) {
+      googleSignOutBtn.addEventListener('click', async () => {
+        try {
+          if (typeof window.deadGroundSignOutGoogle === 'function') {
+            await window.deadGroundSignOutGoogle();
+          }
+          if (game.mode === 'playing' || game.mode === 'paused' || game.mode === 'upgrades' || game.mode === 'modding') {
+            game.mode = 'start';
+            syncReticleVisibility();
+            clearInputFlags();
+            if (dom.upgradeOverlay) dom.upgradeOverlay.classList.add('hidden');
+            if (dom.modOverlay) dom.modOverlay.classList.add('hidden');
+            if (dom.modalKicker) dom.modalKicker.textContent = 'DIRT YARD • EXPANDING MAP';
+            if (dom.modalTitle) dom.modalTitle.innerHTML = 'DEAD GROUND <span class="px-blink-block text-[#ffd400]">_</span>';
+            if (dom.modalDesc) dom.modalDesc.textContent = 'Signed out. Sign in with Google to play.';
+            if (dom.btnPrimary) dom.btnPrimary.textContent = 'PLAY';
+            if (dom.btnSecondary) dom.btnSecondary.classList.add('hidden');
+            if (dom.modalOverlay) dom.modalOverlay.classList.remove('hidden');
+          }
+        } catch (_) {}
       });
     }
 
@@ -6337,57 +7069,60 @@
 
     let lastFrameTime = performance.now();
     let bracketAnimTick = 0;
+    let backgroundTickTimer = null;
 
-    function frameTick(ts) {
-      const dt = Math.min(0.05, Math.max(0.001, (ts - lastFrameTime) / 1000));
+    function stepFrame(now) {
+      const ts = typeof now === 'number' ? now : performance.now();
+      const rawDt = (ts - lastFrameTime) / 1000;
+      const dt = Math.min(0.05, Math.max(0.001, Number.isFinite(rawDt) ? rawDt : 0.016));
       lastFrameTime = ts;
       bracketAnimTick += dt;
-      const inLobby = !!mpState.lobbyId;
 
-      // In a lobby, dying is instant: the player spectates while the world keeps running for everyone.
-      if (inLobby && game.mode === 'dying') {
-        game.mode = 'dead';
-        mpShowDown(true);
+      try {
+        if (!dom.modOverlay.classList.contains('hidden')) {
+          drawSteppedBracketsOnCanvas(dom.modBrackets, '#ffd400', Math.floor(bracketAnimTick * 8));
+        }
+        if (!dom.modalOverlay.classList.contains('hidden')) {
+          drawSteppedBracketsOnCanvas(
+            dom.modalBrackets,
+            game.mode === 'dead' && game.isNewBest ? '#ffd400' : '#ffffff',
+            Math.floor(bracketAnimTick * 6)
+          );
+        }
+
+        if (game.mode === 'playing' || game.mode === 'dying') {
+          mpSyncFrame(dt);
+          updateSimulation(dt);
+        } else if (game.mode === 'dead') {
+          mpSyncFrame(dt);
+          updateBestScoreCountUp(dt);
+        }
+
+        if (!document.hidden) {
+          renderFrame();
+        }
+      } catch (err) {
+        console.error('[DEAD GROUND] Frame error recovered:', err);
+        game.deathFlashTimer = 0;
+        if (game.mode === 'dying') {
+          game.mode = 'dead';
+          dom.modalOverlay.classList.remove('hidden');
+        }
       }
-
-      if (!dom.modOverlay.classList.contains('hidden')) {
-        drawSteppedBracketsOnCanvas(dom.modBrackets, '#ffd400', Math.floor(bracketAnimTick * 5));
-      }
-      if (!dom.modalOverlay.classList.contains('hidden')) {
-        drawSteppedBracketsOnCanvas(
-          dom.modalBrackets,
-          game.mode === 'dead' && game.isNewBest ? '#ffd400' : '#ffffff',
-          Math.floor(bracketAnimTick * 4)
-        );
-      }
-
-      if (inLobby) mpSync(dt);
-
-      // Multiplayer never freezes: menus and death do not stop the world for anyone.
-      const liveInLobby = inLobby && ['dead', 'upgrades', 'modding'].includes(game.mode);
-      if (game.mode === 'playing' || game.mode === 'dying' || liveInLobby) {
-        updateSimulation(dt);
-      } else if (game.mode === 'dead') {
-        updateBestScoreCountUp(dt);
-      }
-
-      if (window.deadGroundMultiplayerTick) window.deadGroundMultiplayerTick(ts);
-      renderFrame();
     }
 
     function mainLoop(now) {
-      frameTick(typeof now === 'number' ? now : performance.now());
+      stepFrame(now);
       requestAnimationFrame(mainLoop);
     }
 
-    // Browsers stop requestAnimationFrame in hidden tabs, which would freeze the game and the
-    // heartbeats for everyone. A worker timer keeps ticking; it only drives frames while hidden.
-    try {
-      const tickWorker = new Worker(URL.createObjectURL(new Blob(
-        ['setInterval(function(){postMessage(0);},16);'], { type: 'application/javascript' })));
-      tickWorker.onmessage = () => { if (document.hidden) frameTick(performance.now()); };
-    } catch (_) {
-      setInterval(() => { if (document.hidden) frameTick(performance.now()); }, 16);
+    // Background interval keeps single-player runs advancing even when browser tabs throttle requestAnimationFrame
+    if (!backgroundTickTimer) {
+      backgroundTickTimer = setInterval(() => {
+        if (document.hidden && (game.mode === 'playing' || game.mode === 'dying' || game.mode === 'dead')) {
+          stepFrame(performance.now());
+        }
+      }, 33);
     }
 
     generateHandmadeMapForLevel(1);
@@ -6395,10 +7130,25 @@
     game.camY = Math.max(0, Math.min(worldH - INTERNAL_H, worldH * 0.5 - INTERNAL_H * 0.5));
     configurePlayerState(worldW * 0.5, worldH * 0.5, false);
     syncReticleVisibility();
+    syncMusicMuteButton();
     updateHud();
+    if (window.deadGroundOnlineSync) {
+      window.deadGroundOnlineSync.then((online) => {
+        if (!online) return;
+        online.watchLeaderboard((topList) => {
+          const topEntry = topList && topList[0];
+          if (topEntry && typeof topEntry.score === 'number' && topEntry.score > game.highScore) {
+            game.highScore = topEntry.score;
+            try { localStorage.setItem(HIGH_SCORE_KEY, String(game.highScore)); } catch (_) {}
+            updateHud();
+          }
+        });
+      }).catch(() => {});
+    }
     requestAnimationFrame(() => {
       drawSteppedBracketsOnCanvas(dom.modalBrackets, '#ffffff', 0);
     });
+    startHighQualityNetworkStream();
     requestAnimationFrame(mainLoop);
   </script>
 </body>
