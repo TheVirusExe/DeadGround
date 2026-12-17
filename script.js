@@ -1,4 +1,4 @@
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
     import { getAnalytics } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-analytics.js';
     import { getDatabase, ref, get, set, update, onValue, remove, push, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, deleteUser } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -5107,6 +5107,40 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/fireba
         const unblockedDirect = nav.unblockedDirect;
         const moveAngle = nav.angle;
 
+        const playEnemyShotSound = (enemyType) => {
+          if (!soundSys) return;
+          soundSys.unlock();
+          if (enemyType === 'boss' || enemyType === 'final_boss') {
+            soundSys.playSingleGunshot('cannon');
+          } else if (enemyType === 'mortar' || enemyType === 'spitter') {
+            soundSys.playSingleGunshot('scatter');
+          } else {
+            soundSys.playSingleGunshot('rifle');
+          }
+        };
+
+        const fireEnemyShot = (ang, spd, dmg, color = '#ff2a55', radius = 2.0, playSound = true) => {
+          const mx = e.x + Math.cos(ang) * (e.radius + 3);
+          const my = e.y + Math.sin(ang) * (e.radius + 3);
+          game.bullets.push({
+            fromPlayer: false,
+            x: mx,
+            y: my,
+            prevX: mx,
+            prevY: my,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            damage: Math.max(4, Math.round(dmg * aggroMult)),
+            color,
+            radius,
+            life: 2.2
+          });
+          spawnSparkBurst(mx, my, ang, 4, 20, 75, [color, '#ffffff'], 0.14);
+          if (playSound) {
+            playEnemyShotSound(e.type);
+          }
+        };
+
         if (e.type === 'stalker') {
           if (e.lungeTimer > 0) {
             e.lungeTimer = Math.max(0, e.lungeTimer - dt);
@@ -5127,6 +5161,104 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/fireba
               applyEnemyContactDamageToTarget(targetInfo, 12);
               e.attackCooldown = 0.85;
             }
+          }
+        } else if (e.type === 'striker') {
+          if (e.bladeSpinTimer > 0) {
+            e.bladeSpinTimer = Math.max(0, e.bladeSpinTimer - dt);
+            moveEnemySmart(e, Math.cos(toPlayerAngle) * (effectiveSpeed * 1.45), Math.sin(toPlayerAngle) * (effectiveSpeed * 1.45), dt);
+            if (dist < e.radius + targetInfo.radius + 4 && e.attackCooldown <= 0) {
+              applyEnemyContactDamageToTarget(targetInfo, 14);
+              e.attackCooldown = 0.8;
+            }
+          } else {
+            const strafeAng = toPlayerAngle + Math.PI * 0.45 * e.flankSign;
+            const desiredMoveAng = dist < 82 ? strafeAng : moveAngle;
+            turnEnemyToward(e, unblockedDirect ? toPlayerAngle : moveAngle, 8.5 * aggroMult, dt);
+            moveEnemySmart(e, Math.cos(desiredMoveAng) * effectiveSpeed + sepX, Math.sin(desiredMoveAng) * effectiveSpeed + sepY, dt);
+            if (dist < 195 && e.attackCooldown <= 0 && hasLineOfSight(e.x, e.y, targetX, targetY, 2)) {
+              fireEnemyShot(toPlayerAngle, 215, 11, '#ff2a55', 1.9);
+              e.attackCooldown = 1.15;
+              if (dist < 68 && Math.random() < 0.35) {
+                e.bladeSpinTimer = 0.25;
+              }
+            }
+          }
+        } else if (e.type === 'spitter') {
+          turnEnemyToward(e, toPlayerAngle, 7.5 * aggroMult, dt);
+          if (e.orbCharge > 0) {
+            e.orbCharge = Math.max(0, e.orbCharge - dt * aggroMult);
+            if (e.orbCharge === 0) {
+              fireEnemyShot(toPlayerAngle, 185, 16, '#ffd400', 2.6);
+              e.attackCooldown = 1.35;
+            }
+          } else {
+            const moveFactor = dist < 110 ? -0.45 : dist > 200 ? 0.75 : 0.2;
+            const perpAng = toPlayerAngle + Math.PI * 0.5 * e.flankSign;
+            const vxSpit = Math.cos(toPlayerAngle) * effectiveSpeed * moveFactor + Math.cos(perpAng) * effectiveSpeed * 0.55 + sepX;
+            const vySpit = Math.sin(toPlayerAngle) * effectiveSpeed * moveFactor + Math.sin(perpAng) * effectiveSpeed * 0.55 + sepY;
+            moveEnemySmart(e, vxSpit, vySpit, dt);
+            if (dist < 245 && e.attackCooldown <= 0 && hasLineOfSight(e.x, e.y, targetX, targetY, 2)) {
+              e.orbCharge = 0.26;
+            }
+          }
+        } else if (e.type === 'mortar') {
+          turnEnemyToward(e, toPlayerAngle, 6.5 * aggroMult, dt);
+          if (e.shellTimer > 0) {
+            e.shellTimer = Math.max(0, e.shellTimer - dt * aggroMult);
+            if (e.shellTimer === 0) {
+              const blastX = e.shellTargetX;
+              const blastY = e.shellTargetY;
+              spawnSparkBurst(blastX, blastY, 0, 18, 35, 145, ['#ffd400', '#ff2a55', '#ffffff'], 0.28);
+              addFloorDecal(blastX, blastY, '#261406');
+              if (Math.hypot(p.x - blastX, p.y - blastY) <= 26) {
+                damagePlayer(18);
+              }
+              for (let ai = game.allies.length - 1; ai >= 0; ai--) {
+                const al = game.allies[ai];
+                if (al && Math.hypot(al.x - blastX, al.y - blastY) <= 26) {
+                  applyEnemyContactDamageToTarget({ kind: 'ally', allyIndex: ai }, 18);
+                }
+              }
+              fireEnemyShot(toPlayerAngle, 175, 14, '#ffd400', 2.4);
+              e.attackCooldown = 1.65;
+            }
+          } else {
+            const backScale = dist < 125 ? -0.65 : 0.45;
+            moveEnemySmart(e, Math.cos(moveAngle) * effectiveSpeed * backScale + sepX, Math.sin(moveAngle) * effectiveSpeed * backScale + sepY, dt);
+            if (dist < 280 && e.attackCooldown <= 0) {
+              e.shellTargetX = targetX;
+              e.shellTargetY = targetY;
+              e.shellTimer = 0.72;
+            }
+          }
+        } else if (e.type === 'warden') {
+          turnEnemyToward(e, toPlayerAngle, 7.0 * aggroMult, dt);
+          moveEnemySmart(e, nav.vx * 0.75, nav.vy * 0.75, dt);
+          if (e.burstRemaining > 0) {
+            e.burstTimer -= dt * aggroMult;
+            if (e.burstTimer <= 0) {
+              fireEnemyShot(toPlayerAngle + (Math.random() - 0.5) * 0.08, 225, 12, '#ff2a55', 2.0);
+              e.burstRemaining--;
+              e.burstTimer = 0.14;
+            }
+          } else if (dist < 220 && e.attackCooldown <= 0 && hasLineOfSight(e.x, e.y, targetX, targetY, 2)) {
+            e.burstRemaining = 3;
+            e.burstTimer = 0.02;
+            e.attackCooldown = 1.5;
+          }
+        } else if (e.type === 'boss' || e.type === 'final_boss') {
+          const isFinal = e.type === 'final_boss';
+          turnEnemyToward(e, toPlayerAngle, (isFinal ? 8.5 : 6.5) * aggroMult, dt);
+          moveEnemySmart(e, nav.vx * 0.72, nav.vy * 0.72, dt);
+          if (e.attackCooldown <= 0 && dist < 310) {
+            const spreadCount = isFinal ? 7 : 5;
+            const arcSpan = isFinal ? 0.55 : 0.36;
+            for (let s = 0; s < spreadCount; s++) {
+              const frac = spreadCount === 1 ? 0 : (s / (spreadCount - 1)) - 0.5;
+              const shotAng = toPlayerAngle + frac * arcSpan;
+              fireEnemyShot(shotAng, isFinal ? 245 : 210, isFinal ? 18 : 15, isFinal ? '#ffffff' : '#ff2a55', isFinal ? 2.6 : 2.2, s === 0);
+            }
+            e.attackCooldown = isFinal ? 1.15 : 1.45;
           }
         } else {
           turnEnemyToward(e, unblockedDirect ? toPlayerAngle : moveAngle, 7.5 * aggroMult, dt);
@@ -7196,3 +7328,4 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/fireba
     startHighQualityNetworkStream();
     lastFrameTime = performance.now();
     rafId = requestAnimationFrame(mainLoop);
+  

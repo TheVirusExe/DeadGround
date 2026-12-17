@@ -1,415 +1,471 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<link href="./DeadIcon.ico" rel="icon" type="image/x-icon"/>
-<link href="./DeadIcon.ico" rel="shortcut icon" type="image/x-icon"/>
-<title>DEAD GROUND</title>
-<script async="" defer="" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
-<script src="https://cdn.tailwindcss.com"></script>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="./DeadIcon.ico" type="image/x-icon" />
+  <link rel="shortcut icon" href="./DeadIcon.ico" type="image/x-icon" />
+  <title>DEAD GROUND</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<div id="viewport">
-<canvas height="360" id="pixel-canvas" width="640"></canvas>
-<div class="px-corner px-corner-tl"></div>
-<div class="px-corner px-corner-tr"></div>
-<div class="px-corner px-corner-bl"></div>
-<div class="px-corner px-corner-br"></div>
-<svg id="pixel-reticle" shape-rendering="crispEdges" viewbox="0 0 14 14">
-<rect fill="#ffffff" height="4" width="2" x="6" y="0"></rect>
-<rect fill="#ffffff" height="4" width="2" x="6" y="10"></rect>
-<rect fill="#ffffff" height="2" width="4" x="0" y="6"></rect>
-<rect fill="#ffffff" height="2" width="4" x="10" y="6"></rect>
-<rect fill="#ffd400" height="2" width="2" x="6" y="6"></rect>
-</svg>
-<div class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-20 hidden" id="level-banner">
-<div class="px-panel px-panel-yellow px-6 py-2.5 text-center" id="level-banner-box">
-<canvas class="pointer-events-none absolute inset-0 w-full h-full" height="54" id="banner-brackets" width="180"></canvas>
-<div class="relative text-[9px] font-bold tracking-[0.22em] text-[#ffd400] uppercase" id="level-banner-sub">
-<span class="px-marker-hop">▸</span> MAP EXPANDED <span class="px-marker-hop">◂</span>
-</div>
-<div class="relative text-base sm:text-lg font-bold tracking-[0.14em] text-white uppercase mt-0.5" id="level-banner-title">LEVEL 02</div>
-</div>
-</div>
-<div class="pointer-events-none fixed top-0 left-0 right-0 z-20 p-3.5 flex items-start justify-between gap-2.5" id="hud-top">
-<div class="flex flex-wrap items-center gap-2.5">
-<div class="px-panel px-plate-sheen px-3 py-1.5" id="hud-wave-plate">
-<div class="text-[9px] tracking-[0.18em] text-neutral-400 uppercase">
-<span class="px-marker-hop text-white">■</span> LEVEL • LEFT
+  <div id="viewport">
+    <canvas id="pixel-canvas" width="640" height="360"></canvas>
+
+    <div class="px-corner px-corner-tl"></div>
+    <div class="px-corner px-corner-tr"></div>
+    <div class="px-corner px-corner-bl"></div>
+    <div class="px-corner px-corner-br"></div>
+
+    <svg id="pixel-reticle" viewBox="0 0 14 14" shape-rendering="crispEdges">
+      <rect x="6" y="0" width="2" height="4" fill="#ffffff" />
+      <rect x="6" y="10" width="2" height="4" fill="#ffffff" />
+      <rect x="0" y="6" width="4" height="2" fill="#ffffff" />
+      <rect x="10" y="6" width="4" height="2" fill="#ffffff" />
+      <rect x="6" y="6" width="2" height="2" fill="#ffd400" />
+    </svg>
+
+    <div id="level-banner" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-20 hidden">
+      <div id="level-banner-box" class="px-panel px-panel-yellow px-6 py-2.5 text-center">
+        <canvas id="banner-brackets" width="180" height="54" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+        <div id="level-banner-sub" class="relative text-[9px] font-bold tracking-[0.22em] text-[#ffd400] uppercase">
+          <span class="px-marker-hop">&#9656;</span> MAP EXPANDED <span class="px-marker-hop">&#9666;</span>
+        </div>
+        <div id="level-banner-title" class="relative text-base sm:text-lg font-bold tracking-[0.14em] text-white uppercase mt-0.5">LEVEL 02</div>
+      </div>
+    </div>
+
+    <div id="hud-top" class="pointer-events-none fixed top-0 left-0 right-0 z-20 p-3.5 flex items-start justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div id="hud-wave-plate" class="px-panel px-plate-sheen px-3 py-1.5">
+          <div class="text-[9px] tracking-[0.18em] text-neutral-400 uppercase">
+            <span class="px-marker-hop text-white">&#9632;</span> LEVEL &bull; LEFT
           </div>
-<div class="flex items-baseline gap-2 mt-0.5">
-<span class="text-sm font-bold text-[#ffd400] tabular-nums" id="hud-wave">01</span>
-<span class="text-xs text-neutral-600">/</span>
-<span class="text-xs font-bold text-neutral-200 tabular-nums" id="hud-rem">09</span>
-<span class="text-xs text-neutral-600">|</span>
-<span class="text-sm font-bold text-white tabular-nums" id="hud-score">000000</span>
-</div>
-</div>
-<div class="px-panel px-panel-yellow px-plate-sheen px-3 py-1.5" id="hud-cash-plate">
-<div class="text-[9px] tracking-[0.18em] text-[#ffd400] uppercase">
-<span class="px-marker-hop">$</span> CASH [M]
+          <div class="flex items-baseline gap-2 mt-0.5">
+            <span id="hud-wave" class="text-sm font-bold text-[#ffd400] tabular-nums">01</span>
+            <span class="text-xs text-neutral-600">/</span>
+            <span id="hud-rem" class="text-xs font-bold text-neutral-200 tabular-nums">09</span>
+            <span class="text-xs text-neutral-600">|</span>
+            <span id="hud-score" class="text-sm font-bold text-white tabular-nums">000000</span>
           </div>
-<div class="mt-0.5">
-<span class="text-sm font-bold text-[#ffd400] tabular-nums" id="hud-cash">000</span>
-</div>
-</div>
-<div class="px-panel px-panel-yellow px-plate-sheen px-3 py-1.5" id="hud-best-plate">
-<div class="text-[9px] tracking-[0.18em] text-[#ffd400] uppercase">
-<span class="px-marker-hop">★</span> BEST SCORE
+        </div>
+
+        <div id="hud-cash-plate" class="px-panel px-panel-yellow px-plate-sheen px-3 py-1.5">
+          <div class="text-[9px] tracking-[0.18em] text-[#ffd400] uppercase">
+            <span class="px-marker-hop">$</span> CASH [M]
           </div>
-<div class="flex items-baseline gap-2 mt-0.5">
-<span class="text-sm font-bold text-[#ffd400] tabular-nums" id="hud-best">000000</span>
-<span class="hidden text-[9px] font-bold tracking-[0.12em] px-1.5 py-0.5 bg-[#ffd400] text-black uppercase px-blink-block" id="hud-new-best-badge">NEW</span>
-</div>
-</div>
-</div>
-<div class="pointer-events-auto flex items-center gap-2">
-<button class="px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#ffd400] uppercase cursor-pointer" id="btn-mute-music" title="Mute / Unmute Music" type="button">
+          <div class="mt-0.5">
+            <span id="hud-cash" class="text-sm font-bold text-[#ffd400] tabular-nums">000</span>
+          </div>
+        </div>
+
+        <div id="hud-best-plate" class="px-panel px-panel-yellow px-plate-sheen px-3 py-1.5">
+          <div class="text-[9px] tracking-[0.18em] text-[#ffd400] uppercase">
+            <span class="px-marker-hop">&#9733;</span> BEST SCORE
+          </div>
+          <div class="flex items-baseline gap-2 mt-0.5">
+            <span id="hud-best" class="text-sm font-bold text-[#ffd400] tabular-nums">000000</span>
+            <span id="hud-new-best-badge" class="hidden text-[9px] font-bold tracking-[0.12em] px-1.5 py-0.5 bg-[#ffd400] text-black uppercase px-blink-block">NEW</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pointer-events-auto flex items-center gap-2">
+        <button id="btn-mute-music" type="button" title="Mute / Unmute Music"
+                class="px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#ffd400] uppercase cursor-pointer">
           MUSIC: ON
         </button>
-<button class="px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#ffd400] uppercase cursor-pointer" id="btn-upgrades" title="RNG Upgrades [M]" type="button">
+        <button id="btn-upgrades" type="button" title="RNG Upgrades [M]"
+                class="px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#ffd400] uppercase cursor-pointer">
           UPGRADES [M]
         </button>
-<button class="hidden px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#ffd400] uppercase cursor-pointer" id="btn-mod-panel" title="Mod Panel [N] (Owner Only)" type="button">
+        <button id="btn-mod-panel" type="button" title="Mod Panel [N] (Owner Only)"
+                class="hidden px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#ffd400] uppercase cursor-pointer">
           MODS [N]
         </button>
-<button class="px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer" id="btn-pause" title="Pause [P / ESC]" type="button">
-<span class="px-blink-block">▌</span> PAUSE
+        <button id="btn-pause" type="button" title="Pause [P / ESC]"
+                class="px-btn-ghost px-3 py-1.5 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
+          <span class="px-blink-block">&#9612;</span> PAUSE
         </button>
-</div>
-</div>
-<div class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 p-3.5 flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-2.5" id="hud-bottom">
-<div class="px-panel px-plate-sheen px-3 py-2 w-full sm:w-72 space-y-2" id="hud-vitals-plate">
-<div>
-<div class="flex justify-between text-[10px] font-bold tracking-[0.14em] uppercase mb-1">
-<span class="text-white"><span class="px-marker-hop text-[#ffd400]">+</span> HEALTH</span>
-<span class="text-white tabular-nums" id="hud-hp">100</span>
-</div>
-<div class="relative w-full h-2.5 bg-neutral-950 p-0.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.3)] overflow-hidden">
-<div class="h-full bg-white transition-all duration-75" id="hud-hp-bar" style="width: 100%;"></div>
-<div class="pointer-events-none absolute inset-0 flex justify-evenly">
-<span class="w-[1px] h-full bg-black/55"></span>
-<span class="w-[1px] h-full bg-black/55"></span>
-<span class="w-[1px] h-full bg-black/55"></span>
-<span class="w-[1px] h-full bg-black/55"></span>
-</div>
-</div>
-</div>
-<div>
-<div class="flex justify-between text-[10px] font-bold tracking-[0.14em] uppercase mb-1">
-<span class="text-neutral-300">DASH [SPACE/RMB]</span>
-<span class="text-white tabular-nums" id="hud-dash">RDY</span>
-</div>
-<div class="relative w-full h-2 bg-neutral-950 p-0.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)] overflow-hidden">
-<div class="h-full bg-neutral-200 transition-all duration-75" id="hud-dash-bar" style="width: 100%;"></div>
-<div class="pointer-events-none absolute inset-0 flex justify-evenly">
-<span class="w-[1px] h-full bg-black/55"></span>
-<span class="w-[1px] h-full bg-black/55"></span>
-<span class="w-[1px] h-full bg-black/55"></span>
-</div>
-</div>
-</div>
-<div class="flex items-center justify-between text-[10px] font-bold tracking-[0.14em] uppercase pt-0.5 border-t border-white/15">
-<span class="text-[#ffd400]">TURRET [T]</span>
-<span class="text-white tabular-nums" id="hud-turret">1 / 1</span>
-</div>
-</div>
-<div class="px-panel px-plate-sheen px-3 py-2 w-full sm:w-80" id="hud-ammo-plate">
-<div class="flex items-center justify-between text-[10px] font-bold tracking-[0.12em] uppercase mb-1.5">
-<div class="flex items-center gap-1.5">
-<span class="px-1.5 py-0.5 bg-white text-black" id="wep-slot-1">1:RIFLE</span>
-<span class="px-1.5 py-0.5 bg-neutral-900 text-neutral-400 border border-white/15" id="wep-slot-2">2:SCATTER</span>
-<span class="px-1.5 py-0.5 bg-neutral-900 text-neutral-400 border border-white/15" id="wep-slot-3">3:CANNON</span>
-</div>
-<span class="hidden px-1.5 py-0.5 bg-[#ffd400] text-black text-[9px] font-bold tracking-[0.1em]" id="hud-buff-tag"></span>
-</div>
-<div class="flex items-baseline justify-between gap-2">
-<span class="text-xs font-bold tracking-[0.12em] text-white uppercase" id="hud-weapon-name">ASSAULT RIFLE</span>
-<span class="text-sm font-bold text-[#ffd400] tabular-nums" id="hud-ammo">32 / 32</span>
-</div>
-<div class="hidden text-[9px] font-bold tracking-[0.18em] text-[#ffd400] uppercase mt-1" id="hud-reload-row">
-<span class="px-blink-block">■</span> RELOADING...
+      </div>
+    </div>
+
+    <div id="hud-bottom" class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 p-3.5 flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-2.5">
+      <div id="hud-vitals-plate" class="px-panel px-plate-sheen px-3 py-2 w-full sm:w-72 space-y-2">
+        <div>
+          <div class="flex justify-between text-[10px] font-bold tracking-[0.14em] uppercase mb-1">
+            <span class="text-white"><span class="px-marker-hop text-[#ffd400]">+</span> HEALTH</span>
+            <span id="hud-hp" class="text-white tabular-nums">100</span>
+          </div>
+          <div class="relative w-full h-2.5 bg-neutral-950 p-0.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.3)] overflow-hidden">
+            <div id="hud-hp-bar" class="h-full bg-white transition-all duration-75" style="width: 100%;"></div>
+            <div class="pointer-events-none absolute inset-0 flex justify-evenly">
+              <span class="w-[1px] h-full bg-black/55"></span>
+              <span class="w-[1px] h-full bg-black/55"></span>
+              <span class="w-[1px] h-full bg-black/55"></span>
+              <span class="w-[1px] h-full bg-black/55"></span>
+            </div>
+          </div>
         </div>
-</div>
-</div>
-<div class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/80" id="modal-overlay">
-<div class="px-panel px-plate-sheen px-card-anim max-w-md w-full p-6 text-left" id="modal-card">
-<canvas class="pointer-events-none absolute inset-0 w-full h-full" height="320" id="modal-brackets" width="448"></canvas>
-<div class="relative text-[10px] font-bold tracking-[0.2em] text-neutral-400 uppercase mb-1" id="modal-kicker">
-<span class="px-marker-hop text-[#ffd400]">■</span> DIRT YARD • EXPANDING MAP
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold tracking-[0.14em] uppercase mb-1">
+            <span class="text-neutral-300">DASH [SPACE/RMB]</span>
+            <span id="hud-dash" class="text-white tabular-nums">RDY</span>
+          </div>
+          <div class="relative w-full h-2 bg-neutral-950 p-0.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)] overflow-hidden">
+            <div id="hud-dash-bar" class="h-full bg-neutral-200 transition-all duration-75" style="width: 100%;"></div>
+            <div class="pointer-events-none absolute inset-0 flex justify-evenly">
+              <span class="w-[1px] h-full bg-black/55"></span>
+              <span class="w-[1px] h-full bg-black/55"></span>
+              <span class="w-[1px] h-full bg-black/55"></span>
+            </div>
+          </div>
         </div>
-<h1 class="relative text-2xl sm:text-3xl font-bold tracking-[0.06em] text-white uppercase" id="modal-title">
+
+        <div class="flex items-center justify-between text-[10px] font-bold tracking-[0.14em] uppercase pt-0.5 border-t border-white/15">
+          <span class="text-[#ffd400]">TURRET [T]</span>
+          <span id="hud-turret" class="text-white tabular-nums">1 / 1</span>
+        </div>
+      </div>
+
+      <div id="hud-ammo-plate" class="px-panel px-plate-sheen px-3 py-2 w-full sm:w-80">
+        <div class="flex items-center justify-between text-[10px] font-bold tracking-[0.12em] uppercase mb-1.5">
+          <div class="flex items-center gap-1.5">
+            <span id="wep-slot-1" class="px-1.5 py-0.5 bg-white text-black">1:RIFLE</span>
+            <span id="wep-slot-2" class="px-1.5 py-0.5 bg-neutral-900 text-neutral-400 border border-white/15">2:SCATTER</span>
+            <span id="wep-slot-3" class="px-1.5 py-0.5 bg-neutral-900 text-neutral-400 border border-white/15">3:CANNON</span>
+          </div>
+          <span id="hud-buff-tag" class="hidden px-1.5 py-0.5 bg-[#ffd400] text-black text-[9px] font-bold tracking-[0.1em]"></span>
+        </div>
+
+        <div class="flex items-baseline justify-between gap-2">
+          <span id="hud-weapon-name" class="text-xs font-bold tracking-[0.12em] text-white uppercase">ASSAULT RIFLE</span>
+          <span id="hud-ammo" class="text-sm font-bold text-[#ffd400] tabular-nums">32 / 32</span>
+        </div>
+
+        <div id="hud-reload-row" class="hidden text-[9px] font-bold tracking-[0.18em] text-[#ffd400] uppercase mt-1">
+          <span class="px-blink-block">&#9632;</span> RELOADING...
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/80">
+      <div id="modal-card" class="px-panel px-plate-sheen px-card-anim max-w-md w-full p-6 text-left">
+        <canvas id="modal-brackets" width="448" height="320" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+        <div id="modal-kicker" class="relative text-[10px] font-bold tracking-[0.2em] text-neutral-400 uppercase mb-1">
+          <span class="px-marker-hop text-[#ffd400]">&#9632;</span> DIRT YARD &bull; EXPANDING MAP
+        </div>
+        <h1 id="modal-title" class="relative text-2xl sm:text-3xl font-bold tracking-[0.06em] text-white uppercase">
           DEAD GROUND <span class="px-blink-block text-[#ffd400]">_</span>
-</h1>
-<p class="relative text-[11px] text-neutral-300 leading-relaxed mt-2" id="modal-desc">
+        </h1>
+        <p id="modal-desc" class="relative text-[11px] text-neutral-300 leading-relaxed mt-2">
           White core sphere armed and active. Clear hostile squads, smash crates for pickups, and survive each expanding map.
         </p>
-<div class="relative mt-3 mb-2 bg-neutral-950 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.22)] p-2.5 flex items-center justify-between gap-2.5" id="google-auth-bar">
-<div class="flex items-center gap-2.5 min-w-0">
-<img alt="Google Profile" class="hidden w-7 h-7 object-cover border border-[#ffd400] shrink-0" id="google-user-pfp" src=""/>
-<div class="min-w-0">
-<div class="text-[9px] tracking-[0.16em] text-[#ffd400] uppercase">PRIVATE ACCOUNT</div>
-<div class="text-[11px] font-bold text-neutral-300 truncate" id="google-user-label">SIGN IN REQUIRED TO PLAY</div>
-</div>
-</div>
-<div class="flex items-center gap-1.5 shrink-0">
-<button class="px-btn-mp py-1.5 px-2.5 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap" id="btn-google-signin" type="button">
+
+        <div id="google-auth-bar" class="relative mt-3 mb-2 bg-neutral-950 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.22)] p-2.5 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="google-user-pfp" src="" alt="Google Profile" class="hidden w-7 h-7 object-cover border border-[#ffd400] shrink-0" />
+            <div class="min-w-0">
+              <div class="text-[9px] tracking-[0.16em] text-[#ffd400] uppercase">PRIVATE ACCOUNT</div>
+              <div id="google-user-label" class="text-[11px] font-bold text-neutral-300 truncate">SIGN IN REQUIRED TO PLAY</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-google-signin" type="button"
+                    class="px-btn-mp py-1.5 px-2.5 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">
               GOOGLE SIGN IN
             </button>
-<button class="hidden px-btn-ghost py-1.5 px-2 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap" id="btn-google-logout" type="button">
+            <button id="btn-google-logout" type="button"
+                    class="hidden px-btn-ghost py-1.5 px-2 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">
               LOG OUT
             </button>
-<button class="hidden px-btn-ghost py-1.5 px-2 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap" id="btn-google-signout" type="button">
+            <button id="btn-google-signout" type="button"
+                    class="hidden px-btn-ghost py-1.5 px-2 text-[10px] font-bold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap">
               DELETE ACCOUNT
             </button>
-</div>
-</div>
-<div class="relative hidden mb-3 bg-neutral-950 shadow-[inset_0_0_0_2px_#ffd400] p-3 space-y-2" id="turnstile-verify-panel">
-<div class="flex items-center justify-between">
-<div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">CLOUDFLARE ANTI-BOT CHECK</div>
-<button class="text-[9px] font-bold tracking-[0.12em] text-neutral-400 hover:text-white uppercase cursor-pointer bg-transparent border-0 p-0" id="btn-cancel-turnstile" type="button">
+          </div>
+        </div>
+
+        <div id="turnstile-verify-panel" class="relative hidden mb-3 bg-neutral-950 shadow-[inset_0_0_0_2px_#ffd400] p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">CLOUDFLARE ANTI-BOT CHECK</div>
+            <button id="btn-cancel-turnstile" type="button"
+                    class="text-[9px] font-bold tracking-[0.12em] text-neutral-400 hover:text-white uppercase cursor-pointer bg-transparent border-0 p-0">
               CANCEL
             </button>
-</div>
-<div class="min-h-[65px] flex items-center justify-center" id="turnstile-widget-host"></div>
-<div class="text-[9px] font-bold tracking-[0.1em] text-neutral-300 uppercase" id="turnstile-status-msg">
+          </div>
+          <div id="turnstile-widget-host" class="min-h-[65px] flex items-center justify-center"></div>
+          <div id="turnstile-status-msg" class="text-[9px] font-bold tracking-[0.1em] text-neutral-300 uppercase">
             COMPLETE VERIFICATION TO CONTINUE
           </div>
-</div>
-<div class="relative hidden grid-cols-3 gap-2 my-4 border-y-2 border-white/25 py-3" id="modal-stats">
-<div>
-<div class="text-[9px] tracking-[0.14em] text-neutral-400 uppercase">SCORE</div>
-<div class="text-base font-bold text-white tabular-nums" id="stat-score">000000</div>
-</div>
-<div>
-<div class="text-[9px] tracking-[0.14em] text-neutral-400 uppercase">LEVEL</div>
-<div class="text-base font-bold text-white tabular-nums" id="stat-wave">01</div>
-</div>
-<div class="bg-[#ffd400]/15 shadow-[inset_0_0_0_2px_#ffd400] px-2 py-1" id="stat-best-box">
-<div class="text-[9px] tracking-[0.14em] text-[#ffd400] uppercase font-bold">BEST SCORE</div>
-<div class="text-base font-bold text-[#ffd400] tabular-nums" id="stat-best">000000</div>
-</div>
-</div>
-<div class="relative grid grid-cols-2 gap-x-3 gap-y-1.5 text-[10px] text-neutral-200 my-4 bg-neutral-950 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] p-3">
-<div><span class="text-neutral-400">MOVE</span> WASD / ARROWS</div>
-<div><span class="text-neutral-400">FIRE</span> LMB / F</div>
-<div><span class="text-neutral-400">DASH</span> SPACE / RMB / SHIFT</div>
-<div><span class="text-neutral-400">GUNS</span> 1-3 / WHEEL • R</div>
-<div class="col-span-2"><span class="text-[#ffd400]">TURRET</span> [T] DEPLOY TURRET</div>
-<div class="col-span-2"><span class="text-[#ffd400]">UPGRADES</span> [M] RNG SHOP</div>
-<div class="col-span-2"><span class="text-[#ffd400]">TEAMMATES</span> [U] ALLY SQUAD &amp; SPAWN</div>
-</div>
-<div class="relative flex items-center gap-3 mt-5">
-<button class="px-btn flex-1 min-w-0 py-2.5 px-4 text-xs font-bold tracking-[0.14em] uppercase cursor-not-allowed opacity-40 text-center whitespace-nowrap" disabled="" id="btn-primary" type="button">
+        </div>
+
+        <div id="modal-stats" class="relative hidden grid-cols-3 gap-2 my-4 border-y-2 border-white/25 py-3">
+          <div>
+            <div class="text-[9px] tracking-[0.14em] text-neutral-400 uppercase">SCORE</div>
+            <div id="stat-score" class="text-base font-bold text-white tabular-nums">000000</div>
+          </div>
+          <div>
+            <div class="text-[9px] tracking-[0.14em] text-neutral-400 uppercase">LEVEL</div>
+            <div id="stat-wave" class="text-base font-bold text-white tabular-nums">01</div>
+          </div>
+          <div id="stat-best-box" class="bg-[#ffd400]/15 shadow-[inset_0_0_0_2px_#ffd400] px-2 py-1">
+            <div class="text-[9px] tracking-[0.14em] text-[#ffd400] uppercase font-bold">BEST SCORE</div>
+            <div id="stat-best" class="text-base font-bold text-[#ffd400] tabular-nums">000000</div>
+          </div>
+        </div>
+
+        <div class="relative grid grid-cols-2 gap-x-3 gap-y-1.5 text-[10px] text-neutral-200 my-4 bg-neutral-950 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] p-3">
+          <div><span class="text-neutral-400">MOVE</span> WASD / ARROWS</div>
+          <div><span class="text-neutral-400">FIRE</span> LMB / F</div>
+          <div><span class="text-neutral-400">DASH</span> SPACE / RMB / SHIFT</div>
+          <div><span class="text-neutral-400">GUNS</span> 1-3 / WHEEL &bull; R</div>
+          <div class="col-span-2"><span class="text-[#ffd400]">TURRET</span> [T] DEPLOY TURRET</div>
+          <div class="col-span-2"><span class="text-[#ffd400]">UPGRADES</span> [M] RNG SHOP</div>
+          <div class="col-span-2"><span class="text-[#ffd400]">TEAMMATES</span> [U] ALLY SQUAD &amp; SPAWN</div>
+        </div>
+
+        <div class="relative flex items-center gap-3 mt-5">
+          <button id="btn-primary" type="button" disabled
+                  class="px-btn flex-1 min-w-0 py-2.5 px-4 text-xs font-bold tracking-[0.14em] uppercase cursor-not-allowed opacity-40 text-center whitespace-nowrap">
             PLAY
           </button>
-<button class="px-btn-ghost hidden shrink-0 py-2.5 px-3.5 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer text-center whitespace-nowrap" id="btn-secondary" type="button">
+          <button id="btn-secondary" type="button"
+                  class="px-btn-ghost hidden shrink-0 py-2.5 px-3.5 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer text-center whitespace-nowrap">
             RESTART
           </button>
-<button aria-disabled="true" class="px-btn-mp px-mp-disabled w-auto max-w-max shrink-0 grow-0 py-2.5 px-3 text-[11px] font-bold tracking-[0.12em] uppercase cursor-not-allowed inline-flex items-center justify-center text-center whitespace-nowrap leading-none" id="btn-multiplayer" type="button">
-<span class="px-marker-hop">◆</span> MULTIPLAYER <span class="px-broken-badge">BROKEN</span>
-</button>
-</div>
-</div>
-</div>
-<div class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/95 hidden" id="multiplayer-overlay">
-<div class="relative px-panel max-w-xl w-full p-5 text-left bg-black">
-<div class="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-6 text-center pointer-events-auto">
-<div class="px-panel px-6 py-4 bg-black">
-<div class="text-lg sm:text-xl font-bold tracking-[0.22em] text-[#ff2a55] uppercase">BROKEN</div>
-<div class="text-[10px] tracking-[0.14em] text-neutral-500 uppercase mt-1">MULTIPLAYER TEMPORARILY DISABLED</div>
-</div>
-<button class="px-btn-ghost px-4 py-2 text-[10px] font-bold uppercase mt-4 cursor-pointer" id="mp-broken-close" type="button">CLOSE</button>
-</div>
-<div class="text-[9px] font-bold tracking-[0.2em] text-[#ffd400] uppercase">ONLINE PLAY</div>
-<h2 class="text-xl sm:text-2xl font-bold tracking-[0.08em] text-white uppercase mt-1">MULTIPLAYER <span class="text-[#ffd400]">_</span></h2>
-<p class="text-[10px] text-neutral-400 mt-2 mb-4" id="mp-status">CONNECTING TO FIREBASE...</p>
-<div class="grid grid-cols-2 gap-2" id="mp-home">
-<button class="px-btn py-3 text-[10px] font-bold tracking-[0.12em] uppercase" id="mp-create-open">CREATE LOBBY</button>
-<button class="px-btn-ghost py-3 text-[10px] font-bold tracking-[0.12em] uppercase" id="mp-browse-open">BROWSE LOBBIES</button>
-</div>
-<div class="hidden mt-4 space-y-3" id="mp-create-panel">
-<label class="block text-[9px] tracking-[0.15em] text-neutral-400">LOBBY NAME<input class="mt-1 w-full bg-black border-2 border-white/40 p-2 text-xs text-white outline-none" id="mp-lobby-name" maxlength="28" value="NEW LOBBY"/></label>
-<label class="block text-[9px] tracking-[0.15em] text-neutral-400">MAX PLAYERS<select class="mt-1 w-full bg-black border-2 border-white/40 p-2 text-xs text-white" id="mp-max-players"><option value="2">2 PLAYERS</option><option value="3">3 PLAYERS</option><option selected="" value="4">4 PLAYERS</option><option value="5">5 PLAYERS</option><option value="6">6 PLAYERS</option><option value="7">7 PLAYERS</option><option value="8">8 PLAYERS</option></select></label>
-<button class="px-btn w-full py-2.5 text-[10px] font-bold tracking-[0.12em] uppercase" id="mp-create-submit">CREATE &amp; ENTER LOBBY</button>
-</div>
-<div class="hidden mt-4" id="mp-browse-panel">
-<div class="max-h-64 overflow-y-auto space-y-2 text-[10px]" id="mp-lobby-list"><div class="text-neutral-500">LOADING LOBBIES...</div></div>
-</div>
-<div class="hidden mt-4" id="mp-room-panel">
-<div class="border-y border-white/30 py-3 mb-3"><div class="text-sm text-white font-bold" id="mp-room-name"></div><div class="text-[9px] text-neutral-400 mt-1" id="mp-room-info"></div></div>
-<div class="space-y-1 text-[10px] text-neutral-300 mb-4" id="mp-room-players"></div>
-<p class="text-[9px] text-neutral-500 mb-3" id="mp-room-hint">The lobby remains listed while its host is playing.</p>
-<div class="flex gap-2"><button class="px-btn flex-1 py-2 text-[10px] font-bold uppercase" id="mp-room-play">START / JOIN GAME</button><button class="px-btn-ghost px-4 py-2 text-[10px] font-bold uppercase" id="mp-room-leave">LEAVE</button></div>
-</div>
-<div class="flex justify-between gap-2 mt-5"><button class="px-btn-ghost px-4 py-2 text-[10px] font-bold uppercase" id="mp-back">BACK</button><button class="px-btn-ghost px-4 py-2 text-[10px] font-bold uppercase" id="mp-close">CLOSE</button></div>
-</div>
-</div>
-<div class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/85 hidden" id="upgrade-overlay">
-<div class="px-panel px-panel-yellow px-plate-sheen px-card-anim max-w-xl w-full p-5 text-left" id="upgrade-card">
-<canvas class="pointer-events-none absolute inset-0 w-full h-full" height="360" id="upgrade-brackets" width="560"></canvas>
-<div class="relative flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-white/20">
-<div>
-<div class="text-[9px] font-bold tracking-[0.2em] text-[#ffd400] uppercase">
-<span class="px-marker-hop">◆</span> RANDOMIZED FIELD MODS
+          <button id="btn-multiplayer" type="button" aria-disabled="true"
+                  class="px-btn-mp px-mp-disabled w-auto max-w-max shrink-0 grow-0 py-2.5 px-3 text-[11px] font-bold tracking-[0.12em] uppercase cursor-not-allowed inline-flex items-center justify-center text-center whitespace-nowrap leading-none">
+            <span class="px-marker-hop">&#9670;</span> MULTIPLAYER <span class="px-broken-badge">BROKEN</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="multiplayer-overlay" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/95 hidden">
+      <div class="relative px-panel max-w-xl w-full p-5 text-left bg-black">
+        <div class="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-6 text-center pointer-events-auto">
+          <div class="px-panel px-6 py-4 bg-black">
+            <div class="text-lg sm:text-xl font-bold tracking-[0.22em] text-[#ff2a55] uppercase">BROKEN</div>
+            <div class="text-[10px] tracking-[0.14em] text-neutral-500 uppercase mt-1">MULTIPLAYER TEMPORARILY DISABLED</div>
+          </div>
+          <button id="mp-broken-close" type="button" class="px-btn-ghost px-4 py-2 text-[10px] font-bold uppercase mt-4 cursor-pointer">CLOSE</button>
+        </div>
+        <div class="text-[9px] font-bold tracking-[0.2em] text-[#ffd400] uppercase">ONLINE PLAY</div>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-[0.08em] text-white uppercase mt-1">MULTIPLAYER <span class="text-[#ffd400]">_</span></h2>
+        <p id="mp-status" class="text-[10px] text-neutral-400 mt-2 mb-4">CONNECTING TO FIREBASE...</p>
+        <div id="mp-home" class="grid grid-cols-2 gap-2">
+          <button id="mp-create-open" class="px-btn py-3 text-[10px] font-bold tracking-[0.12em] uppercase">CREATE LOBBY</button>
+          <button id="mp-browse-open" class="px-btn-ghost py-3 text-[10px] font-bold tracking-[0.12em] uppercase">BROWSE LOBBIES</button>
+        </div>
+        <div id="mp-create-panel" class="hidden mt-4 space-y-3">
+          <label class="block text-[9px] tracking-[0.15em] text-neutral-400">LOBBY NAME<input id="mp-lobby-name" maxlength="28" value="NEW LOBBY" class="mt-1 w-full bg-black border-2 border-white/40 p-2 text-xs text-white outline-none"></label>
+          <label class="block text-[9px] tracking-[0.15em] text-neutral-400">MAX PLAYERS<select id="mp-max-players" class="mt-1 w-full bg-black border-2 border-white/40 p-2 text-xs text-white"><option value="2">2 PLAYERS</option><option value="3">3 PLAYERS</option><option value="4" selected>4 PLAYERS</option><option value="5">5 PLAYERS</option><option value="6">6 PLAYERS</option><option value="7">7 PLAYERS</option><option value="8">8 PLAYERS</option></select></label>
+          <button id="mp-create-submit" class="px-btn w-full py-2.5 text-[10px] font-bold tracking-[0.12em] uppercase">CREATE &amp; ENTER LOBBY</button>
+        </div>
+        <div id="mp-browse-panel" class="hidden mt-4">
+          <div id="mp-lobby-list" class="max-h-64 overflow-y-auto space-y-2 text-[10px]"><div class="text-neutral-500">LOADING LOBBIES...</div></div>
+        </div>
+        <div id="mp-room-panel" class="hidden mt-4">
+          <div class="border-y border-white/30 py-3 mb-3"><div id="mp-room-name" class="text-sm text-white font-bold"></div><div id="mp-room-info" class="text-[9px] text-neutral-400 mt-1"></div></div>
+          <div id="mp-room-players" class="space-y-1 text-[10px] text-neutral-300 mb-4"></div>
+          <p id="mp-room-hint" class="text-[9px] text-neutral-500 mb-3">The lobby remains listed while its host is playing.</p>
+          <div class="flex gap-2"><button id="mp-room-play" class="px-btn flex-1 py-2 text-[10px] font-bold uppercase">START / JOIN GAME</button><button id="mp-room-leave" class="px-btn-ghost px-4 py-2 text-[10px] font-bold uppercase">LEAVE</button></div>
+        </div>
+        <div class="flex justify-between gap-2 mt-5"><button id="mp-back" class="px-btn-ghost px-4 py-2 text-[10px] font-bold uppercase">BACK</button><button id="mp-close" class="px-btn-ghost px-4 py-2 text-[10px] font-bold uppercase">CLOSE</button></div>
+      </div>
+    </div>
+
+    <div id="upgrade-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/85 hidden">
+      <div id="upgrade-card" class="px-panel px-panel-yellow px-plate-sheen px-card-anim max-w-xl w-full p-5 text-left">
+        <canvas id="upgrade-brackets" width="560" height="360" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+        <div class="relative flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-white/20">
+          <div>
+            <div class="text-[9px] font-bold tracking-[0.2em] text-[#ffd400] uppercase">
+              <span class="px-marker-hop">&#9670;</span> RANDOMIZED FIELD MODS
             </div>
-<h2 class="text-xl sm:text-2xl font-bold tracking-[0.08em] text-white uppercase mt-0.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-[0.08em] text-white uppercase mt-0.5">
               RNG UPGRADES <span class="px-blink-block text-[#ffd400]">_</span>
-</h2>
-</div>
-<div class="text-right bg-neutral-950 px-3 py-1.5 shadow-[inset_0_0_0_2px_#ffd400]">
-<div class="text-[9px] tracking-[0.16em] text-neutral-400 uppercase">CASH</div>
-<div class="text-base font-bold text-[#ffd400] tabular-nums" id="upgrade-cash">$000</div>
-</div>
-</div>
-<div class="relative grid grid-cols-1 sm:grid-cols-3 gap-3 my-4" id="upgrade-choices"></div>
-<div class="relative text-[10px] font-bold tracking-[0.14em] text-[#ffd400] uppercase min-h-[14px] mb-3" id="upgrade-status"></div>
-<div class="relative flex flex-wrap items-center justify-between gap-2.5">
-<button class="px-btn-ghost py-2 px-3.5 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer" id="btn-reroll-upgrades" type="button">
+            </h2>
+          </div>
+          <div class="text-right bg-neutral-950 px-3 py-1.5 shadow-[inset_0_0_0_2px_#ffd400]">
+            <div class="text-[9px] tracking-[0.16em] text-neutral-400 uppercase">CASH</div>
+            <div id="upgrade-cash" class="text-base font-bold text-[#ffd400] tabular-nums">$000</div>
+          </div>
+        </div>
+
+        <div id="upgrade-choices" class="relative grid grid-cols-1 sm:grid-cols-3 gap-3 my-4"></div>
+
+        <div id="upgrade-status" class="relative text-[10px] font-bold tracking-[0.14em] text-[#ffd400] uppercase min-h-[14px] mb-3"></div>
+
+        <div class="relative flex flex-wrap items-center justify-between gap-2.5">
+          <button id="btn-reroll-upgrades" type="button"
+                  class="px-btn-ghost py-2 px-3.5 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
             REROLL [$35]
           </button>
-<button class="px-btn-mp py-2 px-3.5 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer" id="btn-buy-teammate" type="button">
+          <button id="btn-buy-teammate" type="button"
+                  class="px-btn-mp py-2 px-3.5 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
             BUY ALLY [$300]
           </button>
-<button class="px-btn py-2 px-5 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer" id="btn-close-upgrades" type="button">
+          <button id="btn-close-upgrades" type="button"
+                  class="px-btn py-2 px-5 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer">
             RESUME [M]
           </button>
-</div>
-</div>
-</div>
-<div class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/85 hidden" id="teammate-overlay">
-<div class="px-panel px-panel-yellow px-plate-sheen px-card-anim max-w-2xl w-full p-5 text-left max-h-[92vh] overflow-y-auto" id="teammate-card">
-<canvas class="pointer-events-none absolute inset-0 w-full h-full" height="420" id="teammate-brackets" width="640"></canvas>
-<div class="relative flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-white/20">
-<div>
-<div class="text-[9px] font-bold tracking-[0.2em] text-[#ffd400] uppercase">
-<span class="px-marker-hop">◆</span> ALLY SQUAD COMMAND
+        </div>
+      </div>
+    </div>
+
+    <div id="teammate-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/85 hidden">
+      <div id="teammate-card" class="px-panel px-panel-yellow px-plate-sheen px-card-anim max-w-2xl w-full p-5 text-left max-h-[92vh] overflow-y-auto">
+        <canvas id="teammate-brackets" width="640" height="420" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+        <div class="relative flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-white/20">
+          <div>
+            <div class="text-[9px] font-bold tracking-[0.2em] text-[#ffd400] uppercase">
+              <span class="px-marker-hop">&#9670;</span> ALLY SQUAD COMMAND
             </div>
-<h2 class="text-xl sm:text-2xl font-bold tracking-[0.08em] text-white uppercase mt-0.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-[0.08em] text-white uppercase mt-0.5">
               TEAMMATE MENU <span class="px-blink-block text-[#ffd400]">_</span>
-</h2>
-</div>
-<div class="flex items-center gap-2">
-<div class="text-right bg-neutral-950 px-3 py-1.5 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.25)]">
-<div class="text-[9px] tracking-[0.16em] text-neutral-400 uppercase">SQUAD CAP</div>
-<div class="text-sm font-bold text-white tabular-nums" id="teammate-cap-readout">0 / 5</div>
-</div>
-<div class="text-right bg-neutral-950 px-3 py-1.5 shadow-[inset_0_0_0_2px_#ffd400]">
-<div class="text-[9px] tracking-[0.16em] text-neutral-400 uppercase">CASH</div>
-<div class="text-sm font-bold text-[#ffd400] tabular-nums" id="teammate-cash-readout">$000</div>
-</div>
-</div>
-</div>
-<div class="relative flex flex-wrap items-center justify-between gap-2 my-3 bg-neutral-950 p-2.5 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] text-[10px]">
-<div class="text-neutral-200 font-bold tracking-[0.08em] uppercase" id="teammate-weight-info">
+            </h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="text-right bg-neutral-950 px-3 py-1.5 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.25)]">
+              <div class="text-[9px] tracking-[0.16em] text-neutral-400 uppercase">SQUAD CAP</div>
+              <div id="teammate-cap-readout" class="text-sm font-bold text-white tabular-nums">0 / 5</div>
+            </div>
+            <div class="text-right bg-neutral-950 px-3 py-1.5 shadow-[inset_0_0_0_2px_#ffd400]">
+              <div class="text-[9px] tracking-[0.16em] text-neutral-400 uppercase">CASH</div>
+              <div id="teammate-cash-readout" class="text-sm font-bold text-[#ffd400] tabular-nums">$000</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative flex flex-wrap items-center justify-between gap-2 my-3 bg-neutral-950 p-2.5 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] text-[10px]">
+          <div id="teammate-weight-info" class="text-neutral-200 font-bold tracking-[0.08em] uppercase">
             SPAWNED WEIGHT SLOW: 0% • ACTIVE: 0
           </div>
-</div>
-<div class="relative space-y-2.5 my-3" id="teammate-roster-list"></div>
-<div class="relative text-[10px] font-bold tracking-[0.14em] text-[#ffd400] uppercase min-h-[14px] mb-3" id="teammate-status"></div>
-<div class="relative flex flex-wrap items-center justify-between gap-2.5">
-<button class="px-btn-ghost py-2 px-3.5 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer" id="btn-teammate-buy-more" type="button">
+        </div>
+
+        <div id="teammate-roster-list" class="relative space-y-2.5 my-3"></div>
+
+        <div id="teammate-status" class="relative text-[10px] font-bold tracking-[0.14em] text-[#ffd400] uppercase min-h-[14px] mb-3"></div>
+
+        <div class="relative flex flex-wrap items-center justify-between gap-2.5">
+          <button id="btn-teammate-buy-more" type="button"
+                  class="px-btn-ghost py-2 px-3.5 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer">
             BUY ALLY [$300]
           </button>
-<div class="flex items-center gap-2">
-<button class="px-btn-ghost py-2 px-4 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer" id="btn-teammate-close" type="button">
+          <div class="flex items-center gap-2">
+            <button id="btn-teammate-close" type="button"
+                    class="px-btn-ghost py-2 px-4 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer">
               CLOSE [U]
             </button>
-<button class="px-btn py-2 px-5 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer" id="btn-teammate-spawn" type="button">
+            <button id="btn-teammate-spawn" type="button"
+                    class="px-btn py-2 px-5 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer">
               SPAWN SELECTED
             </button>
-</div>
-</div>
-</div>
-</div>
-<div class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/85 hidden" id="mod-overlay">
-<div class="px-panel px-panel-yellow px-plate-sheen px-card-anim max-w-2xl w-full p-5 text-left max-h-[92vh] overflow-y-auto" id="mod-card">
-<canvas class="pointer-events-none absolute inset-0 w-full h-full" height="440" id="mod-brackets" width="640"></canvas>
-<div class="relative flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-white/20">
-<div>
-<div class="text-[9px] font-bold tracking-[0.2em] text-[#ffd400] uppercase">
-<span class="px-marker-hop">◆</span> SANDBOX OVERRIDE
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mod-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/85 hidden">
+      <div id="mod-card" class="px-panel px-panel-yellow px-plate-sheen px-card-anim max-w-2xl w-full p-5 text-left max-h-[92vh] overflow-y-auto">
+        <canvas id="mod-brackets" width="640" height="440" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+        <div class="relative flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-white/20">
+          <div>
+            <div class="text-[9px] font-bold tracking-[0.2em] text-[#ffd400] uppercase">
+              <span class="px-marker-hop">&#9670;</span> SANDBOX OVERRIDE
             </div>
-<h2 class="text-xl sm:text-2xl font-bold tracking-[0.08em] text-white uppercase mt-0.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-[0.08em] text-white uppercase mt-0.5">
               MOD PANEL <span class="px-blink-block text-[#ffd400]">_</span>
-</h2>
-</div>
-<div class="text-right bg-neutral-950 px-3 py-1.5 shadow-[inset_0_0_0_2px_#ffd400]" id="mod-level-readout">
-<div class="text-[9px] tracking-[0.16em] text-neutral-400 uppercase">ACTIVE LEVEL</div>
-<div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">ACTIVE LEVEL</div>
-<div class="text-base font-bold text-[#ffd400] tabular-nums" id="mod-current-level">LVL 01</div>
-</div>
-</div>
-<div class="relative grid grid-cols-1 sm:grid-cols-2 gap-3 my-4 text-[10px]">
-<div class="bg-neutral-950 p-3 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] space-y-2">
-<div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">LEVEL CONTROL</div>
-<div class="flex items-center gap-2">
-<button class="px-btn-ghost flex-1 py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer" id="btn-mod-prev-lvl" type="button">
-                « PREV LVL
+            </h2>
+          </div>
+          <div id="mod-level-readout" class="text-right bg-neutral-950 px-3 py-1.5 shadow-[inset_0_0_0_2px_#ffd400]">
+            <div class="text-[9px] tracking-[0.16em] text-neutral-400 uppercase">ACTIVE LEVEL</div>
+          <div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">ACTIVE LEVEL</div>
+          <div id="mod-current-level" class="text-base font-bold text-[#ffd400] tabular-nums">LVL 01</div>
+        </div>
+      </div>
+
+      <div class="relative grid grid-cols-1 sm:grid-cols-2 gap-3 my-4 text-[10px]">
+          <div class="bg-neutral-950 p-3 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] space-y-2">
+            <div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">LEVEL CONTROL</div>
+            <div class="flex items-center gap-2">
+              <button id="btn-mod-prev-lvl" type="button" class="px-btn-ghost flex-1 py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer">
+                &laquo; PREV LVL
               </button>
-<button class="px-btn flex-1 py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer" id="btn-mod-skip-lvl" type="button">
-                SKIP LVL »
+              <button id="btn-mod-skip-lvl" type="button" class="px-btn flex-1 py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer">
+                SKIP LVL &raquo;
               </button>
-</div>
-<div class="flex items-center gap-2 pt-1">
-<label class="text-neutral-300 uppercase whitespace-nowrap" for="mod-lvl-input">SET LVL:</label>
-<input class="w-16 bg-black text-white px-2 py-1 text-xs font-bold border border-white/40 focus:outline-none focus:border-[#ffd400]" id="mod-lvl-input" max="100" min="1" type="number" value="1">
-<button class="px-btn-ghost py-1 px-2.5 font-bold tracking-[0.1em] uppercase cursor-pointer" id="btn-mod-set-lvl" type="button">
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <label for="mod-lvl-input" class="text-neutral-300 uppercase whitespace-nowrap">SET LVL:</label>
+              <input id="mod-lvl-input" type="number" min="1" max="100" value="1"
+                     class="w-16 bg-black text-white px-2 py-1 text-xs font-bold border border-white/40 focus:outline-none focus:border-[#ffd400]" />
+              <button id="btn-mod-set-lvl" type="button" class="px-btn-ghost py-1 px-2.5 font-bold tracking-[0.1em] uppercase cursor-pointer">
                 GO
               </button>
-</input></div>
-</div>
-<div class="bg-neutral-950 p-3 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] space-y-2">
-<div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">MAP THEME</div>
-<div class="grid grid-cols-2 gap-1.5" id="mod-theme-buttons">
-<button class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer" data-mod-theme="dirt" type="button">DIRT YARD</button>
-<button class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer" data-mod-theme="bunker" type="button">BUNKER</button>
-<button class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer" data-mod-theme="ash" type="button">ASH WASTES</button>
-<button class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer" data-mod-theme="gold" type="button">GOLD REACTOR</button>
-<button class="col-span-2 px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer" data-mod-theme="rainbow" type="button">RAINBOW</button>
-</div>
-</div>
-<div class="bg-neutral-950 p-3 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] space-y-2">
-<div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">MONSTER AGGRESSION</div>
-<div class="grid grid-cols-3 gap-1.5" id="mod-aggro-buttons">
-<button class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer" data-mod-aggro="calm" type="button">CALM 0.5x</button>
-<button class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer" data-mod-aggro="normal" type="button">NORM 1.0x</button>
-<button class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer" data-mod-aggro="frenzy" type="button">FRENZY 1.8x</button>
-</div>
-<div class="text-[9px] text-neutral-400">Scales enemy move speed &amp; attack rate.</div>
-</div>
-<div class="bg-neutral-950 p-3 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] space-y-1.5">
-<div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">PLAYER &amp; WEAPON MODS</div>
-<div class="grid grid-cols-2 gap-1.5">
-<button class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer" id="btn-mod-speed" type="button">SPEED: OFF</button>
-<button class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer" id="btn-mod-noclip" type="button">NOCLIP: OFF</button>
-<button class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer" id="btn-mod-noreload" type="button">NO RELOAD: OFF</button>
-<button class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer" id="btn-mod-nostun" type="button">NO COOLDOWN: OFF</button>
-<button class="col-span-2 px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer" id="btn-mod-godmode" type="button">GODMODE: OFF</button>
-<button class="col-span-2 px-btn py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer" id="btn-mod-max-upgrades" type="button">GET ALL UPGRADES (MAX)</button>
-<button class="col-span-2 px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer" id="btn-mod-kill-all" type="button">KILL ALL</button>
-</div>
-<div class="flex items-center gap-1.5 pt-1.5 border-t border-white/15">
-<label class="text-neutral-300 uppercase whitespace-nowrap text-[9px]" for="mod-cash-input">CASH:</label>
-<input class="flex-1 min-w-0 bg-black text-[#ffd400] px-2 py-1 text-xs font-bold border border-white/40 focus:outline-none focus:border-[#ffd400]" id="mod-cash-input" min="1" step="100" type="number" value="1000"/>
-<button class="px-btn py-1 px-2.5 font-bold tracking-[0.1em] uppercase cursor-pointer whitespace-nowrap" id="btn-mod-give-cash" type="button">
+            </div>
+          </div>
+
+          <div class="bg-neutral-950 p-3 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] space-y-2">
+            <div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">MAP THEME</div>
+            <div id="mod-theme-buttons" class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-mod-theme="dirt" class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer">DIRT YARD</button>
+              <button type="button" data-mod-theme="bunker" class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer">BUNKER</button>
+              <button type="button" data-mod-theme="ash" class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer">ASH WASTES</button>
+              <button type="button" data-mod-theme="gold" class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer">GOLD REACTOR</button>
+              <button type="button" data-mod-theme="rainbow" class="col-span-2 px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer">RAINBOW</button>
+            </div>
+          </div>
+
+          <div class="bg-neutral-950 p-3 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] space-y-2">
+            <div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">MONSTER AGGRESSION</div>
+            <div id="mod-aggro-buttons" class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-mod-aggro="calm" class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer">CALM 0.5x</button>
+              <button type="button" data-mod-aggro="normal" class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer">NORM 1.0x</button>
+              <button type="button" data-mod-aggro="frenzy" class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.1em] uppercase cursor-pointer">FRENZY 1.8x</button>
+            </div>
+            <div class="text-[9px] text-neutral-400">Scales enemy move speed &amp; attack rate.</div>
+          </div>
+
+          <div class="bg-neutral-950 p-3 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] space-y-1.5">
+            <div class="text-[9px] font-bold tracking-[0.16em] text-[#ffd400] uppercase">PLAYER &amp; WEAPON MODS</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-mod-speed" type="button" class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer">SPEED: OFF</button>
+              <button id="btn-mod-noclip" type="button" class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer">NOCLIP: OFF</button>
+              <button id="btn-mod-noreload" type="button" class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer">NO RELOAD: OFF</button>
+              <button id="btn-mod-nostun" type="button" class="px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer">NO COOLDOWN: OFF</button>
+              <button id="btn-mod-godmode" type="button" class="col-span-2 px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer">GODMODE: OFF</button>
+              <button id="btn-mod-max-upgrades" type="button" class="col-span-2 px-btn py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer">GET ALL UPGRADES (MAX)</button>
+              <button id="btn-mod-kill-all" type="button" class="col-span-2 px-btn-ghost py-1.5 px-2 font-bold tracking-[0.08em] uppercase cursor-pointer">KILL ALL</button>
+            </div>
+            <div class="flex items-center gap-1.5 pt-1.5 border-t border-white/15">
+              <label for="mod-cash-input" class="text-neutral-300 uppercase whitespace-nowrap text-[9px]">CASH:</label>
+              <input id="mod-cash-input" type="number" min="1" step="100" value="1000"
+                     class="flex-1 min-w-0 bg-black text-[#ffd400] px-2 py-1 text-xs font-bold border border-white/40 focus:outline-none focus:border-[#ffd400]" />
+              <button id="btn-mod-give-cash" type="button" class="px-btn py-1 px-2.5 font-bold tracking-[0.1em] uppercase cursor-pointer whitespace-nowrap">
                 GIVE $
               </button>
-</div>
-</div>
-</div>
-<div class="relative text-[10px] font-bold tracking-[0.14em] text-[#ffd400] uppercase min-h-[14px] mb-3" id="mod-status"></div>
-<div class="relative flex items-center justify-end gap-2.5">
-<button class="px-btn py-2 px-5 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer" id="btn-close-mod" type="button">
+            </div>
+          </div>
+        </div>
+
+        <div id="mod-status" class="relative text-[10px] font-bold tracking-[0.14em] text-[#ffd400] uppercase min-h-[14px] mb-3"></div>
+
+        <div class="relative flex items-center justify-end gap-2.5">
+          <button id="btn-close-mod" type="button"
+                  class="px-btn py-2 px-5 text-xs font-bold tracking-[0.14em] uppercase cursor-pointer">
             RESUME [N]
           </button>
-</div>
-</div>
-</div>
-</div>
-<script src="./loader.js" type="module"></script>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./loader.js"></script>
 </body>
 </html>
